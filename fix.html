@@ -1,0 +1,23 @@
+
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIX - Add Agent Back</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{font-family:Arial;background:#000;color:#fff;padding:20px;max-width:500px;margin:auto;text-align:center}button{width:100%;padding:18px;border:0;border-radius:14px;font-weight:900;font-size:18px;margin:10px 0;cursor:pointer;background:#25D366}input{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;margin:5px 0;box-sizing:border-box}</style></head><body>
+<h2>🔧 FIX - PAGE FROZEN</h2><p>This page adds Sharon back even if main page is frozen.</p>
+<input id="agentName" value="Sharon - Call Me Card">
+<input id="agentBio" value="I charge what I'm worth. You decide if you want my time.">
+<button onclick="fixNow()">ADD SHARON BACK NOW</button>
+<div id="msg"></div>
+<button style="background:#333;color:#fff" onclick="clearAll()">CLEAR ALL BROKEN AGENTS FIRST, THEN ADD SHARON</button>
+<div id="msg2"></div>
+<script>
+let supabaseClient = supabase.createClient("https://vbmvjywmijqzxqowgtjz.supabase.co", "sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M");
+async function fixNow(){
+ let name=document.getElementById('agentName').value||"Sharon - Call Me Card";
+ let a={id:"sharon", name:name, bio:document.getElementById('agentBio').value, avail:"Available Now - Today until 9pm", picUrl:"", wa:"https://wa.me/18768845561", tel:"tel:+18768845561", tik:"https://www.tiktok.com/@capfront", yt:"https://www.youtube.com/@capfront", zite:"https://7a4cbpap85.zite.so/", cashApp:"$Sellous1", cashAppLink:"https://cash.app/$Sellous1", isDummy:false, serviceOffered:"Chat, Advice, Prayer", whySupport:"Help me support my family and pay school fees.", costMin:"0.10", costUse:"5", costFlat:"20", parish:"St. Catherine", country:"Jamaica", cardBg:"#ffffff", cardText:"#000000", cardAccent:"#25D366", services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"},{id:"tik", name:"TikTok Live Chat", rate:0.10, billing:"per minute", cred:"tik"},{id:"yt", name:"YouTube Q&A", rate:0.10, billing:"per minute", cred:"yt"},{id:"tel", name:"Cellular Call", rate:0.10, billing:"per minute", cred:"tel"},{id:"zite", name:"Video Call", rate:0.10, billing:"per minute", cred:"zite"},{id:"bundle", name:"50 Minutes Bundle", rate:5.00, billing:"per use", cred:"wa"},{id:"monthly", name:"Monthly Fan Club", rate:20.00, billing:"monthly flat", cred:"zite"},{id:"free", name:"FREE Intro", rate:0, billing:"per use", cred:"wa"}]};
+ let r=await supabaseClient.from('agents').upsert({id:"sharon", data:a});
+ if(r.error){ document.getElementById('msg').innerHTML='❌ '+r.error.message; } else { document.getElementById('msg').innerHTML='✅ SHARON ADDED BACK - Now go to main page: <br><a style="color:#25D366" href="https://sellouss11.github.io/selvin3/?v=2000">OPEN MAIN PAGE</a>'; }
+}
+async function clearAll(){
+ let r=await supabaseClient.from('agents').select('id');
+ if(r.data){ for(let row of r.data){ await supabaseClient.from('agents').delete().eq('id', row.id); } }
+ document.getElementById('msg2').innerHTML='✅ All broken agents cleared - Now tap ADD SHARON BACK NOW above';
+}
+</script></body></html>
