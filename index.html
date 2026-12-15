@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Selvin#3 - Get Paid For Your Time</title>
@@ -37,9 +38,9 @@ input[type=color]{height:48px;padding:4px;cursor:pointer}
 <div class="card">
 <div class="clock" id="clock">00:00:00 - JAMAICA TIME</div>
 <h2 style="text-align:center;margin:4px 0">SELVIN#3</h2>
-<p class="small">One PIN - One Click Connect - Global - Dynamic Data</p>
-<div id="syncStatus" class="syncBox">Connecting to Global Supabase...</div>
-<button class="edit noPrint" onclick="checkUpdates()">🔄 CHECK FOR UPDATES</button>
+<p class="small">One PIN - One Click Connect - Global</p>
+<div id="syncStatus" class="syncBox hidden">Connecting...</div>
+<button id="checkUpdatesBtn" class="edit noPrint hidden" onclick="checkUpdates()">🔄 CHECK FOR UPDATES</button>
 <div id="updateMsg" class="small"></div>
 <button class="adminBtn" onclick="showAdminLogin()">🔐 ADMIN LOGIN</button>
 <div id="adminLoginBox" class="adminBox hidden">
@@ -269,7 +270,7 @@ let SUPABASE_KEY = "sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M";
 let supabaseClient=null; let isSupabaseOn=false;
 try{ supabaseClient=supabase.createClient(SUPABASE_URL, SUPABASE_KEY); isSupabaseOn=true; }catch(e){ isSupabaseOn=false; }
 let PUSHBULLET_KEY = "o.4qRuRMu3GPbnU9ImEVN5KowtXHjjwwmE";
-let APP_VERSION="3.6";
+let APP_VERSION="3.7";
 let APP_URL = window.location.href.split('?')[0].split('#')[0];
 let APP_TEXT = "Selvin#3 - One PIN, One Click Connect. Global. 45 sec FREE. Get Paid For Your Time: ";
 document.getElementById('appLinkText').innerText = APP_URL;
@@ -285,9 +286,9 @@ function showAdminLogin(){ document.getElementById('adminLoginBox').classList.re
 function hideAdminLogin(){ document.getElementById('adminLoginBox').classList.add('hidden'); }
 function doAdminLogin(){
  let u=document.getElementById('admUser').value.trim(); let p=document.getElementById('admPass').value.trim(); let pin=document.getElementById('admPin').value.trim(); let w=document.getElementById('admWord').value.trim();
- if(u===ADMIN_CRED.user && p===ADMIN_CRED.pass && pin===ADMIN_CRED.pin && w===ADMIN_CRED.word){ isAdmin=true; document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); alert('Welcome Admin - You can see ALL pins'); render(); loadVisits(); } else { document.getElementById('admLoginMsg').innerHTML='<b style="color:#FF4444">Login failed</b>'; }
+ if(u===ADMIN_CRED.user && p===ADMIN_CRED.pass && pin===ADMIN_CRED.pin && w===ADMIN_CRED.word){ isAdmin=true; document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); document.getElementById('syncStatus').classList.remove('hidden'); document.getElementById('checkUpdatesBtn').classList.remove('hidden'); alert('Welcome Admin - You can see ALL pins'); render(); loadVisits(); } else { document.getElementById('admLoginMsg').innerHTML='<b style="color:#FF4444">Login failed</b>'; }
 }
-function adminLogout(){ isAdmin=false; document.getElementById('adminPanel').classList.add('hidden'); render(); }
+function adminLogout(){ isAdmin=false; document.getElementById('adminPanel').classList.add('hidden'); document.getElementById('syncStatus').classList.add('hidden'); document.getElementById('checkUpdatesBtn').classList.add('hidden'); render(); }
 async function fetchIP(){ try{ let r=await fetch('https://api.ipify.org?format=json'); let j=await r.json(); window._testIP=j.ip; let rc=await fetch('https://ipapi.co/'+j.ip+'/json/'); let jc=await rc.json(); window._testCountry=jc.country_name||""; window._testCity=jc.city||""; }catch(e){ window._testIP="unknown-"+Math.floor(Math.random()*99999); window._testCountry=""; } }
 fetchIP();
 async function logVisit(){
@@ -312,8 +313,7 @@ async function checkUpdates(){
 }
 let DEFAULT_AGENTS = [
  {id:"sharon", name:"Sharon - Call Me Card", bio:"I charge what I'm worth. You decide if you want my time.", avail:"Available Now - Today until 9pm", picUrl:"", wa:"https://wa.me/18768845561", tel:"tel:+18768845561", tik:"https://www.tiktok.com/@capfront", yt:"https://www.youtube.com/@capfront", zite:"https://7a4cbpap85.zite.so/", cashApp:"$Sellous1", cashAppLink:"https://cash.app/$Sellous1", isDummy:false, serviceOffered:"Chat, Advice, Prayer", whySupport:"Help me support my family and pay school fees.", costMin:"0.10", costUse:"5", costFlat:"20", parish:"St. Catherine", country:"Jamaica", cardBg:"#ffffff", cardText:"#000000", cardAccent:"#25D366",
- services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"},{id:"tik", name:"TikTok Live Chat", rate:0.10, billing:"per minute", cred:"tik"},{id:"yt", name:"YouTube Q&A", rate:0.10, billing:"per minute", cred:"yt"},{id:"tel", name:"Cellular Call", rate:0.10, billing:"per minute", cred:"tel"},{id:"zite", name:"Video Call", rate:0.10, billing:"per minute", cred:"zite"},{id:"bundle", name:"50 Minutes Bundle", rate:5.00, billing:"per use", cred:"wa"},{id:"monthly", name:"Monthly Fan Club", rate:20.00, billing:"monthly flat", cred:"zite"},{id:"free", name:"FREE Intro", rate:0, billing:"per use", cred:"wa"}] },
- {id:"dummy1", name:"DUMMY - Test Agent - DELETE ME", bio:"Dummy agent", avail:"Test Only", picUrl:"", wa:"", tel:"", tik:"", yt:"", zite:"", cashApp:"$Dummy1", cashAppLink:"https://cash.app/$Dummy1", isDummy:true, serviceOffered:"", whySupport:"", costMin:"", costUse:"", costFlat:"", parish:"", country:"", cardBg:"#ffffff", cardText:"#000000", cardAccent:"#25D366", services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"}] }
+ services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"},{id:"tik", name:"TikTok Live Chat", rate:0.10, billing:"per minute", cred:"tik"},{id:"yt", name:"YouTube Q&A", rate:0.10, billing:"per minute", cred:"yt"},{id:"tel", name:"Cellular Call", rate:0.10, billing:"per minute", cred:"tel"},{id:"zite", name:"Video Call", rate:0.10, billing:"per minute", cred:"zite"},{id:"bundle", name:"50 Minutes Bundle", rate:5.00, billing:"per use", cred:"wa"},{id:"monthly", name:"Monthly Fan Club", rate:20.00, billing:"monthly flat", cred:"zite"},{id:"free", name:"FREE Intro", rate:0, billing:"per use", cred:"wa"}] }
 ];
 let AGENTS = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
 let currentAgentId="sharon";
@@ -364,10 +364,9 @@ async function syncFromSupabase(){
     let r2 = await supabaseClient.from('pins').select('*');
     if(r2.data && r2.data.length>0){ PINS={}; r2.data.forEach(x=>{ PINS[x.pin]=x.data; }); }
     else { for(let k in PINS){ await supabaseClient.from('pins').upsert({pin:k, data: JSON.parse(JSON.stringify(PINS[k]))}); } }
-    document.getElementById('syncStatus').className='syncBox';
-    document.getElementById('syncStatus').innerHTML='✅ CONNECTED TO GLOBAL SUPABASE - Agents + PINs save on ALL devices globally.';
+    if(isAdmin){ document.getElementById('syncStatus').classList.remove('hidden'); document.getElementById('syncStatus').className='syncBox'; document.getElementById('syncStatus').innerHTML='✅ CONNECTED TO GLOBAL SUPABASE - Agents + PINs save on ALL devices globally.'; }
     render(); updatePermalink(); logVisit();
-  }catch(e){ document.getElementById('syncStatus').className='syncBad'; document.getElementById('syncStatus').innerHTML='Supabase error: '+e.message; }
+  }catch(e){ if(isAdmin){ document.getElementById('syncStatus').classList.remove('hidden'); document.getElementById('syncStatus').className='syncBad'; document.getElementById('syncStatus').innerHTML='Supabase error: '+e.message; } }
 }
 async function saveAgentToSupabase(a){ if(!isSupabaseOn) return {error:null}; let r=await supabaseClient.from('agents').upsert({id:a.id, data: JSON.parse(JSON.stringify(a))}); return r; }
 async function deleteAgentFromSupabase(id){ if(!isSupabaseOn) return; await supabaseClient.from('agents').delete().eq('id',id); }
@@ -500,7 +499,7 @@ function viewMyPins(){
 let wa=document.getElementById('myPinWa').value.trim(); let email=document.getElementById('myPinEmail').value.trim().toLowerCase();
 if(!wa && !email) return alert('Enter your WhatsApp OR Email to see your pins');
 let found=[];
-for(let k in PINS){ let p=PINS[k]; if((wa && p.wa===wa) || (email && p.email===email)){ found.push({pin:k, data:p}); } }
+for(let k in PINS){ let p=PINS[k]; if((wa && p.wa===wa) || (email && p.email===email)){ found.push({pin:k, data:[STRIPPED] } }
 if(found.length===0){ document.getElementById('myPinsResult').innerHTML='<b>No pins found for that WhatsApp / Email. Check spelling or ask Admin to generate one for you.</b>'; return; }
 document.getElementById('myPinsResult').innerHTML='<b>✅ YOUR PINS ONLY - '+found.length+' found - No one else can see these except Admin:</b><br>'+found.map(f=>'<div class="pinRow"><b>PIN: '+f.pin+'</b> - Balance $'+f.data.balance+' @ $'+f.data.rate+'/min - '+f.data.type+'<br>Serial: '+f.data.serial+' | Expiry: '+f.data.expiry+' | Status: '+f.data.status+'<br>Tap UNLOCK above, paste this PIN, tap UNLOCK.</div>').join('');
 }
