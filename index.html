@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selvin#3 - Get Paid For Your Time</title>
+<meta property="og:title" content="Selvin#3 - Get Paid For Your Time Online">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#000;color:#fff;padding:12px;max-width:680px;margin:auto}
+.card{background:#111;border:2px solid #333;border-radius:20px;padding:16px}
+.clock{background:#000;border:2px solid #25D366;border-radius:12px;padding:8px;text-align:center;font-size:19px;font-weight:900;color:#25D366}
+.pitch{background:linear-gradient(90deg,#FE2C55,#FFD700);color:#000;border-radius:14px;padding:14px;font-weight:900;text-align:center;font-size:16px;line-height:1.4}
+.top{text-align:center}.photo{width:120px;height:120px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;margin:auto;overflow:hidden;border:3px solid #25D366}.photo img{width:100%;height:100%;object-fit:cover}
+h1{margin:6px 0}.green{color:#25D366}
+button{width:100%;padding:13px;border:0;border-radius:14px;font-weight:900;font-size:15px;margin:6px 0;cursor:pointer}
+.wa{background:#25D366}.edit{background:#333;color:#fff}.save{background:#25D366}.endcall{background:#FF0000;color:#fff;font-size:20px;padding:18px}.tip{background:#FFD700;color:#000}.buy{background:#25D366}.cashapp{background:#00C244;color:#fff}.share{background:#fff;color:#000}.sms{background:#34C759;color:#fff}.connect{background:#25D366;font-size:22px;padding:22px}.connect:disabled{background:#444;color:#888}.adminBtn{background:#FFD700;color:#000;font-size:18px;padding:16px}.danger{background:#FF0000;color:#fff}.smallBtn{width:auto;padding:7px 10px;font-size:12px;display:inline-block;margin:2px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;margin:5px 0;font-size:15px;box-sizing:border-box}
+input[type=color]{height:48px;padding:4px;cursor:pointer}
+.row{display:flex;gap:8px}.row button{flex:1}
+.small{font-size:13px;color:#aaa;text-align:center}
+.timer{background:#003300;border:2px solid #25D366;border-radius:14px;padding:12px;text-align:center;font-size:19px;font-weight:900;margin:10px 0}
+.warn{background:#330000;border:2px solid #FF4444;border-radius:12px;padding:12px;text-align:center;font-weight:900;color:#FFAAAA}
+.hidden{display:none}
+.payBox{background:#222;border:2px solid #00C244;border-radius:14px;padding:12px;margin:8px 0}
+.payBox2{background:#222;border:2px solid #25D366;border-radius:14px;padding:12px;margin:8px 0}
+.footer{background:#000;border-top:1px solid #333;padding:14px;text-align:center;font-size:13px;color:#aaa;border-radius:0 0 20px 20px}
+.shareRow{display:flex;gap:6px;flex-wrap:wrap}.shareRow button{flex:1;min-width:100px;font-size:13px;padding:10px}
+.svcRow{background:#222;border:1px solid #444;border-radius:10px;padding:10px;margin:5px 0;font-size:14px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:900;background:#25D366;color:#000}
+.adminBox{background:#1a1a00;border:2px solid #FFD700;border-radius:14px;padding:12px;margin:10px 0}
+.agentCard{background:#222;border:1px solid #555;border-radius:12px;padding:10px;margin:6px 0;display:flex;gap:10px;align-items:center}.agentCard img{width:60px;height:60px;border-radius:50%;object-fit:cover;background:#444}
+.syncBox{background:#002200;border:1px solid #25D366;border-radius:10px;padding:10px;text-align:center;font-size:13px;margin:8px 0}
+.syncBad{background:#330000;border:1px solid #FF4444;border-radius:10px;padding:10px;text-align:center;font-size:13px;margin:8px 0}
+.pinRow{background:#222;border:1px solid #444;border-radius:10px;padding:8px;margin:5px 0;font-size:13px}
+.bizCard{border-radius:16px;padding:18px;text-align:center;margin:10px 0}
+.bizCard img{width:110px;height:110px;border-radius:50%;object-fit:cover}
+@media print{ body{background:#fff} .card{border:0} .noPrint{display:none} }
+</style></head><body>
+<div class="card">
+<div class="clock" id="clock">00:00:00 - JAMAICA TIME</div>
+<h2 style="text-align:center;margin:4px 0">SELVIN#3</h2>
+<p class="small">One PIN - One Click Connect - Global - Dynamic Data</p>
+<div id="syncStatus" class="syncBox">Connecting to Global Supabase...</div>
+<button class="edit noPrint" onclick="checkUpdates()">🔄 CHECK FOR UPDATES</button>
+<div id="updateMsg" class="small"></div>
+<button class="adminBtn" onclick="showAdminLogin()">🔐 ADMIN LOGIN</button>
+<div id="adminLoginBox" class="adminBox hidden">
+<h2 style="margin:0;color:#FFD700">ADMIN LOGIN</h2>
+<input id="admUser" placeholder="Username">
+<input id="admPass" type="password" placeholder="Password">
+<input id="admPin" placeholder="PIN" inputmode="numeric">
+<input id="admWord" placeholder="Secret Word">
+<button class="save" onclick="doAdminLogin()">LOGIN</button>
+<div id="admLoginMsg" class="small"></div>
+<button class="edit" onclick="hideAdminLogin()">CLOSE</button>
+</div>
+<div class="pitch">STOP LETTING SOCIAL MEDIA PAY YOU IN NICKELS!<br>YOUR TIME IS WORTH MORE THAN THEIR ALGORITHM!</div>
+<h2>1 - PICK AGENT</h2>
+<select id="agentPick" onchange="switchAgent()"></select>
+<div id="agentListMini" class="small"></div>
+<div class="top">
+<div class="photo" id="photoBox">S</div>
+<h1 id="displayName">Loading...</h1>
+<p id="bio"></p>
+<p class="green" id="avail"></p>
+<p class="small" id="agentExtra"></p>
+<p class="small" id="permalinkShow"></p>
+<button class="edit noPrint" onclick="showBizCard()">🪪 VIEW / PRINT MY BUSINESS CARD - QR + COLORS + PHOTO</button>
+</div>
+<div id="bizCardBox" class="hidden">
+<div class="bizCard" id="bizCardPrint">
+<img id="bizPic" src="">
+<h2 id="bizName" style="margin:4px 0">Agent</h2>
+<p id="bizBio" style="margin:4px 0;font-size:14px"></p>
+<p id="bizService" style="font-size:14px"></p>
+<p id="bizWhy" style="font-size:13px;font-style:italic"></p>
+<p id="bizAvail" style="font-size:13px"></p>
+<p id="bizPrices" style="font-size:13px;font-weight:900"></p>
+<p id="bizParish" style="font-size:13px"></p>
+<img id="bizQR" style="width:160px;height:160px;border-radius:0" src="">
+<p style="font-size:13px;word-break:break-all" id="bizLink"></p>
+<p style="font-size:13px;font-weight:900">SOCIAL MEDIA CALL ME CARD<br>10 TEST MINUTES - Expires 48 hrs after first use or when 10 mins used up</p>
+<p style="font-size:12px">Service Provided by Social Media Monetization Platform<br>Miramar, Florida 33023</p>
+</div>
+<button class="save noPrint" onclick="window.print()">🖨️ PRINT THIS CARD</button>
+<button class="edit noPrint" onclick="copyPermalink()">🔗 COPY PERMALINK</button>
+<button class="edit noPrint" onclick="hideBizCard()">CLOSE CARD</button>
+</div>
+<div class="payBox2">
+<h2 style="margin:0">2 - PICK SERVICE + ENTER PIN</h2>
+<p class="small">Only activated services show. Billing starts ONLY after 45 sec FREE grace.</p>
+<select id="servicePick"></select>
+<div id="serviceInfo" class="small"></div>
+<input id="pinInput" placeholder="Enter 11-digit PIN - Zite / System / Voucher" maxlength="11" inputmode="numeric">
+<button class="save" style="font-size:19px;padding:18px" onclick="payWithPin()">✅ UNLOCK</button>
+<div id="pinResult" class="small"></div>
+<div id="pinBalanceShow" class="small"></div>
+</div>
+<div id="timerBox" class="timer hidden"><span id="timer">00:00</span><br><span style="font-size:14px">Billing: <span id="billingTypeShow"></span> | Rate: $<span id="rateShow">0.00</span> | Cost: $<span id="cost">0.00</span> | Balance: $<span id="left">0</span></span><br><span style="font-size:13px" id="graceMsg">GRACE: First 45 sec FREE</span></div>
+<h2>3 - ONE CLICK CONNECT</h2>
+<button id="connectBtn" class="connect" disabled onclick="connectNow()">CONNECT NOW</button>
+<p class="small" id="connectHint">Enter PIN above to enable Connect.</p>
+<div class="warn">⚠️ WHEN DONE, ALWAYS HIT END CALL - Otherwise billing continues.</div>
+<button class="endcall" onclick="endSession()">🔴 END CALL - STOP BILLING</button>
+<div id="endPage" class="hidden" style="text-align:center;padding:14px;background:#222;border-radius:14px"><h2>✅ CALL ENDED</h2><p id="receipt"></p><button class="save" onclick="resetToStart()">START NEW CALL</button></div>
+<h2>🎁 GET 10 MIN TEST PIN - One Per Person</h2>
+<div class="payBox">
+<p class="small">10 test minutes. Expires 48 hrs after first use OR when 10 mins used up. Only one per WhatsApp / Email / IP.</p>
+<input id="testWa" placeholder="Your WhatsApp Number">
+<input id="testEmail" placeholder="Your Email Address">
+<select id="testParish"><option value="">Your Parish - Optional - 14 Parishes</option><option>Kingston</option><option>St. Andrew</option><option>St. Catherine</option><option>St. Thomas</option><option>Portland</option><option>St. Mary</option><option>St. Ann</option><option>Trelawny</option><option>St. James</option><option>Hanover</option><option>Clarendon</option><option>St. Elizabeth</option><option>Manchester</option><option>Westmoreland</option></select>
+<input id="testCountry" placeholder="Your Country - Optional">
+<button class="save" onclick="requestTestPin()">GET MY 10 MIN TEST PIN</button>
+<div id="testPinResult" class="small"></div>
+</div>
+<h2>🔑 MY PINS - See ONLY My PINs</h2>
+<div class="payBox">
+<p class="small">Enter your WhatsApp OR Email to see ONLY pins generated for YOU. No one else can see your pins. Only Admin sees ALL pins.</p>
+<input id="myPinWa" placeholder="Your WhatsApp Number">
+<input id="myPinEmail" placeholder="Your Email Address">
+<button class="save" onclick="viewMyPins()">VIEW MY PINS ONLY</button>
+<div id="myPinsResult" class="small"></div>
+</div>
+<h2>💰 TOP UP / RECHARGE ANY 11-DIGIT PIN - Global</h2>
+<div class="payBox">
+<p class="small">Top up ANY PIN / Voucher globally. After top up, expiry extends to 12 months from top-up date.</p>
+<input id="topupPin" placeholder="PIN to Top Up - 11 digits" maxlength="11" inputmode="numeric">
+<input id="topupAmt" placeholder="Top Up Amount $ - e.g. 5, 10, 20" type="number">
+<button class="save" onclick="topUpPin()">TOP UP THIS PIN</button>
+<div id="topupResult" class="small"></div>
+</div>
+<h2>PAY WITH CASHAPP</h2>
+<div class="payBox">
+<button class="cashapp" onclick="openCashApp()">💲 OPEN CASHAPP - SEND TO $Sellous1</button>
+<input id="cashAmount" placeholder="Amount you sent">
+<input id="cashName" placeholder="Your CashApp Name">
+<input id="cashRef" placeholder="CashApp Ref / Receipt">
+<button class="save" onclick="submitCashApp()">SUBMIT FOR ADMIN TO ISSUE PIN</button>
+<div id="cashResult" class="small"></div>
+</div>
+<h2>💝 TIP / GIFT AGENT</h2>
+<p class="small">Admin 20%, Agent 80%.</p>
+<div id="tips"></div>
+<p class="small" id="tipTotal"></p>
+<button class="tip" onclick="requestPayout()">REQUEST PAYOUT</button>
+<div id="payoutResult" class="small"></div>
+<h2>BUY AGENT ACCOUNT - $20+</h2>
+<input id="agentPay" placeholder="Agent Account - minimum $20" value="20">
+<input id="agentNameBuy" placeholder="Your Agent Name" value="Sharon">
+<button class="buy" onclick="buyAgent()">BUY AGENT ACCOUNT - $20+ - ISSUE PRIVATE KEY</button>
+<div id="agentResult" class="small"></div>
+<div id="adminPanel" class="adminBox hidden">
+<h2 style="color:#FFD700;margin:0">👑 ADMIN PANEL - You See ALL Pins - No One Else Does</h2>
+<button class="danger" onclick="adminLogout()">LOGOUT ADMIN</button>
+<button class="edit" onclick="checkSupabaseProvision()">🔍 CHECK IF SUPABASE IS FULLY PROVISIONED</button>
+<div id="provisionMsg" class="small"></div>
+<h3>📍 WHERE PEOPLE JOIN FROM - Admin Only</h3>
+<div id="visitsList" class="small"></div>
+<button class="edit" onclick="loadVisits()">REFRESH VISITS</button>
+<h3>➕ ADD NEW AGENT - Saves Globally</h3>
+<input id="newAgentName" placeholder="New Agent Name">
+<input id="newAgentBio" placeholder="Bio">
+<input id="newAgentAvail" placeholder="Availability">
+<input id="newAgentServiceOffered" placeholder="Service Offered">
+<input id="newAgentWhy" placeholder="Why Support Me?">
+<input id="newAgentCostMin" placeholder="Cost Per Minute $">
+<input id="newAgentCostUse" placeholder="Cost Per Use $">
+<input id="newAgentCostFlat" placeholder="Cost Monthly Flat $">
+<select id="newAgentParish"><option value="">Parish - Optional - 14 Parishes</option><option>Kingston</option><option>St. Andrew</option><option>St. Catherine</option><option>St. Thomas</option><option>Portland</option><option>St. Mary</option><option>St. Ann</option><option>Trelawny</option><option>St. James</option><option>Hanover</option><option>Clarendon</option><option>St. Elizabeth</option><option>Manchester</option><option>Westmoreland</option></select>
+<input id="newAgentCountry" placeholder="Country - Optional">
+<h3>CARD COLORS</h3>
+<div class="row"><div style="flex:1"><label>Card Background</label><input type="color" id="newAgentBg" value="#ffffff"></div><div style="flex:1"><label>Text Color</label><input type="color" id="newAgentText" value="#000000"></div><div style="flex:1"><label>Accent</label><input type="color" id="newAgentAccent" value="#25D366"></div></div>
+<h3>AGENT PICTURE - 2 Ways</h3>
+<p class="small"><b>WAY 1 - CLICK TO UPLOAD FROM PHONE:</b></p>
+<input type="file" accept="image/*" onchange="previewNewAgentPic(event)">
+<img id="newAgentPreview" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:none;margin:auto">
+<p class="small"><b>WAY 2 - PASTE PHOTO URL:</b></p>
+<input id="newAgentPicUrl" placeholder="https://.../photo.jpg">
+<button class="edit" onclick="setNewAgentPicUrl()">USE THIS URL AS PHOTO</button>
+<input id="newAgentWa" placeholder="WhatsApp Link">
+<input id="newAgentTel" placeholder="Cellular">
+<input id="newAgentTik" placeholder="TikTok Link">
+<input id="newAgentYt" placeholder="YouTube Link">
+<input id="newAgentZite" placeholder="Voice / Zite Link">
+<input id="newAgentCash" placeholder="CashApp">
+<button class="save" onclick="addAgent()">➕ ADD AGENT NOW - SAVES GLOBALLY</button>
+<div id="addAgentMsg" class="small"></div>
+<h3>✏️ EDIT EXISTING AGENT</h3>
+<select id="editAgentPick" onchange="loadAgentForEdit()"></select>
+<input id="editAgentName" placeholder="Agent Name">
+<input id="editAgentBio" placeholder="Bio">
+<input id="editAgentAvail" placeholder="Availability">
+<input id="editAgentServiceOffered" placeholder="Service Offered">
+<input id="editAgentWhy" placeholder="Why Support Me?">
+<input id="editAgentCostMin" placeholder="Cost Per Minute $">
+<input id="editAgentCostUse" placeholder="Cost Per Use $">
+<input id="editAgentCostFlat" placeholder="Cost Monthly Flat $">
+<select id="editAgentParish"><option value="">Parish - Optional</option><option>Kingston</option><option>St. Andrew</option><option>St. Catherine</option><option>St. Thomas</option><option>Portland</option><option>St. Mary</option><option>St. Ann</option><option>Trelawny</option><option>St. James</option><option>Hanover</option><option>Clarendon</option><option>St. Elizabeth</option><option>Manchester</option><option>Westmoreland</option></select>
+<input id="editAgentCountry" placeholder="Country - Optional">
+<h3>CARD COLORS - Edit</h3>
+<div class="row"><div style="flex:1"><label>Background</label><input type="color" id="editAgentBg" value="#ffffff"></div><div style="flex:1"><label>Text</label><input type="color" id="editAgentText" value="#000000"></div><div style="flex:1"><label>Accent</label><input type="color" id="editAgentAccent" value="#25D366"></div></div>
+<h3>🔑 AGENT CREDENTIALS - ENTER HERE</h3>
+<input id="editAgentWa" placeholder="WhatsApp Link">
+<input id="editAgentTel" placeholder="Cellular">
+<input id="editAgentTik" placeholder="TikTok Link">
+<input id="editAgentYt" placeholder="YouTube Link">
+<input id="editAgentZite" placeholder="Voice / Zite Link">
+<p class="small"><b>CHANGE PICTURE - WAY 1 - CLICK FILE:</b></p>
+<input type="file" accept="image/*" onchange="uploadEditPic(event)">
+<p class="small"><b>CHANGE PICTURE - WAY 2 - PASTE URL:</b></p>
+<input id="editAgentPicUrl" placeholder="https://.../photo.jpg">
+<button class="edit" onclick="setEditPicUrl()">SET PICTURE FROM URL</button>
+<button class="edit" onclick="removeEditPic()">REMOVE PICTURE</button>
+<img id="editAgentPreview" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:none;margin:auto">
+<input id="editAgentCash" placeholder="CashApp">
+<div class="row"><button class="save" onclick="saveAgentEdit()">💾 SAVE EDIT - GLOBAL</button><button class="danger" onclick="deleteAgent()">🗑️ DELETE THIS AGENT - GLOBAL</button></div>
+<h3>ALL AGENTS</h3>
+<div id="allAgentsList"></div>
+<h3>YOUR SERVICES + BILLING</h3>
+<div id="adminServices"></div>
+<button class="edit" onclick="addService()">+ ADD NEW SERVICE</button>
+<h3>🎫 PIN / VOUCHER MANAGER - Admin Sees ALL Pins Here - No One Else</h3>
+<p class="small">Generate for a specific person: Enter their WhatsApp / Email below, then Generate. That PIN will be visible to Admin + That Person Only.</p>
+<input id="genForWa" placeholder="Generate FOR - WhatsApp Number - e.g. 1876...">
+<input id="genForEmail" placeholder="Generate FOR - Email Address">
+<input id="genForAgent" placeholder="Generate FOR - Agent / Customer Name - e.g. Maria">
+<input id="genBal" placeholder="Balance $ - Custom Price" value="5">
+<input id="genRate" placeholder="Rate per min - e.g. 0.10" value="0.10">
+<select id="genType"><option value="System">System PIN</option><option value="Voucher">Voucher</option><option value="Zite">Zite PIN</option></select>
+<button class="save" onclick="generatePin()">GENERATE PIN / VOUCHER - 12 MONTHS EXPIRY</button>
+<div id="genResult" class="small"></div>
+<input id="pinImport" placeholder="Import Zite PIN - 78774364225,100">
+<button class="save" onclick="importPins()">IMPORT ZITE PIN / VOUCHER</button>
+<div style="margin:8px 0"><button class="danger" onclick="blockSelected()">🚫 BLOCK SELECTED - BATCH - FRAUD</button> <button class="save" onclick="unblockSelected()">✅ UNBLOCK SELECTED</button></div>
+<div id="pinList"></div>
+<h3>TEST PIN EXCEPTIONS - Per PIN Only</h3>
+<select id="exceptionPinPick"></select>
+<button class="save" onclick="allowSecondTest()">ALLOW 2ND TEST PIN FOR THIS PIN ONLY</button>
+<div id="exceptionMsg" class="small"></div>
+<h3>ADMIN - VERIFY CASHAPP + ISSUE PIN</h3>
+<div id="pendingCash" class="small"></div>
+<h3>ADMIN - TIP PAYOUT</h3>
+<button class="save" onclick="approvePayout()">APPROVE PAYOUT - Agent 80% / Admin 20%</button>
+<div id="adminPayout" class="small"></div>
+</div>
+<button class="adminBtn" onclick="showAdminLogin()">🔐 ADMIN LOGIN</button>
+<div class="footer">
+<h3 style="color:#fff;margin:6px 0">SHARE THIS APP</h3>
+<div class="shareRow">
+<button style="background:#FE2C55;color:#fff" onclick="shareTikTok()">📤 TikTok</button>
+<button class="wa" onclick="shareWhatsApp()">💬 WhatsApp</button>
+<button style="background:#FF0000;color:#fff" onclick="shareYouTube()">▶️ YouTube</button>
+<button style="background:#34C759;color:#fff" onclick="shareSMS()">💬 SMS</button>
+</div>
+<div class="shareRow">
+<button class="share" onclick="copyLink()">🔗 COPY LINK</button>
+<button class="share" onclick="shareSystem()">📲 MORE - System Share</button>
+</div>
+<p class="small" id="shareResult">Your App Link: <span id="appLinkText"></span></p>
+<br>
+<b>Service Provided by</b><br>
+Social Media Monetization Platform<br>
+Miramar, Florida 33023<br><br>
+<button class="wa" onclick="window.open('https://wa.me/18768845561','_blank')" style="max-width:280px;margin:auto">💬 WhatsApp Us - Click Here</button>
+<p class="small">Selvin#3 - All Rights Reserved</p>
+</div>
+</div>
+<script>
+let SUPABASE_URL = "https://vbmvjywmijqzxqowgtjz.supabase.co";
+let SUPABASE_KEY = "sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M";
+let supabaseClient=null; let isSupabaseOn=false;
+try{ supabaseClient=supabase.createClient(SUPABASE_URL, SUPABASE_KEY); isSupabaseOn=true; }catch(e){ isSupabaseOn=false; }
+let PUSHBULLET_KEY = "o.4qRuRMu3GPbnU9ImEVN5KowtXHjjwwmE";
+let APP_VERSION="3.6";
+let APP_URL = window.location.href.split('?')[0].split('#')[0];
+let APP_TEXT = "Selvin#3 - One PIN, One Click Connect. Global. 45 sec FREE. Get Paid For Your Time: ";
+document.getElementById('appLinkText').innerText = APP_URL;
+function copyLink(){ if(navigator.clipboard){navigator.clipboard.writeText(APP_URL).then(()=>{document.getElementById('shareResult').innerHTML='✅ LINK COPIED<br>'+APP_URL;});} else {prompt('Copy this link:',APP_URL);} }
+function shareWhatsApp(){ window.open('https://wa.me/?text='+encodeURIComponent(APP_TEXT+APP_URL),'_blank'); }
+function shareSMS(){ window.open('sms:?&body='+encodeURIComponent(APP_TEXT+APP_URL),'_blank'); }
+function shareYouTube(){ copyLink(); alert('Link Copied!'); window.open('https://www.youtube.com/','_blank'); }
+function shareTikTok(){ let caption = APP_TEXT + " " + APP_URL + " | #GetPaidForYourTime #Selvin3"; if(navigator.clipboard){navigator.clipboard.writeText(caption).then(()=>{alert('Caption + Link COPIED for TikTok!');});} window.open('https://www.tiktok.com/','_blank'); }
+function shareSystem(){ if(navigator.share){navigator.share({title:'Selvin#3', text:APP_TEXT, url:APP_URL});} else{copyLink();} }
+let ADMIN_CRED = {user:"Admin", pass:"admin", pin:"1958", word:"Sylvester"};
+let isAdmin=false;
+function showAdminLogin(){ document.getElementById('adminLoginBox').classList.remove('hidden'); }
+function hideAdminLogin(){ document.getElementById('adminLoginBox').classList.add('hidden'); }
+function doAdminLogin(){
+ let u=document.getElementById('admUser').value.trim(); let p=document.getElementById('admPass').value.trim(); let pin=document.getElementById('admPin').value.trim(); let w=document.getElementById('admWord').value.trim();
+ if(u===ADMIN_CRED.user && p===ADMIN_CRED.pass && pin===ADMIN_CRED.pin && w===ADMIN_CRED.word){ isAdmin=true; document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); alert('Welcome Admin - You can see ALL pins'); render(); loadVisits(); } else { document.getElementById('admLoginMsg').innerHTML='<b style="color:#FF4444">Login failed</b>'; }
+}
+function adminLogout(){ isAdmin=false; document.getElementById('adminPanel').classList.add('hidden'); render(); }
+async function fetchIP(){ try{ let r=await fetch('https://api.ipify.org?format=json'); let j=await r.json(); window._testIP=j.ip; let rc=await fetch('https://ipapi.co/'+j.ip+'/json/'); let jc=await rc.json(); window._testCountry=jc.country_name||""; window._testCity=jc.city||""; }catch(e){ window._testIP="unknown-"+Math.floor(Math.random()*99999); window._testCountry=""; } }
+fetchIP();
+async function logVisit(){
+ if(!isSupabaseOn) return;
+ try{ let v={agent:currentAgentId, ip:window._testIP||"unknown", country:window._testCountry||"", city:window._testCity||"", parish:document.getElementById('testParish')?.value||"", ua:navigator.userAgent.slice(0,120), at:new Date().toISOString()}; await supabaseClient.from('visits').insert({id:'visit'+Date.now()+Math.floor(Math.random()*9999), data: JSON.parse(JSON.stringify(v))}); }catch(e){}
+}
+async function loadVisits(){
+ if(!isSupabaseOn || !isAdmin) return;
+ try{ let r=await supabaseClient.from('visits').select('*').order('id',{ascending:false}).limit(20); if(r.data){ document.getElementById('visitsList').innerHTML=r.data.map(x=>{let d=x.data; return d.ip+' | '+d.country+' '+(d.city||'')+' | Parish: '+(d.parish||'-')+' | Agent: '+d.agent+' | '+d.at;}).join('<br>'); } else document.getElementById('visitsList').innerHTML='No visits yet'; }catch(e){ document.getElementById('visitsList').innerHTML='Visits table not created yet'; }
+}
+async function checkSupabaseProvision(){
+ if(!isSupabaseOn){ document.getElementById('provisionMsg').innerHTML='Supabase not connected'; return; }
+ let msgs=[];
+ try{ let a=await supabaseClient.from('agents').select('id').limit(1); msgs.push('agents: '+(a.error?'❌ '+a.error.message:'✅ OK')); }catch(e){ msgs.push('agents: ❌ '+e.message); }
+ try{ let p=await supabaseClient.from('pins').select('pin').limit(1); msgs.push('pins: '+(p.error?'❌ '+p.error.message:'✅ OK')); }catch(e){ msgs.push('pins: ❌ '+e.message); }
+ try{ let v=await supabaseClient.from('visits').select('id').limit(1); msgs.push('visits: '+(v.error?'❌ '+v.error.message:'✅ OK')); }catch(e){ msgs.push('visits: ❌ '+e.message); }
+ document.getElementById('provisionMsg').innerHTML=msgs.join('<br>');
+}
+async function checkUpdates(){
+ if(!isSupabaseOn){ document.getElementById('updateMsg').innerHTML='Not connected to Supabase'; return; }
+ try{ let r=await supabaseClient.from('app_config').select('*').eq('id','version').single(); if(r.data){ let v=r.data.data.version; if(v!==APP_VERSION) document.getElementById('updateMsg').innerHTML='⚠️ New version in Supabase: '+v+' (You have '+APP_VERSION+')'; else document.getElementById('updateMsg').innerHTML='✅ You are on latest version '+APP_VERSION; } else document.getElementById('updateMsg').innerHTML='No version in Supabase yet - Data is dynamic.'; }catch(e){ document.getElementById('updateMsg').innerHTML='Update check: '+e.message; }
+}
+let DEFAULT_AGENTS = [
+ {id:"sharon", name:"Sharon - Call Me Card", bio:"I charge what I'm worth. You decide if you want my time.", avail:"Available Now - Today until 9pm", picUrl:"", wa:"https://wa.me/18768845561", tel:"tel:+18768845561", tik:"https://www.tiktok.com/@capfront", yt:"https://www.youtube.com/@capfront", zite:"https://7a4cbpap85.zite.so/", cashApp:"$Sellous1", cashAppLink:"https://cash.app/$Sellous1", isDummy:false, serviceOffered:"Chat, Advice, Prayer", whySupport:"Help me support my family and pay school fees.", costMin:"0.10", costUse:"5", costFlat:"20", parish:"St. Catherine", country:"Jamaica", cardBg:"#ffffff", cardText:"#000000", cardAccent:"#25D366",
+ services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"},{id:"tik", name:"TikTok Live Chat", rate:0.10, billing:"per minute", cred:"tik"},{id:"yt", name:"YouTube Q&A", rate:0.10, billing:"per minute", cred:"yt"},{id:"tel", name:"Cellular Call", rate:0.10, billing:"per minute", cred:"tel"},{id:"zite", name:"Video Call", rate:0.10, billing:"per minute", cred:"zite"},{id:"bundle", name:"50 Minutes Bundle", rate:5.00, billing:"per use", cred:"wa"},{id:"monthly", name:"Monthly Fan Club", rate:20.00, billing:"monthly flat", cred:"zite"},{id:"free", name:"FREE Intro", rate:0, billing:"per use", cred:"wa"}] },
+ {id:"dummy1", name:"DUMMY - Test Agent - DELETE ME", bio:"Dummy agent", avail:"Test Only", picUrl:"", wa:"", tel:"", tik:"", yt:"", zite:"", cashApp:"$Dummy1", cashAppLink:"https://cash.app/$Dummy1", isDummy:true, serviceOffered:"", whySupport:"", costMin:"", costUse:"", costFlat:"", parish:"", country:"", cardBg:"#ffffff", cardText:"#000000", cardAccent:"#25D366", services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"}] }
+];
+let AGENTS = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+let currentAgentId="sharon";
+function getAgentFromURL(){ let q=new URLSearchParams(window.location.search); let a=q.get('agent'); if(a && AGENTS.find(x=>x.id===a)) currentAgentId=a; }
+getAgentFromURL();
+function curAgent(){ return AGENTS.find(a=>a.id===currentAgentId) || AGENTS[0]; }
+function switchAgent(){ currentAgentId=document.getElementById('agentPick').value; unlocked=false; curPin=''; render(); updatePermalink(); logVisit(); }
+function getPermalink(a){ return APP_URL + "?agent=" + a.id; }
+function updatePermalink(){ let a=curAgent(); document.getElementById('permalinkShow').innerHTML='Permalink: <b>'+getPermalink(a)+'</b>'; }
+function showBizCard(){
+ let a=curAgent(); document.getElementById('bizCardBox').classList.remove('hidden');
+ let card=document.getElementById('bizCardPrint'); card.style.background=a.cardBg||"#ffffff"; card.style.color=a.cardText||"#000000"; card.style.border='3px solid '+(a.cardAccent||"#25D366");
+ document.getElementById('bizPic').src=a.picUrl||'https://via.placeholder.com/100'; document.getElementById('bizName').innerText=a.name; document.getElementById('bizName').style.color=a.cardText||"#000000";
+ document.getElementById('bizBio').innerText=a.bio||"";
+ document.getElementById('bizService').innerText=a.serviceOffered?('Service Offered: '+a.serviceOffered):"";
+ document.getElementById('bizWhy').innerText=a.whySupport?('Why Support Me: '+a.whySupport):"";
+ document.getElementById('bizAvail').innerText=a.avail?('Availability: '+a.avail):"";
+ let prices=[]; if(a.costMin) prices.push('Per Minute: $'+a.costMin); if(a.costUse) prices.push('Per Use: $'+a.costUse); if(a.costFlat) prices.push('Monthly Flat: $'+a.costFlat);
+ document.getElementById('bizPrices').innerText=prices.length?prices.join(' | '):"";
+ document.getElementById('bizParish').innerText=(a.parish||a.country)?((a.parish?('Parish: '+a.parish):'')+(a.country?(' | Country: '+a.country):'')):"";
+ let link=getPermalink(a); document.getElementById('bizLink').innerText=link; document.getElementById('bizQR').src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&color='+(a.cardText||"#000000").replace('#','')+'&bgcolor='+(a.cardBg||"#ffffff").replace('#','')+'&data='+encodeURIComponent(link);
+}
+function hideBizCard(){ document.getElementById('bizCardBox').classList.add('hidden'); }
+function copyPermalink(){ let link=getPermalink(curAgent()); if(navigator.clipboard){navigator.clipboard.writeText(link).then(()=>alert('Permalink Copied: '+link));} else prompt('Copy permalink:',link); }
+let PINS={
+  "19655168458":{balance:5000000, rate:5000000, type:"MASTER 1", serial:"SEL-MASTER-1", expiry:"2037-01-01", status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Master"},
+  "19544168458":{balance:5000000, rate:0.01, type:"MASTER 2", serial:"SEL-MASTER-2", expiry:"2037-01-01", status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Master"},
+  "78774364225":{balance:100, rate:0.10, type:"Zite", serial:"SEL-ZITE-1", expiry:"2027-01-01", status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Zite User"},
+  "48392057164":{balance:5, rate:0.10, type:"Test $5", serial:"SEL-TEST-1", expiry:"2027-01-01", status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Test"},
+  "73920184652":{balance:10, rate:0.10, type:"Test $10", serial:"SEL-TEST-2", expiry:"2027-01-01", status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Test"}
+};
+let GIFTS=[{name:"🌹 Rose", amt:1},{name:"❤️ Heart", amt:2},{name:"💎 Diamond", amt:5},{name:"👑 Crown", amt:10},{name:"🔥 Fire", amt:20},{name:"💰 Cash Gift", amt:50}];
+let tipsTotal=0, payoutRequested=false, payoutApproved=false, pendingCash=[];
+let unlocked=false, timerInt=null, secs=0, curRate=0.10, curBilling="per minute", curPin='', grace=45, curBalance=0, flatCharged=false, curServiceId='';
+let tempNewPic="";
+let selectedPins = new Set();
+function togglePinSel(pin, el){ if(el.checked) selectedPins.add(pin); else selectedPins.delete(pin); }
+function isJumbled(pin){ if(pin.length!==11) return false; if(/^(\d)\1+$/.test(pin)) return false; for(let i=0;i<pin.length-2;i++){ if(pin[i]===pin[i+1] && pin[i]===pin[i+2]) return false; } for(let i=0;i<pin.length-2;i++){ let a=parseInt(pin[i]), b=parseInt(pin[i+1]), c=parseInt(pin[i+2]); if(b===a+1 && c===b+1) return false; if(b===a-1 && c===b-1) return false; } let uniq=new Set(pin.split('')); if(uniq.size<6) return false; return true; }
+function serialGen(){let d=new Date();return 'SEL-'+d.getFullYear()+''+(d.getMonth()+1)+''+d.getDate()+'-'+Math.floor(Math.random()*900000+100000);}
+function expiry12Months(){ let d=new Date(); d.setMonth(d.getMonth()+12); return d.toISOString().split('T')[0]; }
+function notify(title, body){let d=new Date();let msg='Date: '+d.toLocaleDateString()+' | Time: '+d.toLocaleTimeString()+' | Serial: '+serialGen()+' | '+body;try{fetch('https://api.pushbullet.com/v2/pushes',{method:'POST',headers:{'Access-Token':PUSHBULLET_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'note',title:title,body:msg})});}catch(e){}return msg;}
+async function syncFromSupabase(){
+  if(!isSupabaseOn) return;
+  try{
+    let r1 = await supabaseClient.from('agents').select('*');
+    if(r1.data && r1.data.length>0){ AGENTS = r1.data.map(x=>x.data); getAgentFromURL(); if(!AGENTS.find(a=>a.id===currentAgentId)) currentAgentId=AGENTS[0].id; }
+    else { for(let a of AGENTS){ let res=await supabaseClient.from('agents').upsert({id:a.id, data: JSON.parse(JSON.stringify(a))}); if(res.error) console.log(res.error); } }
+    let r2 = await supabaseClient.from('pins').select('*');
+    if(r2.data && r2.data.length>0){ PINS={}; r2.data.forEach(x=>{ PINS[x.pin]=x.data; }); }
+    else { for(let k in PINS){ await supabaseClient.from('pins').upsert({pin:k, data: JSON.parse(JSON.stringify(PINS[k]))}); } }
+    document.getElementById('syncStatus').className='syncBox';
+    document.getElementById('syncStatus').innerHTML='✅ CONNECTED TO GLOBAL SUPABASE - Agents + PINs save on ALL devices globally.';
+    render(); updatePermalink(); logVisit();
+  }catch(e){ document.getElementById('syncStatus').className='syncBad'; document.getElementById('syncStatus').innerHTML='Supabase error: '+e.message; }
+}
+async function saveAgentToSupabase(a){ if(!isSupabaseOn) return {error:null}; let r=await supabaseClient.from('agents').upsert({id:a.id, data: JSON.parse(JSON.stringify(a))}); return r; }
+async function deleteAgentFromSupabase(id){ if(!isSupabaseOn) return; await supabaseClient.from('agents').delete().eq('id',id); }
+async function savePinToSupabase(pin){ if(!isSupabaseOn) return {error:{message:"Supabase not connected"}}; let r=await supabaseClient.from('pins').upsert({pin:pin, data: JSON.parse(JSON.stringify(PINS[pin]))}); return r; }
+function isActive(s){ let a=curAgent(); let c=a[s.cred]; return c && c.trim().length>3; }
+function activeServices(){ return curAgent().services.filter(isActive); }
+function getService(id){ return curAgent().services.find(s=>s.id===id); }
+function billingLabel(s){ if(s.billing==="per minute") return "$"+s.rate.toFixed(2)+" per minute"; if(s.billing==="per use") return "$"+s.rate.toFixed(2)+" per use"; if(s.billing==="monthly flat") return "$"+s.rate.toFixed(2)+" monthly flat"; return "$"+s.rate; }
+function isPinExpired(pinObj){
+  if(!pinObj) return true;
+  if(pinObj.status==="BLOCKED") return true;
+  if(pinObj.expiry){ let exp=new Date(pinObj.expiry); if(exp < new Date()) return true; }
+  if(pinObj.firstUse && pinObj.isTest){ let first=new Date(pinObj.firstUse); let now=new Date(); let hrs=(now-first)/3600000; if(hrs>=48) return true; if(pinObj.testMinutesUsed>=10) return true; }
+  return false;
+}
+function render(){
+let a=curAgent(); if(!a) return;
+document.getElementById('displayName').innerText=a.name;
+document.getElementById('bio').innerText=a.bio;
+document.getElementById('avail').innerText='● '+a.avail;
+document.getElementById('photoBox').innerHTML=a.picUrl?'<img src="'+a.picUrl+'">':a.name.charAt(0);
+let extra=[]; if(a.serviceOffered) extra.push('Service: '+a.serviceOffered); if(a.whySupport) extra.push('Why Support: '+a.whySupport); if(a.parish) extra.push('Parish: '+a.parish); if(a.country) extra.push('Country: '+a.country); if(a.costMin) extra.push('Per Min: $'+a.costMin); if(a.costUse) extra.push('Per Use: $'+a.costUse); if(a.costFlat) extra.push('Flat: $'+a.costFlat);
+document.getElementById('agentExtra').innerHTML=extra.join(' | ');
+let ap=document.getElementById('agentPick'); ap.innerHTML=AGENTS.map(x=>'<option value="'+x.id+'">'+x.name+(x.isDummy?' [DUMMY]':'')+'</option>').join(''); ap.value=currentAgentId;
+document.getElementById('agentListMini').innerText=AGENTS.length+' Agent(s)';
+let act=activeServices();
+let sel=document.getElementById('servicePick'); let cur=sel.value;
+sel.innerHTML=act.length?act.map(s=>'<option value="'+s.id+'">'+s.name+' - '+billingLabel(s)+'</option>').join(''):'<option value="">No service activated - Admin must enter credential</option>';
+if(cur && getService(cur) && isActive(getService(cur))) sel.value=cur;
+updateServiceInfo(); updateConnectBtn(); updatePermalink();
+let th='';GIFTS.forEach((g,i)=>{th+='<button class="tip" onclick="sendTip('+i+')">'+g.name+' - $'+g.amt+' - TIP</button>';});document.getElementById('tips').innerHTML=th;
+let ag=tipsTotal*0.80, ad=tipsTotal*0.20;
+document.getElementById('tipTotal').innerHTML='Total Tips: $'+tipsTotal.toFixed(2)+' | Agent 80%: $'+ag.toFixed(2)+' | Admin 20%: $'+ad.toFixed(2);
+if(isAdmin){
+let ep=document.getElementById('editAgentPick'); let epCur=ep.value; ep.innerHTML=AGENTS.map(x=>'<option value="'+x.id+'">'+x.name+(x.isDummy?' [DUMMY]':'')+'</option>').join(''); if(epCur && AGENTS.find(x=>x.id===epCur)) ep.value=epCur; else ep.value=currentAgentId; loadAgentForEdit();
+let exp=document.getElementById('exceptionPinPick'); exp.innerHTML=Object.keys(PINS).map(k=>'<option value="'+k+'">'+k+' - '+PINS[k].type+'</option>').join('');
+document.getElementById('pendingCash').innerHTML=pendingCash.length?pendingCash.map((c,i)=>'['+i+'] $'+c.amt+' - '+c.name+' - '+c.serial+' <button onclick="issueCashPin('+i+')">ISSUE PIN $'+c.amt+'</button>').join('<br>'):'No pending';
+document.getElementById('allAgentsList').innerHTML=AGENTS.map(x=>'<div class="agentCard"><img src="'+(x.picUrl||'https://via.placeholder.com/60')+'"><div style="flex:1"><b>'+x.name+'</b>'+(x.isDummy?' <span class="badge">DUMMY</span>':'')+'<br><span class="small">'+x.avail+'</span><br><span class="small">'+getPermalink(x)+'</span></div><button class="danger" style="width:auto;padding:8px 12px" onclick="deleteAgentById(\''+x.id+'\')">DELETE</button></div>').join('');
+let ah='';curAgent().services.forEach((s,i)=>{ah+='<div class="svcRow"><b>'+s.name+'</b> <span class="badge">'+(isActive(s)?'ACTIVE':'HIDDEN')+'</span><br>Rate: <input id="svcRate_'+i+'" value="'+s.rate+'" type="number" step="0.01"> Billing: <select id="svcBill_'+i+'"><option value="per minute" '+(s.billing==="per minute"?'selected':'')+'>Per Minute</option><option value="per use" '+(s.billing==="per use"?'selected':'')+'>Per Use</option><option value="monthly flat" '+(s.billing==="monthly flat"?'selected':'')+'>Monthly Flat</option></select><br>Name: <input id="svcName_'+i+'" value="'+s.name+'"><div class="row"><button class="save" onclick="saveService('+i+')">SAVE</button><button class="edit" onclick="delService('+i+')">DELETE</button></div></div>';});
+document.getElementById('adminServices').innerHTML=ah;
+let ph=''; Object.keys(PINS).forEach(k=>{ let p=PINS[k]; ph+='<div class="pinRow"><input type="checkbox" style="width:auto" onchange="togglePinSel(\''+k+'\',this)"> <b>'+k+'</b> - $'+p.balance+' @ $'+p.rate+'/min - '+p.type+'<br>Serial: '+p.serial+' | Expiry: '+p.expiry+' | Status: <b>'+p.status+'</b> | Owner: '+(p.ownerName||'-')+' | WA: '+(p.wa||'-')+' | Email: '+(p.email||'-')+'<br><button class="smallBtn save" onclick="editPin(\''+k+'\')">EDIT</button> <button class="smallBtn danger" onclick="blockOnePin(\''+k+'\')">BLOCK</button> <button class="smallBtn save" onclick="unblockOnePin(\''+k+'\')">UNBLOCK</button></div>'; });
+document.getElementById('pinList').innerHTML='<b>ADMIN ONLY - ALL PINS ('+Object.keys(PINS).length+')</b><br>'+ph;
+}
+}
+function updateServiceInfo(){ let id=document.getElementById('servicePick').value; let s=getService(id); if(!s){document.getElementById('serviceInfo').innerHTML='';return;} document.getElementById('serviceInfo').innerHTML='<b>'+s.name+'</b> - '+billingLabel(s)+' - Billing starts ONLY after 45 sec FREE grace. <span class="badge">ACTIVE</span>'; updateConnectBtn(); }
+function updateConnectBtn(){ let btn=document.getElementById('connectBtn'); let s=getService(document.getElementById('servicePick').value); if(!s){btn.disabled=true;btn.innerText='CONNECT NOW';document.getElementById('connectHint').innerText='No active service.';return;} if(!unlocked){btn.disabled=true;btn.innerText='CONNECT - '+s.name.toUpperCase();document.getElementById('connectHint').innerText='Enter PIN above to enable Connect.';} else {btn.disabled=false;btn.innerText='CONNECT NOW - '+s.name.toUpperCase();document.getElementById('connectHint').innerText='Tap to connect to '+s.name+' - Billing: '+billingLabel(s);} }
+document.addEventListener('change',function(e){ if(e.target.id==='servicePick') updateServiceInfo(); });
+function previewNewAgentPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ tempNewPic=r.result; let img=document.getElementById('newAgentPreview'); img.src=r.result; img.style.display='block'; }; r.readAsDataURL(f); }
+function setNewAgentPicUrl(){ let u=document.getElementById('newAgentPicUrl').value.trim(); if(!u) return alert('Paste URL first'); tempNewPic=u; let img=document.getElementById('newAgentPreview'); img.src=u; img.style.display='block'; alert('Photo URL set - Now tap ADD AGENT'); }
+async function addAgent(){
+if(!isAdmin) return alert('Login as Admin first');
+let name=document.getElementById('newAgentName').value.trim(); if(!name) return alert('Enter Agent Name');
+let id='agent'+Date.now(); let cash=document.getElementById('newAgentCash').value.trim()||'$Sellous1';
+let a={id:id, name:name, bio:document.getElementById('newAgentBio').value.trim()||'I charge what I am worth.', avail:document.getElementById('newAgentAvail').value.trim()||'Available Now', picUrl:tempNewPic||document.getElementById('newAgentPicUrl').value.trim()||'', wa:document.getElementById('newAgentWa').value.trim(), tel:document.getElementById('newAgentTel').value.trim(), tik:document.getElementById('newAgentTik').value.trim(), yt:document.getElementById('newAgentYt').value.trim(), zite:document.getElementById('newAgentZite').value.trim(), cashApp:cash, cashAppLink:'https://cash.app/'+cash, isDummy:false,
+serviceOffered:document.getElementById('newAgentServiceOffered').value.trim(), whySupport:document.getElementById('newAgentWhy').value.trim(), costMin:document.getElementById('newAgentCostMin').value.trim(), costUse:document.getElementById('newAgentCostUse').value.trim(), costFlat:document.getElementById('newAgentCostFlat').value.trim(), parish:document.getElementById('newAgentParish').value, country:document.getElementById('newAgentCountry').value.trim(), cardBg:document.getElementById('newAgentBg').value, cardText:document.getElementById('newAgentText').value, cardAccent:document.getElementById('newAgentAccent').value,
+services:[{id:"wa", name:"WhatsApp Chat", rate:0.10, billing:"per minute", cred:"wa"},{id:"tik", name:"TikTok Live Chat", rate:0.10, billing:"per minute", cred:"tik"},{id:"yt", name:"YouTube Q&A", rate:0.10, billing:"per minute", cred:"yt"},{id:"tel", name:"Cellular Call", rate:0.10, billing:"per minute", cred:"tel"},{id:"zite", name:"Video Call", rate:0.10, billing:"per minute", cred:"zite"}] };
+AGENTS.push(a); currentAgentId=id; tempNewPic=""; let r=await saveAgentToSupabase(a); if(r && r.error){ alert('Save failed: '+r.error.message); } else { document.getElementById('addAgentMsg').innerHTML='<b style="color:#25D366">✅ AGENT ADDED GLOBALLY - '+name+'</b>'; } render(); alert('Agent Added Globally: '+name);
+}
+function loadAgentForEdit(){
+let id=document.getElementById('editAgentPick').value; let a=AGENTS.find(x=>x.id===id); if(!a) return;
+document.getElementById('editAgentName').value=a.name; document.getElementById('editAgentBio').value=a.bio; document.getElementById('editAgentAvail').value=a.avail;
+document.getElementById('editAgentServiceOffered').value=a.serviceOffered||""; document.getElementById('editAgentWhy').value=a.whySupport||""; document.getElementById('editAgentCostMin').value=a.costMin||""; document.getElementById('editAgentCostUse').value=a.costUse||""; document.getElementById('editAgentCostFlat').value=a.costFlat||""; document.getElementById('editAgentParish').value=a.parish||""; document.getElementById('editAgentCountry').value=a.country||""; document.getElementById('editAgentBg').value=a.cardBg||"#ffffff"; document.getElementById('editAgentText').value=a.cardText||"#000000"; document.getElementById('editAgentAccent').value=a.cardAccent||"#25D366";
+document.getElementById('editAgentWa').value=a.wa; document.getElementById('editAgentTel').value=a.tel; document.getElementById('editAgentTik').value=a.tik; document.getElementById('editAgentYt').value=a.yt; document.getElementById('editAgentZite').value=a.zite; document.getElementById('editAgentCash').value=a.cashApp;
+document.getElementById('editAgentPicUrl').value=a.picUrl;
+let img=document.getElementById('editAgentPreview'); if(a.picUrl){img.src=a.picUrl; img.style.display='block';} else img.style.display='none';
+}
+function uploadEditPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ let id=document.getElementById('editAgentPick').value; let a=AGENTS.find(x=>x.id===id); a.picUrl=r.result; document.getElementById('editAgentPicUrl').value=r.result; let img=document.getElementById('editAgentPreview'); img.src=r.result; img.style.display='block'; render(); alert('Photo uploaded - Tap SAVE EDIT'); }; r.readAsDataURL(f); }
+function setEditPicUrl(){ let u=document.getElementById('editAgentPicUrl').value.trim(); if(!u) return alert('Paste URL first'); let id=document.getElementById('editAgentPick').value; let a=AGENTS.find(x=>x.id===id); a.picUrl=u; let img=document.getElementById('editAgentPreview'); img.src=u; img.style.display='block'; render(); alert('Photo set from URL - Tap SAVE EDIT'); }
+function removeEditPic(){ let id=document.getElementById('editAgentPick').value; let a=AGENTS.find(x=>x.id===id); a.picUrl=''; document.getElementById('editAgentPicUrl').value=''; document.getElementById('editAgentPreview').style.display='none'; render(); }
+async function saveAgentEdit(){
+let id=document.getElementById('editAgentPick').value; let a=AGENTS.find(x=>x.id===id); if(!a) return;
+a.name=document.getElementById('editAgentName').value||a.name; a.bio=document.getElementById('editAgentBio').value||a.bio; a.avail=document.getElementById('editAgentAvail').value||a.avail;
+a.serviceOffered=document.getElementById('editAgentServiceOffered').value; a.whySupport=document.getElementById('editAgentWhy').value; a.costMin=document.getElementById('editAgentCostMin').value; a.costUse=document.getElementById('editAgentCostUse').value; a.costFlat=document.getElementById('editAgentCostFlat').value; a.parish=document.getElementById('editAgentParish').value; a.country=document.getElementById('editAgentCountry').value; a.cardBg=document.getElementById('editAgentBg').value; a.cardText=document.getElementById('editAgentText').value; a.cardAccent=document.getElementById('editAgentAccent').value;
+a.wa=document.getElementById('editAgentWa').value.trim(); a.tel=document.getElementById('editAgentTel').value.trim(); a.tik=document.getElementById('editAgentTik').value.trim(); a.yt=document.getElementById('editAgentYt').value.trim(); a.zite=document.getElementById('editAgentZite').value.trim();
+a.cashApp=document.getElementById('editAgentCash').value||a.cashApp; a.cashAppLink='https://cash.app/'+a.cashApp;
+a.picUrl=document.getElementById('editAgentPicUrl').value.trim();
+currentAgentId=id; await saveAgentToSupabase(a); render(); alert('Saved Globally for '+a.name);
+}
+async function deleteAgent(){ let id=document.getElementById('editAgentPick').value; await deleteAgentById(id); }
+async function deleteAgentById(id){
+if(AGENTS.length<=1) return alert('Cannot delete last agent');
+if(!confirm('Delete this agent GLOBALLY?')) return;
+AGENTS=AGENTS.filter(x=>x.id!==id); await deleteAgentFromSupabase(id); if(currentAgentId===id) currentAgentId=AGENTS[0].id; render(); alert('Agent Deleted Globally');
+}
+function uploadPicTop(e){ if(!isAdmin){alert('Login as Admin first'); e.target.value=''; return;} let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ curAgent().picUrl=r.result; saveAgentToSupabase(curAgent()); render(); }; r.readAsDataURL(f); }
+function saveService(i){let s=curAgent().services[i];s.rate=parseFloat(document.getElementById('svcRate_'+i).value)||0;s.billing=document.getElementById('svcBill_'+i).value;s.name=document.getElementById('svcName_'+i).value||s.name; saveAgentToSupabase(curAgent()); render(); alert('Saved Globally - '+s.name);}
+function addService(){if(!isAdmin)return;let n=prompt('New Service Name?');if(!n)return;let cred=prompt('Which credential? wa, tik, yt, tel, zite','wa');if(!['wa','tik','yt','tel','zite'].includes(cred)) cred='wa';let id='svc'+Date.now();curAgent().services.push({id:id,name:n,rate:0.10,billing:'per minute',cred:cred}); saveAgentToSupabase(curAgent()); render();}
+function delService(i){if(!isAdmin)return;if(confirm('Delete service?')){curAgent().services.splice(i,1); saveAgentToSupabase(curAgent()); render();}}
+function genPin11(){let tries=0;while(tries<200){let p='';for(let i=0;i<11;i++){p+=Math.floor(Math.random()*10)};if(!isJumbled(p)){tries++;continue;}if(PINS[p]){tries++;continue;}return p;}return '48392057164';}
+function genPrivateKey(){let ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let k='PK-';for(let i=0;i<10;i++){k+=ch[Math.floor(Math.random()*ch.length)]};return k;}
+function openCashApp(){window.open(curAgent().cashAppLink,'_blank');}
+function submitCashApp(){let amt=parseFloat(document.getElementById('cashAmount').value)||0;let name=document.getElementById('cashName').value||'Unknown';let ref=document.getElementById('cashRef').value||'No Ref';if(amt<=0)return alert('Enter amount');let s=serialGen();pendingCash.push({amt:amt,name:name,ref:ref,serial:s,status:'Pending'});render();document.getElementById('cashResult').innerHTML='<b>CashApp Submitted $'+amt+' - '+name+' - Serial '+s+' - Pending</b>';notify('CashApp Submitted','Amount $'+amt);}
+async function issueCashPin(i){if(!isAdmin)return alert('Admin only');let c=pendingCash[i];if(!c)return;let pin=genPin11();PINS[pin]={balance:c.amt,rate:0.10,type:'CashApp $'+c.amt+' / Voucher', serial:c.serial, expiry:expiry12Months(), status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:c.name}; let r=await savePinToSupabase(pin); if(r && r.error){ alert('Save failed: '+r.error.message); return; } c.status='Issued '+pin;render();document.getElementById('cashResult').innerHTML='<b>✅ VERIFIED + PIN / VOUCHER ISSUED $'+c.amt+'<br>PIN: '+pin+'</b>';notify('CashApp VERIFIED + PIN Issued','Amount $'+c.amt+' | PIN '+pin);}
+function buyAgent(){let amt=parseFloat(document.getElementById('agentPay').value)||0;let name=document.getElementById('agentNameBuy').value||'New Agent';if(amt<20)return alert('Agent $20 minimum');let pk=genPrivateKey();render();document.getElementById('agentResult').innerHTML='<b>✅ AGENT '+name+'<br>PRIVATE KEY (SAVE ONCE): '+pk+'</b>';notify('Agent Purchased','Agent '+name);}
+function sendTip(i){if(!unlocked){alert('Enter valid PIN first');return;}let g=GIFTS[i];if(curBalance<g.amt){document.getElementById('pinResult').innerHTML='<b style="color:red">INSUFFICIENT FUNDS</b>';return;}curBalance-=g.amt;if(PINS[curPin]){PINS[curPin].balance=curBalance; savePinToSupabase(curPin);}tipsTotal+=g.amt;render();notify('Tip','Gift '+g.name+' $'+g.amt);}
+function requestPayout(){payoutRequested=true;render();document.getElementById('payoutResult').innerHTML='Payout Requested - Waiting Admin';}
+function approvePayout(){if(!isAdmin){alert('Only Admin can approve');return;}if(!payoutRequested){alert('No payout requested');return;}let a=tipsTotal*0.80, ad=tipsTotal*0.20;payoutApproved=true;document.getElementById('adminPayout').innerHTML='<b>✅ APPROVED - Agent $'+a.toFixed(2)+' (80%) - Admin $'+ad.toFixed(2)+' (20%)</b>';render();}
+async function generatePin(){
+if(!isAdmin){ alert('Admin only - Login as Admin first to generate PIN'); return; }
+let bal=parseFloat(document.getElementById('genBal').value)||5; let rate=parseFloat(document.getElementById('genRate').value)||0.10; let typ=document.getElementById('genType').value;
+let forWa=document.getElementById('genForWa').value.trim(); let forEmail=document.getElementById('genForEmail').value.trim().toLowerCase(); let forName=document.getElementById('genForAgent').value.trim()||"Customer";
+let pin=genPin11(); let ser=serialGen();
+PINS[pin]={balance:bal, rate:rate, type:typ, serial:ser, expiry:expiry12Months(), status:"ACTIVE", wa:forWa, email:forEmail, ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, isTest:false, ownerName:forName};
+let r=await savePinToSupabase(pin);
+if(r && r.error){ document.getElementById('genResult').innerHTML='<b style="color:red">❌ FAILED TO GENERATE - '+r.error.message+' - Check Supabase pins table exists + RLS OFF</b>'; alert('Failed: '+r.error.message); return; }
+render();
+document.getElementById('genResult').innerHTML='<b style="color:#25D366">✅ PIN GENERATED - PIN: '+pin+' - Balance $'+bal+' @ $'+rate+'/min - For: '+forName+' ('+forWa+' / '+forEmail+') - Serial: '+ser+' - Expiry: '+expiry12Months()+'<br>Give this PIN to '+forName+' ONLY. It will show in MY PINS for them, and in Admin ALL Pins for you.</b>';
+alert('PIN GENERATED: '+pin+' for '+forName);
+notify('PIN Generated','PIN '+pin+' | $'+bal+' | For '+forName);
+}
+async function importPins(){
+if(!isAdmin) return alert('Admin only');
+let v=document.getElementById('pinImport').value.trim(); if(!v) return; let p=v.split(',')[0].replace(/[^0-9]/g,''); if(p.length!==11) return alert('PIN must be 11 digits'); if(!isJumbled(p) && p!=='19655168458' && p!=='19544168458') return alert('REJECTED - Must be JUMBLED');
+PINS[p]={balance:parseFloat(v.split(',')[1])||100, rate:0.10, type:'Zite Imported', serial:serialGen(), expiry:expiry12Months(), status:"ACTIVE", wa:"", email:"", ip:"", allowSecondTest:false, firstUse:null, testMinutesUsed:0, ownerName:"Zite"}; let r=await savePinToSupabase(p); if(r && r.error){ alert('Import failed: '+r.error.message); return; } render(); alert('Zite PIN Imported - '+p);
+}
+async function editPin(pin){
+if(!isAdmin) return alert('Admin only');
+let p=PINS[pin]; let nb=prompt('Edit Balance $ for '+pin, p.balance); if(nb!==null) p.balance=parseFloat(nb)||p.balance;
+let nr=prompt('Edit Rate per min for '+pin, p.rate); if(nr!==null) p.rate=parseFloat(nr)||p.rate;
+let ne=prompt('Edit Expiry YYYY-MM-DD for '+pin, p.expiry); if(ne!==null) p.expiry=ne;
+let r=await savePinToSupabase(pin); if(r && r.error){ alert('Edit failed: '+r.error.message); return; } render(); alert('PIN Edited: '+pin);
+}
+async function blockOnePin(pin){ if(!isAdmin) return; PINS[pin].status="BLOCKED"; await savePinToSupabase(pin); render(); alert('PIN BLOCKED: '+pin); }
+async function unblockOnePin(pin){ if(!isAdmin) return; PINS[pin].status="ACTIVE"; await savePinToSupabase(pin); render(); alert('PIN UNBLOCKED: '+pin); }
+async function blockSelected(){ if(!isAdmin) return; if(selectedPins.size===0) return alert('Tick PINs first'); for(let pin of selectedPins){ PINS[pin].status="BLOCKED"; await savePinToSupabase(pin); } selectedPins.clear(); render(); alert('Batch BLOCKED for fraud'); }
+async function unblockSelected(){ if(!isAdmin) return; if(selectedPins.size===0) return alert('Tick PINs first'); for(let pin of selectedPins){ PINS[pin].status="ACTIVE"; await savePinToSupabase(pin); } selectedPins.clear(); render(); alert('Batch UNBLOCKED'); }
+async function allowSecondTest(){ let pin=document.getElementById('exceptionPinPick').value; await allowSecondTestFor(pin); }
+async function allowSecondTestFor(pin){ if(!isAdmin) return alert('Admin only'); PINS[pin].allowSecondTest=true; await savePinToSupabase(pin); render(); document.getElementById('exceptionMsg').innerHTML='<b>✅ Allowed 2nd test for THIS PIN ONLY: '+pin+'</b>'; alert('Allowed 2nd test for THIS PIN ONLY: '+pin); }
+function viewMyPins(){
+let wa=document.getElementById('myPinWa').value.trim(); let email=document.getElementById('myPinEmail').value.trim().toLowerCase();
+if(!wa && !email) return alert('Enter your WhatsApp OR Email to see your pins');
+let found=[];
+for(let k in PINS){ let p=PINS[k]; if((wa && p.wa===wa) || (email && p.email===email)){ found.push({pin:k, data:p}); } }
+if(found.length===0){ document.getElementById('myPinsResult').innerHTML='<b>No pins found for that WhatsApp / Email. Check spelling or ask Admin to generate one for you.</b>'; return; }
+document.getElementById('myPinsResult').innerHTML='<b>✅ YOUR PINS ONLY - '+found.length+' found - No one else can see these except Admin:</b><br>'+found.map(f=>'<div class="pinRow"><b>PIN: '+f.pin+'</b> - Balance $'+f.data.balance+' @ $'+f.data.rate+'/min - '+f.data.type+'<br>Serial: '+f.data.serial+' | Expiry: '+f.data.expiry+' | Status: '+f.data.status+'<br>Tap UNLOCK above, paste this PIN, tap UNLOCK.</div>').join('');
+}
+async function requestTestPin(){
+let wa=document.getElementById('testWa').value.trim(); let email=document.getElementById('testEmail').value.trim().toLowerCase();
+if(!wa || !email) return alert('Enter WhatsApp + Email to get test PIN');
+let ip=window._testIP || "unknown";
+let REJECT_MSG="Only one test pin allowed per WhatsApp number, email address and IP address, please top up your existing pin, after recharge / top up expiration date will be extended to 12 months from date top up.";
+for(let k in PINS){
+  let p=PINS[k]; if(!p.isTest) continue;
+  if(p.wa===wa || p.email===email || (p.ip && p.ip===ip)){
+    if(!p.allowSecondTest){
+      document.getElementById('testPinResult').innerHTML='<b style="color:#FF4444">'+REJECT_MSG+'</b>';
+      alert(REJECT_MSG); return;
+    }
+  }
+}
+let pin=genPin11(); let ser=serialGen();
+PINS[pin]={balance:1.00, rate:0.10, type:'TEST PIN - 10 Mins', serial:ser, expiry:expiry12Months(), status:"ACTIVE", wa:wa, email:email, ip:ip, allowSecondTest:false, firstUse:null, testMinutesUsed:0, isTest:true, parish:document.getElementById('testParish').value, country:document.getElementById('testCountry').value, ownerName:wa};
+let r=await savePinToSupabase(pin);
+if(r && r.error){ document.getElementById('testPinResult').innerHTML='<b style="color:red">❌ FAILED - '+r.error.message+'</b>'; alert('Failed: '+r.error.message); return; }
+document.getElementById('testPinResult').innerHTML='<b style="color:#25D366">✅ YOUR TEST PIN: '+pin+'<br>10 mins - Expires 48 hrs after FIRST USE or when 10 mins used up.<br>Serial: '+ser+'<br>This PIN is visible to YOU in MY PINS + Admin in ALL Pins ONLY.</b>';
+alert('Your Test PIN: '+pin);
+}
+async function topUpPin(){
+let pin=document.getElementById('topupPin').value.replace(/[^0-9]/g,''); let amt=parseFloat(document.getElementById('topupAmt').value)||0;
+if(pin.length!==11) return alert('Enter 11-digit PIN to top up');
+if(!PINS[pin]) return document.getElementById('topupResult').innerHTML='<b style="color:red">PIN NOT FOUND</b>';
+if(amt<=0) return alert('Enter top up amount');
+PINS[pin].balance += amt; PINS[pin].expiry = expiry12Months(); PINS[pin].status="ACTIVE";
+if(PINS[pin].isTest){ PINS[pin].isTest=false; PINS[pin].type='Topped Up PIN - Was Test'; }
+await savePinToSupabase(pin); render();
+document.getElementById('topupResult').innerHTML='<b style="color:#25D366">✅ TOPPED UP - PIN '+pin+' + $'+amt.toFixed(2)+' = New Balance $'+PINS[pin].balance.toFixed(2)+'<br>Expiry extended to 12 months: '+PINS[pin].expiry+'</b>';
+notify('Top Up','PIN '+pin+' + $'+amt);
+}
+function payWithPin(){
+let pin=document.getElementById('pinInput').value.replace(/[^0-9]/g,'');
+let svcId=document.getElementById('servicePick').value; let svc=getService(svcId);
+if(!svc) return alert('No active service - Admin must enter credential first');
+if(pin.length!==11) return alert('Enter 11-digit PIN');
+if(!PINS[pin]) return document.getElementById('pinResult').innerHTML='<b style="color:red">PIN NOT FOUND - Check MY PINS for your PIN</b>';
+if(PINS[pin].status==="BLOCKED") return document.getElementById('pinResult').innerHTML='<b style="color:red">PIN BLOCKED - Contact Admin</b>';
+if(isPinExpired(PINS[pin])) return document.getElementById('pinResult').innerHTML='<b style="color:red">PIN EXPIRED - Test PIN expired 48 hrs after first use or 10 mins used up, or 12 months expiry reached. Please top up.</b>';
+if(!isJumbled(pin) && pin!=='19655168458' && pin!=='19544168458' && pin!=='78774364225'){return document.getElementById('pinResult').innerHTML='<b style="color:red">REJECTED - Must be JUMBLED.</b>';}
+if(PINS[pin].isTest && !PINS[pin].firstUse){ PINS[pin].firstUse=new Date().toISOString(); savePinToSupabase(pin); }
+curRate=svc.rate; curBilling=svc.billing; curServiceId=svcId; flatCharged=false;
+if((curBilling==="per use" || curBilling==="monthly flat") && PINS[pin].balance < curRate){document.getElementById('pinResult').innerHTML='<b style="color:red">INSUFFICIENT FUNDS</b>';return;}
+if(PINS[pin].balance <=0){document.getElementById('pinResult').innerHTML='<b style="color:red">INSUFFICIENT FUNDS - Balance $0</b>';return;}
+curPin=pin;curBalance=PINS[pin].balance;secs=0;unlocked=true;
+document.getElementById('pinResult').innerHTML='<b style="color:#25D366">✅ UNLOCKED - '+svc.name+' - '+billingLabel(svc)+' - Balance $'+curBalance.toFixed(2)+' - 45 sec FREE</b>';
+document.getElementById('pinBalanceShow').innerHTML='PIN: '+pin+' | Balance: $'+curBalance.toFixed(2)+' | Serial: '+PINS[pin].serial;
+document.getElementById('timerBox').classList.remove('hidden');document.getElementById('endPage').classList.add('hidden');
+document.getElementById('rateShow').innerText=curRate.toFixed(2);document.getElementById('billingTypeShow').innerText=curBilling.toUpperCase();document.getElementById('cost').innerText='0.00';
+if(timerInt)clearInterval(timerInt);
+timerInt=setInterval(()=>{
+secs++;let m=Math.floor(secs/60), s=secs%60;document.getElementById('timer').innerText=(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);
+let cost=0;
+if(secs>grace){
+ document.getElementById('graceMsg').innerText='BILLING ACTIVE - After 45 sec grace';
+ if(curBilling==="per minute"){ cost=((secs-grace)/60)*curRate; }
+ else if((curBilling==="per use" || curBilling==="monthly flat") && !flatCharged){ flatCharged=true; cost=curRate; PINS[curPin].balance-=curRate; curBalance=PINS[curPin].balance; savePinToSupabase(curPin); }
+ else if(flatCharged){ cost=curRate; }
+} else { document.getElementById('graceMsg').innerText='GRACE: First 45 sec FREE - $0 billing'; }
+if(curBilling==="per minute"){ let left=Math.max(0,curBalance-cost); document.getElementById('cost').innerText=cost.toFixed(2); document.getElementById('left').innerText=left.toFixed(2); if(PINS[curPin] && PINS[curPin].isTest){ PINS[curPin].testMinutesUsed = Math.ceil(secs/60); if(PINS[curPin].testMinutesUsed>=10){ endSession(); return; } } if(cost>=curBalance && curBalance>0){endSession();} }
+else { document.getElementById('cost').innerText=cost.toFixed(2); document.getElementById('left').innerText=Math.max(0,curBalance).toFixed(2); }
+},1000);
+notify('Payment SUCCESS - PIN','PIN '+pin+' | Service '+svc.name);
+render();
+}
+function connectNow(){
+if(!unlocked||!curPin){alert('Enter PIN first to enable Connect.');return;}
+let svc=getService(curServiceId); if(!svc) svc=getService(document.getElementById('servicePick').value); if(!svc) return;
+let p=curPin; let svcName=svc.name; let a=curAgent(); let cred=svc.cred;
+if(cred==='wa')window.open(a.wa+'?text=Hi%20PIN:'+p+'%20Service:'+encodeURIComponent(svcName),'_blank');
+if(cred==='tel')window.open(a.tel,'_blank');
+if(cred==='tik')window.open(a.tik,'_blank');
+if(cred==='yt')window.open(a.yt,'_blank');
+if(cred==='zite')window.open(a.zite+'?pin='+p+'&service='+encodeURIComponent(svcName),'_blank');
+}
+function endSession(){
+if(timerInt)clearInterval(timerInt);
+let cost=0; if(secs>grace){ if(curBilling==="per minute") cost=((secs-grace)/60)*curRate; else if(curBilling==="per use"||curBilling==="monthly flat") cost=flatCharged?curRate:0; }
+let svc=getService(curServiceId); let svcName=svc?svc.name:'Call';
+if(curBilling==="per minute" && PINS[curPin]){ PINS[curPin].balance=Math.max(0,curBalance-cost); if(PINS[curPin].isTest) PINS[curPin].testMinutesUsed=Math.ceil(secs/60); savePinToSupabase(curPin); }
+document.getElementById('receipt').innerHTML='Agent: '+curAgent().name+'<br>Service: '+svcName+'<br>Billing: '+curBilling+' - $'+curRate.toFixed(2)+'<br>Time: '+document.getElementById('timer').innerText+'<br>Grace: First 45 sec FREE<br>Cost: $'+cost.toFixed(2)+'<br>Balance Left: $'+(PINS[curPin]?PINS[curPin].balance.toFixed(2):'0.00')+'<br>Billing STOPPED.';
+document.getElementById('endPage').classList.remove('hidden');document.getElementById('timerBox').classList.add('hidden');
+unlocked=false;curPin='';render();notify('Call ENDED','Agent '+curAgent().name+' | Cost $'+cost.toFixed(2));
+}
+function resetToStart(){document.getElementById('endPage').classList.add('hidden');document.getElementById('pinInput').value='';document.getElementById('pinResult').innerHTML='';unlocked=false;render();}
+setInterval(()=>{let d=new Date();document.getElementById('clock').innerText=d.toLocaleTimeString()+' - JAMAICA TIME - '+d.toLocaleDateString();},1000);
+render(); updatePermalink(); syncFromSupabase();
+</script></body></html>
