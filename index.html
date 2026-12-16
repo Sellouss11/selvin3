@@ -562,3 +562,10 @@ setInterval(()=>{let d=new Date();document.getElementById('clock').innerText=d.t
 try{ render(); updatePermalink(); }catch(e){ document.getElementById('displayName').innerText='Sharon - Call Me Card'; }
 setTimeout(()=>{ syncFromSupabase(); }, 500);
 </script></body></html>
+<script>
+document.addEventListener('contextmenu', e=>{ e.preventDefault(); alert('Right-click disabled for security'); });
+document.addEventListener('keydown', e=>{
+if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'||e.key==='C'))||(e.ctrlKey&&e.key==='u')){ e.preventDefault(); alert('Developer tools disabled for security'); }
+});
+</script>
+
