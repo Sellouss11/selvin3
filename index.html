@@ -564,7 +564,7 @@ function resetToStart(){document.getElementById('endPage').classList.add('hidden
 setInterval(()=>{let d=new Date();document.getElementById('clock').innerText=d.toLocaleTimeString()+' - JAMAICA TIME - '+d.toLocaleDateString();},1000);
 try{ render(); updatePermalink(); }catch(e){ document.getElementById('displayName').innerText='Sharon - Call Me Card'; }
 setTimeout(()=>{ syncFromSupabase(); }, 500);
-</script></body></html><script>
+
 function buyAgent(){
 var amt=parseFloat(document.getElementById('agentPay').value)||0;
 var name=document.getElementById('agentNameBuy').value||'';
