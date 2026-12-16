@@ -36,6 +36,14 @@ input[type=color]{height:48px;padding:4px}
 <<h2 id="siteTitle" style="text-align:center">CALLBRIDGE</h2>
 <p id="siteTagline" class="small">One PIN - One Click Connect - Global</p>
 <button class="adminBtn" onclick="showAdminLogin()">🔐 ADMIN LOGIN</button>
+ <button class="save" onclick="showAgentRequest()">BECOME AN AGENT - $20</button>
+<div id="agentRequestBox" class="adminBox hidden">
+<h3 style="margin:0;color:#FFD700">BECOME AN AGENT - $20</h3>
+<input id="reqName" placeholder="Your Name">
+<input id="reqPay" placeholder="Payment - CashApp name / 11-digit PIN / Cash code">
+<button class="save" onclick="submitAgentRequest()">SUBMIT REQUEST</button>
+<p class="small">Pay $20 via CashApp, 11-digit PIN or Cash. Admin approves, system auto-issues your Master PIN.</p>
+</div>
 <div id="adminLoginBox" class="adminBox hidden">
 <h2 style="margin:0;color:#FFD700">ADMIN LOGIN</h2>
 <input id="admUser" placeholder="Username">
