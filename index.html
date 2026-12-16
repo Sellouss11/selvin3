@@ -268,6 +268,22 @@ function hideAdminLogin(){ document.getElementById('adminLoginBox').classList.ad
 function doAdminLogin(){
  function showAgentRequest(){ document.getElementById('agentRequestBox').classList.remove('hidden'); }
 function submitAgentRequest(){
+ function submitAgentRequest(){
+var n=document.getElementById('reqName').value.trim();
+var e=document.getElementById('reqEmail').value.trim();
+var w=document.getElementById('reqWhatsApp').value.trim();
+var c=document.getElementById('reqCountry').value.trim();
+var pa=document.getElementById('reqParish').value.trim();
+var amt=parseFloat(document.getElementById('reqAmount').value||'0');
+if(!n||!e||!w||!c||!amt){ alert('Please fill Name, Email, WhatsApp, Country and Amount'); return; }
+if(c.toLowerCase().includes('jamaica') && !pa){ alert('Please enter your Parish'); return; }
+if(amt<20){ alert('DECLINED - Minimum is US$20.00. Please contact Admin on WhatsApp to top up.'); return; }
+var reqs=JSON.parse(localStorage.getItem('agentReqs')||'[]');
+reqs.push({name:n,email:e,whatsapp:w,country:c,parish:pa,amount:amt,status:'Pending'});
+localStorage.setItem('agentReqs',JSON.stringify(reqs));
+alert('Request submitted! Wait for Admin approval. Admin will issue your Master PIN.');
+document.getElementById('agentRequestBox').classList.add('hidden');
+}
 var n=document.getElementById('reqName').value.trim();
 var p=document.getElementById('reqPay').value.trim();
 if(!n||!p){ alert('Please enter Name and Payment info'); return; }
