@@ -253,6 +253,16 @@ let isAdmin=false;
 function showAdminLogin(){ document.getElementById('adminLoginBox').classList.remove('hidden'); }
 function hideAdminLogin(){ document.getElementById('adminLoginBox').classList.add('hidden'); }
 function doAdminLogin(){
+ function saveSiteSettings(){
+var t=document.getElementById('siteTitleInput').value;
+var g=document.getElementById('siteTaglineInput').value;
+if(t) document.getElementById('siteTitle').innerText=t;
+if(g) document.getElementById('siteTagline').innerText=g;
+localStorage.setItem('siteTitle',t);
+localStorage.setItem('siteTagline',g);
+alert('Header saved!');
+}
+ 
  let u=document.getElementById('admUser').value.trim(); let p=document.getElementById('admPass').value.trim(); let pin=document.getElementById('admPin').value.trim(); let w=document.getElementById('admWord').value.trim();
  if(u===ADMIN_CRED.user && p===ADMIN_CRED.pass && pin===ADMIN_CRED.pin && w===ADMIN_CRED.word){ isAdmin=true; document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); alert('Welcome Admin'); render(); } else { document.getElementById('admLoginMsg').innerHTML='<b style="color:#FF4444">Login failed</b>'; }
 }
