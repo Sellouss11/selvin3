@@ -261,6 +261,17 @@ let isAdmin=false;
 function showAdminLogin(){ document.getElementById('adminLoginBox').classList.remove('hidden'); }
 function hideAdminLogin(){ document.getElementById('adminLoginBox').classList.add('hidden'); }
 function doAdminLogin(){
+ function showAgentRequest(){ document.getElementById('agentRequestBox').classList.remove('hidden'); }
+function submitAgentRequest(){
+var n=document.getElementById('reqName').value.trim();
+var p=document.getElementById('reqPay').value.trim();
+if(!n||!p){ alert('Please enter Name and Payment info'); return; }
+var reqs=JSON.parse(localStorage.getItem('agentReqs')||'[]');
+reqs.push({name:n,pay:p,status:'Pending'});
+localStorage.setItem('agentReqs',JSON.stringify(reqs));
+alert('Request submitted! Wait for Admin approval. Admin will issue your Master PIN.');
+document.getElementById('agentRequestBox').classList.add('hidden');
+}
  function saveSiteSettings(){
 var t=document.getElementById('siteTitleInput').value;
 var g=document.getElementById('siteTaglineInput').value;
