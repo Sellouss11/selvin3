@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharon - Call Me Card</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f12;color:#fff;padding:16px}
+.top{text-align:center;padding:10px}
+.top h1{font-size:26px}
+.top p{color:#aaa;margin-top:4px}
+.card{background:#1c1c22;border:1px solid #333;border-radius:16px;padding:18px;max-width:520px;margin:16px auto}
+.card h2{font-size:22px}
+.card .tag{color:#ffcc00;font-weight:bold;margin:6px 0}
+.card p{color:#ccc;line-height:1.5}
+.price{background:#2a2a33;border-radius:12px;padding:12px;margin:12px 0}
+.price b{font-size:20px;color:#ffcc00}
+.row{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:14px;border:0;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+.btn-call{background:#ffcc00;color:#000}
+.btn-book{background:#25D366;color:#000}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;margin-top:8px;font-size:16px}
+label{font-size:13px;color:#aaa;margin-top:12px;display:block}
+.hidden{display:none}
+.ok{background:#1a3a22;border:1px solid #25D366;border-radius:12px;padding:12px;margin-top:12px}
+.footer{text-align:center;color:#777;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>Sharon - Call Me Card</h1>
+<p>I charge what I'm worth. You decide if you want my time.</p>
+</div>
+
+<div class="card">
+<h2>Sharon</h2>
+<div class="tag">★ Available Now • Verified</div>
+<p>Private 1-on-1 video / voice call. Respectful, real conversation. No free chat - pay first, then connect.</p>
+
+<div class="price">
+<b id="priceLabel">5 Min - $10 USD</b><br>
+<span style="color:#aaa;font-size:13px">Choose a time below - price updates automatically</span>
+</div>
+
+<label>Choose Service</label>
+<select id="service">
+<option value="10|5 Min Video Call">5 Min Video Call - $10</option>
+<option value="20|15 Min Video Call">15 Min Video Call - $20</option>
+<option value="35|30 Min Video Call">30 Min Video Call - $35</option>
+<option value="15|10 Min Voice Call">10 Min Voice Call - $15</option>
+</select>
+
+<label>Your Name</label>
+<input id="name" placeholder="Enter your name">
+
+<label>Your WhatsApp Number</label>
+<input id="phone" placeholder="e.g. 876-555-1234">
+
+<label>Enter PIN to Connect (PIN is 2026)</label>
+<input id="pin" type="password" placeholder="Enter PIN" inputmode="numeric">
+
+<div class="row">
+<button class="btn-call" onclick="checkPin()">CONNECT NOW</button>
+<button class="btn-book" onclick="bookOnly()">BOOK ONLY</button>
+</div>
+
+<div id="msg" class="hidden ok"></div>
+</div>
+
+<div class="footer">Selvin3 • Clean Version - No Cloud Sync • Cannot Be Corrupted</div>
+
+<script>
+// CLEAN VERSION - NO SUPABASE, NO CLOUD, NO LOCALSTORAGE AGENTS
+// Nothing loads from outside, so nothing can freeze it.
+
+const serviceEl = document.getElementById('service');
+const priceLabel = document.getElementById('priceLabel');
+const msg = document.getElementById('msg');
+
+serviceEl.addEventListener('change', function(){
+  const parts = serviceEl.value.split('|');
+  priceLabel.textContent = parts[1] + ' - $' + parts[0] + ' USD';
+});
+
+function getData(){
+  const parts = serviceEl.value.split('|');
+  return {
+    price: parts[0],
+    service: parts[1],
+    name: document.getElementById('name').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    pin: document.getElementById('pin').value.trim()
+  };
+}
+
+function checkPin(){
+  const d = getData();
+  if(!d.name){ alert('Please enter your name'); return; }
+  if(!d.phone){ alert('Please enter your WhatsApp number'); return; }
+  if(d.pin !== '2026'){ alert('Wrong PIN. PIN is 2026'); return; }
+  msg.classList.remove('hidden');
+  msg.innerHTML = '<b>✅ Approved!</b><br>' + d.name + ' - ' + d.service + ' - $' + d.price + '<br>Sharon will connect with you on WhatsApp: ' + d.phone;
+}
+
+function bookOnly(){
+  const d = getData();
+  if(!d.name){ alert('Please enter your name'); return; }
+  if(!d.phone){ alert('Please enter your WhatsApp number'); return; }
+  msg.classList.remove('hidden');
+  msg.innerHTML = '<b>✅ Booking Saved!</b><br>' + d.name + ' - ' + d.service + ' - $' + d.price + '<br>We will message you on WhatsApp: ' + d.phone;
+}
+</script>
+</body>
+</html>
