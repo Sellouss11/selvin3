@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Social Bridge - Master PIN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:12px}
+.clock{background:#111;border:1px solid #25F4EE;border-radius:12px;text-align:center;padding:10px;font-size:20px;font-weight:bold;color:#25F4EE;position:sticky;top:0;z-index:10}
+.clock span{color:#FE2C55}
+.logo{text-align:center;padding:14px}.logo h1{font-size:30px}.logo h1 b{color:#25F4EE}.logo h1 i{color:#FE2C55;font-style:normal}.logo p{color:#aaa;font-size:13px}
+.card{background:#111;border:2px solid #FE2C55;border-radius:18px;padding:16px;max-width:580px;margin:12px auto}
+.card.cyan{border-color:#25F4EE}.card.gold{border-color:#FFD700}
+h2{font-size:20px;margin-bottom:8px}h2 b{color:#25F4EE}
+label{font-size:12px;color:#aaa;display:block;margin-top:12px}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin-top:5px;font-size:16px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{padding:14px;border:0;border-radius:12px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:12px;width:100%}
+.btn-pink{background:#FE2C55;color:#fff}.btn-cyan{background:#25F4EE;color:#000}.btn-dark{background:#222;color:#fff;border:1px solid #555}.btn-gold{background:#FFD700;color:#000}
+img.prev{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #25F4EE;display:block;margin:10px auto}
+img.qr{width:150px;height:150px;display:block;margin:10px auto;background:#fff;padding:8px;border-radius:12px}
+.pinBig{text-align:center;font-size:26px;letter-spacing:2px;color:#25F4EE;font-weight:bold;background:#000;border:1px dashed #FE2C55;padding:12px;border-radius:12px;margin-top:10px}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.socials a{display:block;text-align:center;padding:14px;border-radius:12px;font-weight:bold;text-decoration:none;color:#fff;font-size:15px}
+.tiktok{background:#000;border:1px solid #FE2C55}.wa{background:#25D366;color:#000}.snap{background:#FFFC00;color:#000}.tg{background:#229ED9}.yt{background:#FF0000}.tel{background:#FE2C55}
+.hidden{display:none}.ok{background:#0a2a1a;border:1px solid #25F4EE;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.6;word-break:break-all}.err{background:#3a0a0a;border:1px solid #FE2C55;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.6}
+.small{font-size:12px;color:#aaa;text-align:center;margin-top:10px}
+.priceBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;text-align:center}
+.priceBox div{background:#000;border:1px solid #333;border-radius:10px;padding:10px}.priceBox b{color:#25F4EE}
+.meta{font-size:12px;color:#aaa;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="clock">MY SOCIAL BRIDGE • <span id="clock">--:--:--</span> • 45s GRACE • $0.01/min</div>
+<div class="logo"><h1>My <b>Social</b> <i>Bridge</i></h1><p>Master PIN • PIN 12 Months • Voucher 90 Days • QR Permalink</p></div>
+
+<div class="card cyan">
+<h2>📞 <b>Customer</b> - Enter Agent PIN</h2>
+<label>Agent 11-Digit PIN</label>
+<input id="enterPin" placeholder="11-digit PIN" inputmode="numeric" maxlength="11">
+<button class="btn-pink" onclick="findByPin()">FIND AGENT & CONNECT</button>
+<div id="found" class="hidden"></div>
+<div id="payBox" class="hidden">
+<label>Choose Service</label><select id="payService"><option value="per_min">Per Minute - $0.01/min + 45s Grace</option><option value="per_use">Per Use</option><option value="monthly">Monthly</option></select>
+<label>Pay Using 11-Digit PIN (like Debit Card)</label>
+<input id="payPin" placeholder="Your payment 11-digit PIN" inputmode="numeric" maxlength="11">
+<label>OR Other Method</label>
+<select id="payMethod"><option value="PIN">Pay Using 11-Digit PIN</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Voucher">Voucher Code</option></select>
+<input id="voucherCode" placeholder="Voucher code if paying by Voucher">
+<button class="btn-cyan" onclick="payForAgent()">PAY & UNLOCK CALL BUTTONS</button>
+<div id="payMsg" class="hidden"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>👤 <b>Agent / Provider</b> - Get PIN + Master PIN</h2>
+<p class="meta">Registration gives you <b>Master PIN $20 = 2000 minutes @ $0.01/min</b>. Use it to generate more PINs & vouchers. Top up when used up.</p>
+<img id="preview" class="prev" src="https://via.placeholder.com/110?text=YOU">
+<label>Photo - Upload File</label><input type="file" id="filePic" accept="image/*">
+<label>OR Photo URL</label><input id="urlPic" placeholder="https://...">
+<button class="btn-dark" onclick="useUrlPic()">USE URL PHOTO</button>
+<label>Name</label><input id="pName" placeholder="e.g. Sharon">
+<label>Bio</label><input id="pBio" placeholder="I charge what I'm worth...">
+<label>TikTok (without @)</label><input id="pTiktok" placeholder="e.g. capfront">
+<label>WhatsApp</label><input id="pWa" placeholder="18768845561">
+<label>Snapchat</label><input id="pSnap" placeholder="sharonlive">
+<label>Telegram</label><input id="pTg" placeholder="sharonlive">
+<label>YouTube</label><input id="pYt" placeholder="sharonlive">
+<label>Cellular tel:</label><input id="pTel" placeholder="18768845561">
+<label>Prices</label><div class="row"><div><label>Per Min $</label><input id="pPerMin" type="number" value="0.01"></div><div><label>Per Use $</label><input id="pPerUse" type="number" value="10"></div><div><label>Monthly $</label><input id="pMonthly" type="number" value="99"></div></div>
+<label>Pay Registration / PIN Fee - How?</label>
+<select id="pinPayMethod"><option value="PIN">Pay Using 11-Digit PIN (Escrow / Master)</option><option value="CashApp">CashApp</option></select>
+<input id="pinPayPin" placeholder="Your Master / Escrow 11-digit PIN">
+<div class="pinBig" id="myPin">-----------</div>
+<div id="myMeta" class="meta" style="text-align:center;margin-top:8px"></div>
+<img id="myQR" class="qr hidden">
+<button class="btn-cyan" onclick="providerBuyPin()">PAY $5 & GENERATE MY PIN + MASTER PIN ($20)</button>
+<button class="btn-pink" onclick="saveAgent()">SAVE MY BRIDGE</button>
+<div id="saveMsg" class="hidden ok"></div>
+</div>
+
+<div class="card gold">
+<h2>🔐 <b>Admin Only</b> - Master 19544168458</h2>
+<label>Admin Code</label><input id="adminCode" type="password" placeholder="Enter Admin Code">
+<button class="btn-dark" onclick="unlockAdmin()">UNLOCK ADMIN</button>
+<div id="adminBox" class="hidden">
+<label>Add Funds To Any PIN</label><input id="admPin" placeholder="Target 11-digit PIN" inputmode="numeric" maxlength="11"><input id="admAmt" type="number" placeholder="Amount $">
+<button class="btn-gold" onclick="adminAddFunds()">ADD FUNDS</button>
+<label>Generate FREE PIN (Admin Only)</label><button class="btn-gold" onclick="adminGenPin()">GENERATE FREE PIN</button>
+<label>Create Voucher - 90 Days</label><input id="admVoucher" placeholder="e.g. SHARON10"><input id="admVoucherAmt" type="number" placeholder="Voucher value $">
+<button class="btn-gold" onclick="adminCreateVoucher()">CREATE VOUCHER (90 DAYS)</button>
+<div id="adminMsg" class="hidden ok"></div>
+</div>
+</div>
+<div class="small">Customer Service: WhatsApp 1-876-884-5561 • Grace 45s • $0.01/min • PIN 12 Months • Voucher 90 Days</div>
+
+<script>
+const SUPABASE_URL = "https://vbmvjywmijqzxqowgtjz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M";
+let supabaseClient = null;
+try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){}
+setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString(); },1000);
+let photoData="", currentPin="", currentMasterPin="", currentAgent=null, pinPaid=false, isAdmin=false;
+const ADMIN_CODE="ADMIN2026"; const PIN_COST=5; const MASTER_BALANCE=20; const MASTER_MINUTES=2000;
+// YOUR TABLE IS: id (PIN) + data (jsonb) + updated_at
+// Helper: row -> agent
+function rowToAgent(row){ if(!row) return null; const d=row.data||{}; return { pin: row.id, ...d }; }
+async function getAgent(pin){
+  const {data,error}=await supabaseClient.from('agents').select('id,data').eq('id',pin).maybeSingle();
+  if(error||!data) return null; return rowToAgent(data);
+}
+async function saveAgentRow(pin, agentData){
+  return await supabaseClient.from('agents').upsert([{id:pin, data:agentData, updated_at:new Date().toISOString()}],{onConflict:'id'});
+}
+document.getElementById('filePic').addEventListener('change', function(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ photoData=r.result; document.getElementById('preview').src=photoData; }; r.readAsDataURL(f); });
+function useUrlPic(){ const u=document.getElementById('urlPic').value.trim(); if(!u) return alert('Paste photo URL first'); photoData=u; document.getElementById('preview').src=u; }
+function genPinStr(){ let s=""; for(let i=0;i<11;i++) s+=Math.floor(Math.random()*10); return s; }
+function serial(){ return 'MSB-'+Date.now()+'-'+Math.floor(Math.random()*1000); }
+function showErr(id,t){ const el=document.getElementById(id); el.className='err'; el.classList.remove('hidden'); el.innerHTML=t; }
+function showOk(id,t){ const el=document.getElementById(id); el.className='ok'; el.classList.remove('hidden'); el.innerHTML=t; }
+function insufficient(){ return '❌ <b>Insufficient funds</b><br>Your PIN does not have enough balance.<br>Please add funds via voucher or contact customer service via WhatsApp <a style="color:#25D366" href="https://wa.me/18768845561">1-876-884-5561</a>'; }
+function qrFor(pin, tiktok){ const link='https://sellouss11.github.io/selvin3/bridge5.html?pin='+pin+(tiktok?'&tiktok='+tiktok:''); return {link, qr:'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(link)}; }
+function renderAgent(a){
+  const links=[];
+  if(a.tiktok) links.push(`<a class="tiktok" href="https://www.tiktok.com/@${a.tiktok}" target="_blank">TikTok @${a.tiktok}</a>`);
+  if(a.whatsapp) links.push(`<a class="wa" href="https://wa.me/${a.whatsapp}" target="_blank">WhatsApp</a>`);
+  if(a.snapchat) links.push(`<a class="snap" href="https://www.snapchat.com/add/${a.snapchat}" target="_blank">Snapchat</a>`);
+  if(a.telegram) links.push(`<a class="tg" href="https://t.me/${a.telegram}" target="_blank">Telegram</a>`);
+  if(a.youtube) links.push(`<a class="yt" href="https://www.youtube.com/@${a.youtube}" target="_blank">YouTube</a>`);
+  if(a.tel) links.push(`<a class="tel" href="tel:${a.tel}">📞 Cellular ${a.tel}</a>`);
+  const q=qrFor(a.pin,a.tiktok); const exp=a.expires_at?new Date(a.expires_at).toLocaleDateString():'12 months';
+  return `<img class="prev" src="${a.photo||'https://via.placeholder.com/110?text=YOU'}"><h2 style="text-align:center">${a.name}</h2><p style="text-align:center;color:#aaa">${a.bio||''}</p><p class="meta" style="text-align:center">Serial: ${a.serial_no||'N/A'} • Generated: ${a.created_at?new Date(a.created_at).toLocaleString():''} • Expires: ${exp} • Grace: 45s • $0.01/min</p><div class="priceBox"><div>Per Min<br><b>$${a.per_min}</b></div><div>Per Use<br><b>$${a.per_use}</b></div><div>Monthly<br><b>$${a.monthly}</b></div></div><img class="qr" src="${q.qr}"><p style="text-align:center;font-size:12px;color:#aaa">QR Permalink - Only This Agent<br>${q.link}</p><div class="socials">${links.join('')||'<p>No links yet</p>'}</div>`;
+}
+async function findByPin(){
+  const pin=document.getElementById('enterPin').value.trim();
+  if(pin.length!==11) return alert('PIN must be 11 digits');
+  const a=await getAgent(pin);
+  const f=document.getElementById('found'); f.classList.remove('hidden');
+  if(!a){ f.innerHTML='❌ No agent found for PIN '+pin; document.getElementById('payBox').classList.add('hidden'); return; }
+  if(a.expires_at && new Date(a.expires_at) < new Date()){ f.innerHTML='❌ PIN expired '+new Date(a.expires_at).toLocaleDateString()+'. WhatsApp 1-876-884-5561'; return; }
+  currentAgent=a; f.innerHTML=`<b>Found:</b> ${a.name} - ${a.bio||''}<br>Serial: ${a.serial_no||''} • Expires: ${a.expires_at?new Date(a.expires_at).toLocaleDateString():''}<br><i>Pay first - First 45s FREE grace</i>`;
+  document.getElementById('payBox').classList.remove('hidden');
+}
+async function payForAgent(){
+  if(!currentAgent) return alert('Find agent first');
+  const method=document.getElementById('payMethod').value; const svc=document.getElementById('payService').value;
+  let cost = svc==='per_min' ? 0.01 : parseFloat(currentAgent[svc]||0);
+  if(method==='PIN'){
+    const payPin=document.getElementById('payPin').value.trim();
+    if(payPin.length!==11) return alert('Enter your 11-digit payment PIN');
+    const payer=await getAgent(payPin);
+    if(!payer){ showErr('payMsg','❌ Payment PIN not found'); return; }
+    if((payer.balance||0) < cost){ showErr('payMsg', insufficient()); return; }
+    payer.balance=(payer.balance||0)-cost; payer.minutes_left=Math.max(0,(payer.minutes_left||0)-1);
+    await saveAgentRow(payPin, payer);
+    currentAgent.balance=(currentAgent.balance||0)+cost; await saveAgentRow(currentAgent.pin, currentAgent);
+    showOk('payMsg',`✅ Paid <b>$${cost}</b> with PIN ${payPin} - 45s grace applied<br>New balance: $${payer.balance.toFixed(2)} • Minutes left: ${payer.minutes_left}<br>Call buttons unlocked:`);
+    document.getElementById('found').innerHTML=renderAgent(currentAgent);
+  } else if(method==='Voucher'){
+    const code=document.getElementById('voucherCode').value.trim();
+    if(!code) return alert('Enter voucher code');
+    if(currentAgent.voucher && currentAgent.voucher===code){ showOk('payMsg','✅ Voucher accepted. Call buttons unlocked.'); document.getElementById('found').innerHTML=renderAgent(currentAgent); }
+    else showErr('payMsg','❌ Invalid voucher');
+  } else { showOk('payMsg',`✅ Pay <b>$${cost}</b> via ${method}. WhatsApp <a style="color:#25D366" href="https://wa.me/18768845561">1-876-884-5561</a>`); }
+}
+async function providerBuyPin(){
+  const method=document.getElementById('pinPayMethod').value;
+  const doGen = async ()=>{
+    currentPin=genPinStr(); currentMasterPin=genPinStr(); pinPaid=true;
+    document.getElementById('myPin').textContent=currentPin;
+    const q=qrFor(currentPin, document.getElementById('pTiktok').value.trim());
+    document.getElementById('myMeta').innerHTML=`Serial: ${serial()} • Generated: ${new Date().toLocaleString()} • PIN Expires: ${new Date(Date.now()+365*24*60*60*1000).toLocaleDateString()} (12 months)<br>Master PIN: <b style="color:#FFD700">${currentMasterPin}</b> - $20 = 2000 mins @ $0.01/min<br>QR: ${q.link}`;
+    const qrEl=document.getElementById('myQR'); qrEl.src=q.qr; qrEl.classList.remove('hidden');
+    await saveAgentRow(currentMasterPin, {name:(document.getElementById('pName').value.trim()||'Agent')+' - MASTER', bio:'Master PIN', balance:MASTER_BALANCE, minutes_left:MASTER_MINUTES, rate_per_min:0.01, grace_seconds:45, is_master:true, serial_no:serial(), expires_at:new Date(Date.now()+365*24*60*60*1000).toISOString(), created_at:new Date().toISOString(), qr_link:q.link, per_min:0.01, per_use:10, monthly:99});
+  };
+  if(method==='PIN'){
+    const escrowPin=document.getElementById('pinPayPin').value.trim();
+    if(escrowPin.length!==11) return alert('Enter your Master / Escrow PIN');
+    const payer=await getAgent(escrowPin);
+    if(!payer){ showErr('saveMsg','❌ Escrow PIN not found'); return; }
+    if((payer.balance||0) < PIN_COST){ showErr('saveMsg', insufficient()); return; }
+    payer.balance=(payer.balance||0)-PIN_COST; await saveAgentRow(escrowPin, payer);
+    await doGen(); showOk('saveMsg',`✅ Paid $${PIN_COST} with Master PIN ${escrowPin}<br>NEW PIN: <b>${currentPin}</b><br>MASTER PIN: <b>${currentMasterPin}</b> - $20 / 2000 mins<br>Now tap SAVE MY BRIDGE`);
+  } else { await doGen(); showOk('saveMsg',`✅ CashApp selected. Send $${PIN_COST} via CashApp, then SAVE.<br>NEW PIN: <b>${currentPin}</b><br>MASTER PIN: <b>${currentMasterPin}</b> - $20 / 2000 mins`); }
+}
+async function saveAgent(){
+  if(!pinPaid && !isAdmin) return alert('Pay & Generate PIN first');
+  const now=new Date(); const exp=new Date(now.getTime()+365*24*60*60*1000);
+  const q=qrFor(currentPin||document.getElementById('myPin').textContent, document.getElementById('pTiktok').value.trim());
+  const a={ name: document.getElementById('pName').value.trim(), bio: document.getElementById('pBio').value.trim(), photo: photoData, tiktok: document.getElementById('pTiktok').value.trim(), whatsapp: document.getElementById('pWa').value.trim(), snapchat: document.getElementById('pSnap').value.trim(), telegram: document.getElementById('pTg').value.trim(), youtube: document.getElementById('pYt').value.trim(), tel: document.getElementById('pTel').value.trim(), per_min: document.getElementById('pPerMin').value, per_use: document.getElementById('pPerUse').value, monthly: document.getElementById('pMonthly').value, payment:'PIN, CashApp, PayPal, Bank Transfer, Voucher', voucher:'', balance:0, serial_no:serial(), created_at:now.toISOString(), expires_at:exp.toISOString(), master_pin:currentMasterPin, minutes_left:0, rate_per_min:0.01, grace_seconds:45, qr_link:q.link, is_master:false };
+  if(!a.name) return alert('Enter name');
+  const pin=currentPin||document.getElementById('myPin').textContent;
+  if(!pin||pin.includes('-')) return alert('Generate PIN first');
+  const {error}=await saveAgentRow(pin, a);
+  if(error) showErr('saveMsg','❌ Save failed: '+error.message);
+  else showOk('saveMsg',`✅ Saved Globally! PIN <b>${pin}</b> • Master <b>${currentMasterPin}</b> • Serial ${a.serial_no}<br>Expires ${exp.toLocaleDateString()} (12 months) • QR: ${q.link}`);
+}
+function unlockAdmin(){ if(document.getElementById('adminCode').value===ADMIN_CODE){ isAdmin=true; document.getElementById('adminBox').classList.remove('hidden'); showOk('adminMsg','✅ Admin unlocked - Master 19544168458 - $5,000,000'); } else alert('Wrong Admin Code'); }
+async function adminAddFunds(){ if(!isAdmin) return alert('Unlock Admin'); const pin=document.getElementById('admPin').value.trim(); const amt=parseFloat(document.getElementById('admAmt').value); if(pin.length!==11||!amt) return alert('Enter PIN + amount'); const a=await getAgent(pin); if(!a){ showErr('adminMsg','❌ PIN not found'); return; } a.balance=(a.balance||0)+amt; a.minutes_left=(a.minutes_left||0)+Math.floor(amt/0.01); await saveAgentRow(pin,a); showOk('adminMsg',`✅ Added $${amt} to ${a.name} (${pin}). New balance $${a.balance} • Minutes +${Math.floor(amt/0.01)}`); }
+function adminGenPin(){ if(!isAdmin) return alert('Unlock Admin'); currentPin=genPinStr(); currentMasterPin=genPinStr(); pinPaid=true; document.getElementById('myPin').textContent=currentPin; showOk('adminMsg',`✅ Admin FREE PIN: <b>${currentPin}</b> • Master: <b>${currentMasterPin}</b> • Serial ${serial()} • Expires 12 months`); }
+async function adminCreateVoucher(){ if(!isAdmin) return alert('Unlock Admin'); const code=document.getElementById('admVoucher').value.trim(); const amt=document.getElementById('admVoucherAmt').value; if(!code) return alert('Enter voucher'); const vExp=new Date(Date.now()+90*24*60*60*1000); showOk('adminMsg',`✅ Voucher Created: <b>${code}</b> = $${amt} • Serial ${serial()} • Generated ${new Date().toLocaleString()} • Expires ${vExp.toLocaleDateString()} (90 days)`); }
+window.addEventListener('load', ()=>{ const p=new URLSearchParams(location.search); const pin=p.get('pin'); if(pin){ document.getElementById('enterPin').value=pin; setTimeout(findByPin, 800); } });
+</script>
+</body>
+</html>
