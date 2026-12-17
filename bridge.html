@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Social Bridge</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:12px}
+.clock{background:#111;border:1px solid #25F4EE;border-radius:12px;text-align:center;padding:10px;font-size:20px;font-weight:bold;color:#25F4EE;position:sticky;top:0;z-index:10}
+.clock span{color:#FE2C55}
+.logo{text-align:center;padding:14px}.logo h1{font-size:30px}.logo h1 b{color:#25F4EE}.logo h1 i{color:#FE2C55;font-style:normal}.logo p{color:#aaa;font-size:13px}
+.card{background:#111;border:2px solid #FE2C55;border-radius:18px;padding:16px;max-width:560px;margin:12px auto;box-shadow:0 0 20px #25F4EE33}
+.card.cyan{border-color:#25F4EE}
+h2{font-size:20px;margin-bottom:8px}h2 b{color:#25F4EE}
+label{font-size:12px;color:#aaa;display:block;margin-top:12px}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin-top:5px;font-size:16px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{padding:14px;border:0;border-radius:12px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:12px;width:100%}
+.btn-pink{background:#FE2C55;color:#fff}.btn-cyan{background:#25F4EE;color:#000}.btn-white{background:#fff;color:#000}.btn-dark{background:#222;color:#fff;border:1px solid #555}
+img.prev{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #25F4EE;display:block;margin:10px auto}
+.pinBig{text-align:center;font-size:32px;letter-spacing:4px;color:#25F4EE;font-weight:bold;background:#000;border:1px dashed #FE2C55;padding:12px;border-radius:12px;margin-top:10px}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.socials a{display:block;text-align:center;padding:14px;border-radius:12px;font-weight:bold;text-decoration:none;color:#fff;font-size:15px}
+.tiktok{background:#000;border:1px solid #FE2C55}.wa{background:#25D366;color:#000}.snap{background:#FFFC00;color:#000}.tg{background:#229ED9}.yt{background:#FF0000}.tel{background:#FE2C55}
+.hidden{display:none}.ok{background:#0a2a1a;border:1px solid #25F4EE;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5;word-break:break-all}
+.small{font-size:12px;color:#aaa;text-align:center;margin-top:10px}
+.priceBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;text-align:center}
+.priceBox div{background:#000;border:1px solid #333;border-radius:10px;padding:10px}.priceBox b{color:#25F4EE}
+</style>
+</head>
+<body>
+<div class="clock">MY SOCIAL BRIDGE • <span id="clock">--:--:--</span></div>
+<div class="logo"><h1>My <b>Social</b> <i>Bridge</i></h1><p>One 11-Digit PIN = One Person. Straight to their socials.</p></div>
+
+<div class="card cyan">
+<h2>📞 <b>Caller</b> - Enter 11-Digit PIN</h2>
+<label>Agent PIN (11 digits)</label>
+<input id="enterPin" placeholder="e.g. 12345678901" inputmode="numeric" maxlength="11">
+<button class="btn-pink" onclick="findByPin()">FIND AGENT & CONNECT</button>
+<div id="found" class="hidden"></div>
+</div>
+
+<div class="card">
+<h2>👤 <b>Provider</b> - Create Your Bridge</h2>
+<img id="preview" class="prev" src="https://via.placeholder.com/110?text=YOU">
+<label>Your Photo - Upload File (click to choose)</label>
+<input type="file" id="filePic" accept="image/*">
+<label>OR Photo URL</label>
+<input id="urlPic" placeholder="https://... paste image link">
+<button class="btn-dark" onclick="useUrlPic()">USE URL PHOTO</button>
+<label>Your Name / Stage Name</label><input id="pName" placeholder="e.g. Sharon">
+<label>Your Bio (1 line)</label><input id="pBio" placeholder="I charge what I'm worth...">
+<label>TikTok Username (without @)</label><input id="pTiktok" placeholder="e.g. sharonlive">
+<label>WhatsApp Number (with country code, no +)</label><input id="pWa" placeholder="e.g. 18768845561">
+<label>Snapchat Username</label><input id="pSnap" placeholder="e.g. sharonlive">
+<label>Telegram Username (without @)</label><input id="pTg" placeholder="e.g. sharonlive">
+<label>YouTube Handle (without @)</label><input id="pYt" placeholder="e.g. sharonlive">
+<label>Cellular Number for tel: link</label><input id="pTel" placeholder="e.g. 18768845561">
+<label>Your Prices - Custom</label>
+<div class="row"><div><label>Per Minute $</label><input id="pPerMin" type="number" value="2"></div><div><label>Per Use $</label><input id="pPerUse" type="number" value="10"></div><div><label>Monthly $</label><input id="pMonthly" type="number" value="99"></div></div>
+<label>Payment Methods</label>
+<select id="pPay"><option>PayPal + CashApp + Bank Transfer</option><option>PayPal Only</option><option>CashApp Only</option><option>Bank Transfer Only</option><option>Western Union + Bank Transfer</option><option>Crypto + PayPal</option></select>
+<label>Voucher Code (optional)</label><input id="pVoucher" placeholder="e.g. SHARON10 = 10% off">
+<div class="pinBig" id="myPin">-----------</div>
+<button class="btn-cyan" onclick="genPin()">GENERATE 11-DIGIT PIN</button>
+<button class="btn-pink" onclick="saveAgent()">SAVE MY BRIDGE TO SUPABASE</button>
+<div id="saveMsg" class="hidden ok"></div>
+</div>
+
+<div class="card cyan">
+<h2>💰 Check PIN Balance / Credit Transfer</h2>
+<label>Enter PIN to Check Balance</label>
+<input id="balPin" placeholder="11-digit PIN" inputmode="numeric" maxlength="11">
+<button class="btn-white" onclick="checkBalance()">CHECK BALANCE</button>
+<label>Transfer Credits To Another PIN</label>
+<input id="toPin" placeholder="Receiver 11-digit PIN" inputmode="numeric" maxlength="11">
+<input id="amount" type="number" placeholder="Amount $">
+<button class="btn-cyan" onclick="transfer()">TRANSFER CREDIT</button>
+<div id="balMsg" class="hidden ok"></div>
+</div>
+<div class="small">My Social Bridge • TikTok Colors • No LocalStorage • No Stripe • No Twilio • Supabase Global</div>
+
+<script>
+// MY SOCIAL BRIDGE - SUPABASE ALREADY INSIDE - NO EDITING NEEDED
+const SUPABASE_URL = "https://vbmvjywmijqzxqowgtjz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M";
+let supabaseClient = null;
+try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){}
+
+setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString(); },1000);
+
+let photoData = "";
+let currentPin = "";
+
+document.getElementById('filePic').addEventListener('change', function(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ photoData = r.result; document.getElementById('preview').src = photoData; };
+  r.readAsDataURL(f);
+});
+function useUrlPic(){
+  const u = document.getElementById('urlPic').value.trim();
+  if(!u) return alert('Paste a photo URL first');
+  photoData = u; document.getElementById('preview').src = u;
+}
+function genPin(){
+  currentPin = "";
+  for(let i=0;i<11;i++) currentPin += Math.floor(Math.random()*10);
+  document.getElementById('myPin').textContent = currentPin;
+  return currentPin;
+}
+function getProvider(){
+  return {
+    pin: currentPin || document.getElementById('myPin').textContent,
+    name: document.getElementById('pName').value.trim(),
+    bio: document.getElementById('pBio').value.trim(),
+    photo: photoData,
+    tiktok: document.getElementById('pTiktok').value.trim(),
+    whatsapp: document.getElementById('pWa').value.trim(),
+    snapchat: document.getElementById('pSnap').value.trim(),
+    telegram: document.getElementById('pTg').value.trim(),
+    youtube: document.getElementById('pYt').value.trim(),
+    tel: document.getElementById('pTel').value.trim(),
+    per_min: document.getElementById('pPerMin').value,
+    per_use: document.getElementById('pPerUse').value,
+    monthly: document.getElementById('pMonthly').value,
+    payment: document.getElementById('pPay').value,
+    voucher: document.getElementById('pVoucher').value.trim(),
+    balance: 0
+  };
+}
+function renderAgent(a){
+  const links = [];
+  if(a.tiktok) links.push(`<a class="tiktok" href="https://www.tiktok.com/@${a.tiktok}" target="_blank">TikTok @${a.tiktok}</a>`);
+  if(a.whatsapp) links.push(`<a class="wa" href="https://wa.me/${a.whatsapp}" target="_blank">WhatsApp</a>`);
+  if(a.snapchat) links.push(`<a class="snap" href="https://www.snapchat.com/add/${a.snapchat}" target="_blank">Snapchat</a>`);
+  if(a.telegram) links.push(`<a class="tg" href="https://t.me/${a.telegram}" target="_blank">Telegram</a>`);
+  if(a.youtube) links.push(`<a class="yt" href="https://www.youtube.com/@${a.youtube}" target="_blank">YouTube</a>`);
+  if(a.tel) links.push(`<a class="tel" href="tel:${a.tel}">📞 Cellular ${a.tel}</a>`);
+  return `<img class="prev" src="${a.photo || 'https://via.placeholder.com/110?text=YOU'}">
+  <h2 style="text-align:center">${a.name}</h2><p style="text-align:center;color:#aaa">${a.bio||''}</p>
+  <div class="priceBox"><div>Per Min<br><b>$${a.per_min}</b></div><div>Per Use<br><b>$${a.per_use}</b></div><div>Monthly<br><b>$${a.monthly}</b></div></div>
+  <p style="text-align:center;margin-top:8px;color:#aaa;font-size:13px">Pay via: ${a.payment||''} ${a.voucher?'• Voucher: '+a.voucher:''}</p>
+  <div class="socials">${links.join('') || '<p>No links added yet</p>'}</div>`;
+}
+async function saveAgent(){
+  const a = getProvider();
+  if(!a.name) return alert('Enter your name');
+  if(!a.pin || a.pin.includes('-')) return alert('Tap GENERATE 11-DIGIT PIN first');
+  const {error} = await supabaseClient.from('agents').upsert([a], {onConflict:'pin'});
+  const m = document.getElementById('saveMsg'); m.classList.remove('hidden');
+  if(error) m.innerHTML = '❌ Save failed: '+error.message + '<br>Make sure Supabase table <b>agents</b> has columns: pin, name, bio, photo, tiktok, whatsapp, snapchat, telegram, youtube, tel, per_min, per_use, monthly, payment, voucher, balance - and pin is UNIQUE.';
+  else { m.innerHTML = '✅ <b>Saved Globally!</b><br>Your PIN is <b>'+a.pin+'</b><br>Anyone, anywhere, any browser can now type this PIN and see YOUR bridge.'; document.getElementById('enterPin').value = a.pin; }
+}
+async function findByPin(){
+  const pin = document.getElementById('enterPin').value.trim();
+  if(pin.length!==11) return alert('PIN must be 11 digits');
+  const {data, error} = await supabaseClient.from('agents').select('*').eq('pin', pin).maybeSingle();
+  const f = document.getElementById('found'); f.classList.remove('hidden');
+  if(error || !data) f.innerHTML = '❌ No agent found for PIN '+pin;
+  else f.innerHTML = renderAgent(data);
+}
+async function checkBalance(){
+  const pin = document.getElementById('balPin').value.trim();
+  if(pin.length!==11) return alert('PIN must be 11 digits');
+  const {data} = await supabaseClient.from('agents').select('*').eq('pin', pin).maybeSingle();
+  const m = document.getElementById('balMsg'); m.classList.remove('hidden');
+  if(!data) m.innerHTML='❌ PIN not found';
+  else m.innerHTML=`💰 <b>${data.name}</b> Balance: <b>$${data.balance||0}</b><br>Voucher: ${data.voucher||'None'}`;
+}
+async function transfer(){
+  const from = document.getElementById('balPin').value.trim();
+  const to = document.getElementById('toPin').value.trim();
+  const amt = parseFloat(document.getElementById('amount').value);
+  if(from.length!==11 || to.length!==11 || !amt) return alert('Enter from PIN, to PIN, and amount');
+  const {data:fromA} = await supabaseClient.from('agents').select('*').eq('pin', from).maybeSingle();
+  const {data:toA} = await supabaseClient.from('agents').select('*').eq('pin', to).maybeSingle();
+  const m = document.getElementById('balMsg'); m.classList.remove('hidden');
+  if(!fromA || !toA) { m.innerHTML='❌ One PIN not found'; return; }
+  if((fromA.balance||0) < amt){ m.innerHTML='❌ Not enough balance. Balance: $'+(fromA.balance||0); return; }
+  await supabaseClient.from('agents').update({balance:(fromA.balance||0)-amt}).eq('pin', from);
+  await supabaseClient.from('agents').update({balance:(toA.balance||0)+amt}).eq('pin', to);
+  m.innerHTML=`✅ Transferred <b>$${amt}</b> from ${fromA.name} to ${toA.name}`;
+}
+</script>
+</body>
+</html>
