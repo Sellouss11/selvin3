@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Social Bridge - bridge18</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+:root{--cyan:#25F4EE;--pink:#FE2C55;--bg:#000;--marquee:#FFD700}
+body{background:var(--bg);color:#fff;padding:8px}
+.marqueeWrap{background:#111;border:1px solid var(--marquee);border-radius:10px;padding:6px;margin-bottom:6px}
+.marqueeWrap marquee{font-weight:bold;color:var(--marquee);font-size:13px;display:block;min-height:18px}
+.marqueeCtrl{display:flex;gap:4px;overflow-x:auto}.marqueeCtrl button{padding:7px 10px;font-size:11px;width:auto;flex:0 0 auto;white-space:nowrap;margin-top:4px}
+.geoRow{display:flex;gap:6px;margin-top:6px}.geoRow select{padding:8px;font-size:12px}
+.topBar{display:flex;justify-content:space-between;align-items:center}
+.adminSmall{background:#222;color:#aaa;border:1px solid #555;padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer;width:auto;margin:0}
+.clock{background:#111;border:1px solid var(--cyan);border-radius:12px;text-align:center;padding:8px;font-size:16px;font-weight:bold;color:var(--cyan);position:sticky;top:0;z-index:10}.clock span{color:var(--pink)}
+.logo{text-align:center;padding:10px}.logo h1{font-size:26px}.logo h1 b{color:var(--cyan)}.logo h1 i{color:var(--pink);font-style:normal}.logo p{color:#aaa;font-size:12px}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:580px;margin:10px auto}
+.menuBtn{padding:16px 8px;font-size:14px;border-radius:14px;border:2px solid #444;background:#111;color:#fff;cursor:pointer}
+.menuBtn.active{border-color:var(--cyan);background:#001a1a;color:var(--cyan)}
+.menuBtn small{display:block;font-size:11px;color:#aaa;margin-top:4px}
+.card{background:#111;border:2px solid var(--pink);border-radius:16px;padding:14px;max-width:580px;margin:10px auto}
+.card.cyan{border-color:var(--cyan)}.card.gold{border-color:#FFD700}.card.green{border-color:#25D366}
+h2{font-size:18px;margin-bottom:6px}h2 b{color:var(--cyan)}
+label{font-size:12px;color:#aaa;display:block;margin-top:10px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin-top:5px;font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{padding:13px;border:0;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;margin-top:10px;width:100%}
+.btn-pink{background:var(--pink);color:#fff}.btn-cyan{background:var(--cyan);color:#000}.btn-dark{background:#222;color:#fff;border:1px solid #555}.btn-gold{background:#FFD700;color:#000}.btn-red{background:#FF0000;color:#fff}.btn-green{background:#25D366;color:#000}
+img.prev{width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid var(--cyan);display:block;margin:8px auto}
+img.qr{width:140px;height:140px;display:block;margin:8px auto;background:#fff;padding:8px;border-radius:12px}
+.pinBig{text-align:center;font-size:22px;letter-spacing:2px;color:var(--cyan);font-weight:bold;background:#000;border:1px dashed var(--pink);padding:10px;border-radius:12px;margin-top:8px}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.socials a{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:bold;text-decoration:none;color:#fff;font-size:14px}.socials a.disabled{background:#222;color:#777;pointer-events:none;border:1px dashed #555}
+.tiktok{background:#000;border:1px solid var(--pink)}.wa{background:#25D366;color:#000}.snap{background:#FFFC00;color:#000}.tg{background:#229ED9}.yt{background:#FF0000}.tel{background:var(--pink)}
+.hidden{display:none}.ok{background:#0a2a1a;border:1px solid var(--cyan);border-radius:12px;padding:10px;margin-top:10px;font-size:13px;line-height:1.6;word-break:break-all}.err{background:#3a0a0a;border:1px solid var(--pink);border-radius:12px;padding:10px;margin-top:10px;font-size:13px;line-height:1.6}.warn{background:#3a2a00;border:1px solid #FFD700;border-radius:12px;padding:10px;margin-top:10px;font-size:13px;line-height:1.6}
+.small{font-size:11px;color:#aaa;text-align:center;margin-top:8px}
+.priceBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;text-align:center}.priceBox div{background:#000;border:1px solid #333;border-radius:10px;padding:8px}.priceBox b{color:var(--cyan)}
+.meta{font-size:12px;color:#aaa;line-height:1.6}
+table{width:100%;font-size:12px;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #333;padding:5px;text-align:left}th{background:#222}
+.sessionBox{background:#1a0000;border:2px solid #FF0000;border-radius:14px;padding:12px;margin-top:10px;text-align:center}.timer{font-size:30px;font-weight:bold;color:#FFD700}
+.pkg{background:#000;border:1px solid #333;border-radius:10px;padding:8px;margin-top:8px;text-align:center}
+.handoffTitle{background:var(--pink);color:#fff;text-align:center;padding:9px;border-radius:10px;font-weight:bold;margin-top:12px}
+.tierBox{display:flex;gap:8px;margin-top:8px}.tierBox label{flex:1;background:#000;border:2px solid #444;border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-size:13px;color:#fff}.tierBox input{display:none}.tierBox label:has(input:checked){border-color:var(--cyan)}
+.ivrBox{background:#001a1a;border:2px solid var(--cyan);border-radius:14px;padding:12px;margin-top:10px}
+.shareRow{display:flex;gap:6px;flex-wrap:wrap}.shareRow a,.shareRow button{flex:1;padding:10px;font-size:12px;text-align:center;text-decoration:none;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="marqueeWrap">
+<marquee id="marquee" scrollamount="4">WELCOME TO MY SOCIAL BRIDGE - DONORS: Thank You - ALERT: Please END CALL To Avoid Extra Charges - AD: Your Business Here - Contact Admin -</marquee>
+<div class="marqueeCtrl"><button class="btn-dark" onclick="pauseMarquee()">Pause</button><button class="btn-dark" onclick="resumeMarquee()">Resume</button><button class="btn-dark" onclick="stopMarquee()">Stop</button><button class="btn-dark" onclick="editMarquee()">Edit</button><button class="btn-dark" onclick="changeMarqueeColor()">Color</button><button class="btn-dark" onclick="marqueeFaster()">Faster</button><button class="btn-dark" onclick="marqueeSlower()">Slower</button></div>
+<div class="geoRow"><select id="adGeo" onchange="updateGeoAds()"><option value="all">Ads: ALL Locations</option><option value="JM">Ads: Jamaica Only</option><option value="US">Ads: USA Only</option><option value="UK">Ads: UK Only</option><option value="CA">Ads: Canada Only</option><option value="parish">Ads: One Parish Only</option></select><select id="adParish" onchange="updateGeoAds()"><option value="">Parish - Pick One</option></select></div>
+<p class="small" id="geoNote">Ads: ALL locations - Marquee: Running</p>
+</div>
+<div class="topBar"><span class="small">MY SOCIAL BRIDGE</span><button class="adminSmall" onclick="openSection('adminLogin')">Admin</button></div>
+<div class="clock">MY SOCIAL BRIDGE - <span id="clock">--:--:--</span> - 45s GRACE - <span id="rateLabel">$0.01/min</span></div>
+<div class="logo"><h1>My <b>Social</b> <i>Bridge</i></h1><p id="tagline">Secure - PIN 12 Months - Voucher 90 Days - AI IVR</p></div>
+<div class="card cyan">
+<div class="row"><div><label>Language</label><select id="langSelect" onchange="changeLang()"><option value="en">English</option><option value="jam">Jamaican Patois</option><option value="es">Espanol</option><option value="fr">Francais</option><option value="zh">Chinese</option><option value="ht">Kreyol</option></select></div><div><label>Currency</label><select id="currSelect" onchange="changeCurrency()"><option value="USD">USD $</option><option value="JMD">JMD $</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD $</option></select></div></div>
+<p class="small" id="currNote">1 USD = 157 JMD</p>
+<label>Where Connecting From? - Optional, Admin Sees It</label>
+<div class="row"><select id="userParish"><option value="">Parish - Optional</option></select><select id="userCountry"><option value="">Country - Optional</option><option value="JM">Jamaica</option><option value="US">USA</option><option value="UK">UK</option><option value="CA">Canada</option><option value="TT">Trinidad</option><option value="BB">Barbados</option><option value="Other">Other</option></select></div>
+<button class="btn-dark" onclick="detectLocation()">Auto-Detect Location</button><p class="small" id="locStatus">Location not shared yet - Optional</p>
+</div>
+<div class="menuGrid">
+<button class="menuBtn" id="btn-customer" onclick="openSection('customer')">Customer<small>Enter PIN - Pay ONE Tier - Handoff</small></button>
+<button class="menuBtn" id="btn-agent" onclick="openSection('agent')">Agent<small>Create PIN - Photo - Prices</small></button>
+<button class="menuBtn" id="btn-batchpins" onclick="openSection('batchpins')">Batch PINs<small>1 to 1000 PINs - One Agent</small></button>
+<button class="menuBtn" id="btn-batchvouchers" onclick="openSection('batchvouchers')">Batch Vouchers<small>1 to 1000 Vouchers - One Agent</small></button>
+<button class="menuBtn" id="btn-test" onclick="openSection('test')">Test PIN<small>10 Mins - 48 Hrs - 1 Per Person</small></button>
+<button class="menuBtn" id="btn-booking" onclick="openSection('booking')">Booking<small>Book In Advance - Pay In Advance</small></button>
+<button class="menuBtn" id="btn-ivr" onclick="openSection('ivr')">AI IVR<small>Speak - Listen - Extension - By Name</small></button>
+<button class="menuBtn" id="btn-adminLogin" onclick="openSection('adminLogin')">Admin<small>Login - Dashboard - Override</small></button>
+</div>
+<p class="small">Tap a button to open it. Tap it again to close it. Only one open at a time.</p>
+
+<div id="sec-customer" class="card cyan hidden"><h2>Customer - ONE PIN ONLY</h2><p class="meta">Enter PIN ONCE. System verifies funds, charges ONE tier, then hands off to THAT agent only.</p>
+<label>Your 11-Digit PIN (ONE TIME ONLY)</label><input id="enterPin" placeholder="11-digit PIN" inputmode="numeric" maxlength="11">
+<label>Choose ONE Tier</label><div class="tierBox"><label><input type="radio" name="tier" value="per_min" checked><span>Per Minute<br><b id="tierMinLabel">$0.01/min</b></span></label><label><input type="radio" name="tier" value="per_use"><span>Per Use<br><b id="tierUseLabel">$10</b></span></label><label><input type="radio" name="tier" value="monthly"><span>Monthly<br><b id="tierMonthlyLabel">$99</b></span></label></div>
+<label>Payment Method</label><select id="payMethod"><option value="PIN">Pay Using This Same PIN</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Voucher">Voucher Code</option><option value="Card">Card</option></select><input id="voucherCode" placeholder="Voucher code if paying by Voucher">
+<button class="btn-pink" onclick="connectOnePin()">VERIFY FUNDS - CHARGE ONE TIER - HANDOFF</button>
+<div id="found" class="hidden"></div>
+<div id="handoffBox" class="hidden"><div class="handoffTitle">HANDOFF - TAP TO GO TO AGENT</div><div id="handoffBtns"></div><p class="small">All 6 always show. Grey = Not Added (Optional).</p>
+<div class="shareRow"><a class="wa" id="shareWa" href="#" target="_blank">Share WhatsApp</a><a class="tg" id="shareTg" href="#" target="_blank">Share Telegram</a><a class="tiktok" id="shareTk" href="#" target="_blank">Share TikTok</a></div>
+<div class="row"><button class="btn-dark" onclick="copyLink()">COPY LINK</button><button class="btn-dark" onclick="downloadQR()">DOWNLOAD QR</button><button class="btn-dark" onclick="downloadCard()">DOWNLOAD CALL-ME CARD</button></div>
+<p class="small" id="shareNote">Share link will appear after you connect.</p></div>
+<div id="payMsg" class="hidden"></div>
+<div class="row"><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><button class="btn-red" onclick="blockUnrulyPrompt('customer')">BLOCK UNRULY USER</button></div>
+<div id="sessionBox" class="hidden sessionBox"><h2>LIVE SESSION</h2><div class="timer" id="sessTimer">00:00</div><p class="meta">Agent: <b id="sessAgent">-</b> - Tier: <b id="sessTier">-</b> - First 45s FREE</p><div class="warn">You MUST press <b>END CALL</b> at end.</div><div class="row"><button class="btn-red" onclick="endCall('caller')">END CALL - Caller</button><button class="btn-dark" onclick="endCall('agent')">END CALL - Agent</button></div><div id="billMsg" class="hidden ok"></div></div></div>
+
+<div id="sec-agent" class="card hidden"><h2>Agent / Provider</h2>
+<div class="pkg" id="pkgInfo">Selected: <b>$20 = 2000 minutes</b></div>
+<label>Choose Package</label><select id="pkgSelect" onchange="updatePkg()"><option value="20"> $20 = 2000 minutes</option><option value="50"> $50 = 5000 minutes</option><option value="100"> $100 = 10,000 minutes</option><option value="200"> $200 = 20,000 minutes</option><option value="500"> $500 = 50,000 minutes</option><option value="1000"> $1000 = 100,000 minutes</option><option value="5000"> $5000 = 500,000 minutes</option><option value="custom"> Custom - Type Any $</option></select><input id="customAmt" class="hidden" type="number" placeholder="Type ANY amount $ - e.g. 10000" oninput="updatePkg()">
+<img id="preview" class="prev" src="https://via.placeholder.com/110?text=YOU">
+<label>Photo - Upload - Optional</label><input type="file" id="filePic" accept="image/*"><label>OR Photo URL - Optional</label><input id="urlPic" placeholder="https://..."><button class="btn-dark" onclick="useUrlPic()">USE URL PHOTO</button>
+<label>Name * Required</label><input id="pName" placeholder="e.g. Sharon"><label>Bio - Optional</label><input id="pBio" placeholder="Optional"><label>Extension - Optional</label><input id="pExt" placeholder="e.g. 101">
+<label>TikTok - Optional</label><input id="pTiktok" placeholder="Optional"><label>WhatsApp - Optional</label><input id="pWa" placeholder="Optional"><label>Snapchat - Optional</label><input id="pSnap" placeholder="Optional"><label>Telegram - Optional</label><input id="pTg" placeholder="Optional"><label>YouTube - Optional</label><input id="pYt" placeholder="Optional"><label>Cellular - Optional</label><input id="pTel" placeholder="Optional">
+<label>Your Fixed Prices</label><div class="row"><div><label>Per Min $</label><input id="pPerMin" type="number" value="0.01"></div><div><label>Per Use $</label><input id="pPerUse" type="number" value="10"></div><div><label>Monthly $</label><input id="pMonthly" type="number" value="99"></div></div>
+<label>Callback Via Cellular - Higher Rate</label><div class="row"><div><label>Cellular Callback Rate $/min</label><input id="pCellRate" type="number" value="0.10"></div><div><label>Use My Own Cellular Plan?</label><select id="pOwnPlan"><option value="no">No - Use System</option><option value="yes">Yes - Use My Own Plan / Minutes</option></select></div></div>
+<label>Pay PIN Fee ($5) + Package</label><select id="pinPayMethod"><option value="PIN">Pay Using 11-Digit PIN</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option></select><input id="pinPayPin" placeholder="Your Master / Escrow 11-digit PIN">
+<div class="pinBig" id="myPin">-----------</div><div id="myMeta" class="meta" style="text-align:center;margin-top:8px"></div><p id="qrHint" class="meta" style="text-align:center">QR will appear here after you generate PIN</p><img id="myQR" class="qr hidden">
+<button class="btn-cyan" onclick="providerBuyPin()">PAY & GENERATE MY PIN + MASTER PIN</button><button class="btn-pink" onclick="saveAgent()">SAVE MY BRIDGE</button>
+<div class="row"><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><button class="btn-red" onclick="blockUnrulyPrompt('agent')">BLOCK UNRULY USER</button></div><div id="saveMsg" class="hidden ok"></div></div>
+
+<div id="sec-batchpins" class="card green hidden"><h2>Batch PINs For ONE Agent - Up To 1000</h2><p class="meta">Generate 1 to 1000 PINs that ALL point to ONE agent. Admin FREE. Agent must have enough funds in Escrow / Master PIN - else blocked. Admin Override is PER AGENT ONLY.</p>
+<label>Parent Agent PIN</label><input id="batchParent" placeholder="Parent Agent 11-digit PIN" inputmode="numeric" maxlength="11">
+<label>How Many Child PINs? 1 to 1000</label><input id="batchQty" type="number" value="10" min="1" max="1000">
+<label>Minutes Per Child PIN</label><input id="batchMins" type="number" value="10">
+<label>Price Per Child PIN $</label><input id="batchPrice" type="number" value="1">
+<label>Pay For Batch</label><select id="batchPay"><option value="PIN">Pay Using PIN Balance</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option></select><input id="batchPayPin" placeholder="Your Master / Escrow PIN to pay for batch">
+<div class="row"><button class="btn-green" onclick="generateBatch()">GENERATE BATCH PINs</button><button class="btn-dark" onclick="downloadBatch()">DOWNLOAD BATCH / PRINT CARDS</button></div>
+<button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button>
+<div id="batchMsg" class="hidden ok"></div><div id="batchList" class="hidden ok"></div></div>
+
+<div id="sec-batchvouchers" class="card green hidden"><h2>Batch VOUCHERS For ONE Agent - Up To 1000</h2><p class="meta">Generate 1 to 1000 vouchers at once for ONE agent. Any denomination. Admin FREE. Agent must have enough funds - else blocked. 90 Days expiry.</p>
+<label>Parent Agent PIN</label><input id="vBatchParent" placeholder="Parent Agent 11-digit PIN" inputmode="numeric" maxlength="11">
+<label>How Many Vouchers? 1 to 1000</label><input id="vBatchQty" type="number" value="10" min="1" max="1000">
+<label>Voucher Value $ Each</label><input id="vBatchAmt" type="number" value="10">
+<label>Voucher Prefix - Optional</label><input id="vBatchPrefix" placeholder="e.g. SHARON - Optional">
+<label>Pay For Vouchers</label><select id="vBatchPay"><option value="PIN">Pay Using PIN Balance</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option></select><input id="vBatchPayPin" placeholder="Your Master / Escrow PIN to pay">
+<div class="row"><button class="btn-green" onclick="generateBatchVouchers()">GENERATE BATCH VOUCHERS</button><button class="btn-dark" onclick="downloadBatchVouchers()">DOWNLOAD VOUCHERS CSV</button></div>
+<button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button>
+<div id="vBatchMsg" class="hidden ok"></div><div id="vBatchList" class="hidden ok"></div></div>
+
+<div id="sec-test" class="card hidden"><h2>Test PIN - 10 Mins, 48 Hours</h2><p class="meta">One Test PIN per Email, per WhatsApp, per IP. Good for 48 hours after FIRST use OR when 10 mins used up.</p>
+<label>Parent Agent PIN For Test PIN</label><input id="testParent" placeholder="Agent PIN" inputmode="numeric" maxlength="11">
+<label>Your Email</label><input id="testEmail" placeholder="you@email.com"><label>Your WhatsApp</label><input id="testWa" placeholder="1876...">
+<label><input type="checkbox" id="testOverride" style="width:auto"> Admin / Agent Override - Allow Extra Test PIN</label>
+<button class="btn-cyan" onclick="generateTestPin()">GET MY TEST PIN - 10 MINS / 48 HRS</button><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><div id="testMsg" class="hidden ok"></div></div>
+
+<div id="sec-booking" class="card cyan hidden"><h2>Booking - Book Agent In Advance + Pay In Advance</h2><p class="meta">Pick agent, date, time, duration. Price = Duration x Agent Rate OR Flat Rate. No double-booking.</p>
+<label>Agent PIN OR Name</label><input id="bookAgent" placeholder="Agent PIN or Name e.g. Sharon">
+<label>Date</label><input id="bookDate" type="date"><label>Time</label><input id="bookTime" type="time">
+<label>Duration - Minutes</label><input id="bookDur" type="number" value="15" oninput="calcBooking()">
+<label>Pricing - Choose ONE</label><select id="bookPriceType" onchange="calcBooking()"><option value="per_min">Per Minute - Duration x Agent Rate</option><option value="flat">Flat Rate</option></select><input id="bookFlat" type="number" value="10" placeholder="Flat $ if Flat Rate" oninput="calcBooking()">
+<div class="pkg" id="bookTotal">Total: $0.00 - Pick Agent + Duration</div>
+<label>Who Will Initiate Call?</label><select id="bookWho"><option value="caller">I Will Call Agent</option><option value="agent">Agent Should Call Me</option></select>
+<label>Call Via - Channel</label><select id="bookChannel"><option value="cellular">Voice / Cellular</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option><option value="snapchat">Snapchat</option><option value="youtube">YouTube</option></select>
+<label>Callback Via Cellular? - Higher Rate</label><select id="bookCell"><option value="no">No - Normal Rate</option><option value="yes">Yes - Cellular Callback - Higher Rate</option></select>
+<label>Agent Use Own Cellular Plan?</label><select id="bookOwnPlan"><option value="no">No - System</option><option value="yes">Yes - Agent Uses Own Plan</option></select>
+<label>Your Name / Contact</label><input id="bookName" placeholder="Your name + WhatsApp / Email">
+<label>Pay For Booking</label><select id="bookPay"><option value="PIN">Pay Using PIN</option><option value="CashApp">CashApp</option><option value="PayPal">PayPal</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option><option value="Voucher">Voucher</option></select><input id="bookPayPin" placeholder="Your PIN if paying by PIN">
+<button class="btn-pink" onclick="createBooking()">CHECK AVAILABILITY - PAY - BOOK</button><div id="bookMsg" class="hidden ok"></div>
+<button class="btn-dark" onclick="loadBookings()">VIEW ALL BOOKINGS FOR AGENT</button><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><div id="bookingList" class="hidden ok"></div></div>
+
+<div id="sec-ivr" class="card hidden"><h2>AI IVR - Talk To Me</h2><div class="ivrBox"><p class="meta" id="ivrText">Hi, please say or enter your PIN number. Say Help, Agent Sharon, or Extension 101.</p>
+<div class="row"><button class="btn-cyan" onclick="ivrSpeakHelp()">SPEAK HELP</button><button class="btn-pink" onclick="ivrListen()">LISTEN</button></div>
+<div class="row"><button class="btn-dark" onclick="ivrRing()">RINGING</button><button class="btn-dark" onclick="ivrHoldMusic()">HOLD MUSIC</button><button class="btn-red" onclick="ivrStopSound()">STOP SOUND</button></div>
+<label>Ask AI</label><input id="ivrInput" placeholder="Ask: How does per minute work? / Agent Sharon / Extension 101"><button class="btn-green" onclick="ivrAsk()">ASK AI IVR</button>
+<div class="row"><input id="extInput" placeholder="Extension e.g. 101"><input id="agentNameInput" placeholder="Agent By Name e.g. Sharon"></div>
+<div class="row"><button class="btn-dark" onclick="dialExtension()">DIAL EXTENSION</button><button class="btn-dark" onclick="findByName()">FIND BY NAME</button></div>
+<label>Your Name - So IVR Says Hi Selvin</label><input id="userName" placeholder="e.g. Selvin - Optional"><button class="btn-dark" onclick="ivrGreet()">GREET ME BY NAME</button><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><div id="ivrMsg" class="hidden ok"></div></div></div>
+
+<div id="sec-adminLogin" class="card gold hidden"><h2>Admin Login</h2><p class="meta">Enter all 4 - Admin only.</p>
+<label>Username</label><input id="aUser" placeholder="Username"><label>Password</label><input id="aPass" type="password" placeholder="Password"><label>PIN</label><input id="aPin" placeholder="PIN" inputmode="numeric"><label>Secret Word</label><input id="aWord" placeholder="Secret Word">
+<button class="btn-gold" onclick="adminLogin()">LOGIN AS ADMIN</button><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><div id="loginMsg" class="hidden err"></div></div>
+
+<div id="sec-adminDash" class="card gold hidden"><h2>Admin Dashboard</h2>
+<label>Ad / Marquee Text</label><input id="adminAdText" placeholder="Type new ad / donor / alert text"><button class="btn-gold" onclick="adminSaveAd()">SAVE AD TEXT</button>
+<label>Ad Geo - Parish Dropdown</label><select id="adminAdGeo"><option value="all">All Locations</option><option value="JM">Jamaica Only</option><option value="parish">One Parish Only</option></select><select id="adminAdParish"><option value="">Parish - Pick One</option></select><button class="btn-gold" onclick="adminSaveGeo()">SAVE GEO TARGET</button>
+<label>Change Colors</label><div class="row"><button class="btn-dark" onclick="setTheme('#25F4EE','#FE2C55','#000')">TikTok</button><button class="btn-dark" onclick="setTheme('#FFD700','#FF0000','#0a0a0a')">Gold/Red</button><button class="btn-dark" onclick="setTheme('#00FF00','#0000FF','#000')">Green/Blue</button></div>
+<label>Global Rate Per Minute $</label><input id="newRate" type="number" step="0.01" value="0.01"><button class="btn-gold" onclick="changeRate()">UPDATE RATE</button>
+<label>JMD Rate - 1 USD = ? JMD</label><input id="jmdRate" type="number" value="157"><button class="btn-gold" onclick="updateJMD()">UPDATE JMD RATE</button>
+<label>Admin Override - PER AGENT ONLY - NOT ALL AT ONCE</label><p class="meta">Type ONE Agent PIN below. Only THAT agent gets override.</p><input id="overridePin" placeholder="ONE Agent PIN to Override - 11 digits" inputmode="numeric" maxlength="11"><div class="row"><button class="btn-gold" onclick="adminOverrideOne()">OVERRIDE THIS AGENT ONLY</button><button class="btn-red" onclick="adminRemoveOverride()">REMOVE OVERRIDE FOR THIS AGENT</button></div>
+<label>Give ANY Package ($20 to Infinity)</label><select id="admPkg"><option value="20">$20 = 2000 mins</option><option value="50">$50 = 5000 mins</option><option value="100">$100 = 10000 mins</option><option value="200">$200 = 20000 mins</option><option value="500">$500 = 50000 mins</option><option value="1000">$1000 = 100000 mins</option><option value="custom">Custom</option></select><input id="admPkgCustom" type="number" placeholder="Custom $"><input id="admPin" placeholder="Target Agent 11-digit PIN" inputmode="numeric" maxlength="11"><button class="btn-gold" onclick="adminGivePackage()">GIVE PACKAGE</button>
+<label>Add Funds</label><input id="admAmt" type="number" placeholder="Amount $"><button class="btn-gold" onclick="adminAddFunds()">ADD FUNDS</button>
+<label>Block / Reactivate PIN</label><input id="blockPin" placeholder="PIN to block / reactivate" inputmode="numeric" maxlength="11"><div class="row"><button class="btn-red" onclick="adminBlockPin()">BLOCK PIN</button><button class="btn-green" onclick="adminReactivatePin()">REACTIVATE PIN</button></div>
+<label>Admin FREE - Generate PIN / Voucher</label><div class="row"><button class="btn-gold" onclick="adminGenPin()">FREE PIN + MASTER</button><button class="btn-gold" onclick="adminGenVoucherFree()">FREE VOUCHER</button></div>
+<label>Create Voucher - 90 Days</label><input id="admVoucher" placeholder="Voucher code"><input id="admVoucherAmt" type="number" placeholder="Voucher value $"><button class="btn-gold" onclick="adminCreateVoucher()">CREATE VOUCHER (90 DAYS)</button>
+<label>Approve Payouts</label><input id="payoutPin" placeholder="Agent PIN" inputmode="numeric" maxlength="11"><input id="payoutAmt" type="number" placeholder="Payout $"><button class="btn-green" onclick="approvePayout()">APPROVE PAYOUT</button>
+<button class="btn-cyan" onclick="loadAllAgents()">REFRESH ALL AGENTS LIST</button><div id="allAgents" class="ok hidden"></div><div id="adminMsg" class="hidden ok"></div>
+<div class="row"><button class="btn-dark" onclick="closeAll()">CLOSE / MAIN</button><button class="btn-red" onclick="adminLogout()">EXIT ADMIN PORTAL</button></div></div>
+<div class="small">Customer Service: WhatsApp 1-876-884-5561 - Secure - One PIN Only - AI IVR - bridge18</div>
+<script>
+var SUPABASE_URL="https://vbmvjywmijqzxqowgtjz.supabase.co";
+var SUPABASE_KEY="sb_publishable_tU-HD3aUachg12SrtkUbEg_-DKzVm9M";
+var supabaseClient=null;
+try{supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){}
+setInterval(function(){var c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString();},1000);
+var PARISHES=["Kingston","St. Andrew","St. Catherine","St. Thomas","Portland","St. Mary","St. Ann","Trelawny","St. James","Hanover","Clarendon","St. Elizabeth","Manchester","Westmoreland"];
+var ids=["adParish","userParish","adminAdParish"];
+for(var k=0;k<ids.length;k++){var el=document.getElementById(ids[k]);if(!el)continue;for(var j=0;j<PARISHES.length;j++){var o=document.createElement('option');o.value=PARISHES[j];o.textContent=PARISHES[j];el.appendChild(o);}}
+var photoData="",currentPin="",currentMasterPin="",currentAgent=null,pinPaid=false,isAdmin=false,sessionTimerInt=null,sessionSeconds=0,sessionPayerPin="",sessionAgent=null,sessionTier="",sessionTierCost=0,batchPins=[],batchVouchers=[];
+var ADMIN_USER="Admin",ADMIN_PASS="admin",ADMIN_PIN="1958",ADMIN_WORD="Sylvester";
+var PIN_COST=5,GLOBAL_RATE=0.01,selectedPkgAmt=20,selectedPkgMins=2000,JMD_RATE=157,CURR="USD",marqueeSpeed=4,marqueeState="running",audioCtx=null,audioOsc=null,audioGain=null,holdInterval=null,userLocation={parish:"",country:"",lat:"",lng:""},userIP="ip_"+Math.floor(Math.random()*999999);
+var currentSection="";
+function openSection(name){
+  if(currentSection===name){closeAll();return;}
+  closeAll(true);
+  var sec=document.getElementById('sec-'+name);
+  var btn=document.getElementById('btn-'+name);
+  if(sec){sec.classList.remove('hidden');sec.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(btn)btn.classList.add('active');
+  currentSection=name;
+}
+function closeAll(silent){
+  var all=document.querySelectorAll('[id^="sec-"]');
+  for(var i=0;i<all.length;i++)all[i].classList.add('hidden');
+  var btns=document.querySelectorAll('.menuBtn');
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');
+  clearAdminInputs();
+  currentSection="";
+  if(!silent)window.scrollTo({top:0,behavior:'smooth'});
+}
+function returnToMain(){closeAll();}
+function clearAdminInputs(){var a=['aUser','aPass','aPin','aWord'];for(var i=0;i<a.length;i++){var e=document.getElementById(a[i]);if(e)e.value='';}var lm=document.getElementById('loginMsg');if(lm)lm.classList.add('hidden');}
+function changeLang(){
+  var l=document.getElementById('langSelect').value;
+  var map={en:"Hi, please say or enter your PIN number.",jam:"Wah gwaan, please seh or enter yuh PIN numba.",es:"Hola, por favor diga o ingrese su numero PIN.",fr:"Bonjour, veuillez dire ou entrer votre numero PIN.",zh:"Hello, please say or enter your PIN number.",ht:"Bonjou, tanpri di oswa antre nimewo PIN ou."};
+  var t=map[l]||map.en;
+  document.getElementById('ivrText').textContent=t;
+  speak(t);
+}
+function changeCurrency(){
+  CURR=document.getElementById('currSelect').value;
+  var rate=CURR==='JMD'?JMD_RATE:CURR==='EUR'?0.92:CURR==='GBP'?0.79:CURR==='CAD'?1.36:1;
+  var sym=CURR==='JMD'?'J$':CURR==='EUR'?'E':CURR==='GBP'?'L':'$';
+  document.getElementById('currNote').textContent='1 USD = '+rate+' '+CURR+' - Prices shown in '+CURR;
+  document.getElementById('rateLabel').textContent='$0.01/min ('+sym+(0.01*rate).toFixed(2)+'/min)';
+}
+function updateJMD(){JMD_RATE=parseFloat(document.getElementById('jmdRate').value)||157;showOk('adminMsg','JMD Rate Updated: 1 USD = '+JMD_RATE+' JMD');changeCurrency();}
+function marqueeEl(){return document.getElementById('marquee');}
+function updateMarqueeNote(){var n=document.getElementById('geoNote');if(n)n.textContent='Ads: '+document.getElementById('adGeo').value+' - Marquee: '+marqueeState;}
+function pauseMarquee(){var m=marqueeEl();if(!m)return;m.style.visibility='visible';try{m.stop();}catch(e){}marqueeState='paused';updateMarqueeNote();}
+function resumeMarquee(){var m=marqueeEl();if(!m)return;m.style.visibility='visible';try{m.start();}catch(e){}marqueeState='running';updateMarqueeNote();}
+function stopMarquee(){var m=marqueeEl();if(!m)return;m.style.visibility='visible';try{m.stop();}catch(e){}marqueeState='stopped - text stays visible';updateMarqueeNote();}
+function editMarquee(){var t=prompt('Enter new Ad / Donor / Alert text:');if(t){var m=marqueeEl();m.textContent=t;m.style.visibility='visible';try{m.start();}catch(e){}marqueeState='running';updateMarqueeNote();}}
+function changeMarqueeColor(){var c=prompt('Marquee color hex e.g. #FFD700:','#FFD700');if(c)document.documentElement.style.setProperty('--marquee',c);}
+function marqueeFaster(){marqueeSpeed=Math.min(20,marqueeSpeed+2);marqueeEl().scrollAmount=marqueeSpeed;marqueeState='running - speed '+marqueeSpeed;updateMarqueeNote();}
+function marqueeSlower(){marqueeSpeed=Math.max(1,marqueeSpeed-2);marqueeEl().scrollAmount=marqueeSpeed;marqueeState='running - speed '+marqueeSpeed;updateMarqueeNote();}
+function adminSaveAd(){var t=document.getElementById('adminAdText').value.trim();if(!t)return alert('Type ad text');var m=marqueeEl();m.textContent=t;m.style.visibility='visible';try{m.start();}catch(e){}marqueeState='running';updateMarqueeNote();showOk('adminMsg','Ad Saved: '+t);}
+function adminSaveGeo(){var g=document.getElementById('adminAdGeo').value;var p=document.getElementById('adminAdParish').value;document.getElementById('adGeo').value=g;if(p)document.getElementById('adParish').value=p;updateGeoAds();showOk('adminMsg','Geo Saved: '+g+(p?' - '+p:''));}
+function updateGeoAds(){var geo=document.getElementById('adGeo').value;var p=document.getElementById('adParish').value;document.getElementById('geoNote').textContent=geo==='all'?'Ads: ALL locations - Marquee: '+marqueeState:geo==='parish'?'Ads: Parish - '+(p||'Pick Parish')+' - Marquee: '+marqueeState:'Ads: Country '+geo+' - Marquee: '+marqueeState;}
+function detectLocation(){
+  if(!navigator.geolocation){document.getElementById('locStatus').textContent='GPS not supported';return;}
+  navigator.geolocation.getCurrentPosition(function(pos){userLocation.lat=pos.coords.latitude;userLocation.lng=pos.coords.longitude;userLocation.parish=document.getElementById('userParish').value;userLocation.country=document.getElementById('userCountry').value;document.getElementById('locStatus').textContent='Location: '+userLocation.parish+' '+userLocation.country+' Lat '+userLocation.lat.toFixed(2)+' Lng '+userLocation.lng.toFixed(2)+' - Admin will see this';},function(){document.getElementById('locStatus').textContent='GPS denied - pick Parish/Country manually (Optional)';});
+}
+document.getElementById('userParish').addEventListener('change',function(e){userLocation.parish=e.target.value;});
+document.getElementById('userCountry').addEventListener('change',function(e){userLocation.country=e.target.value;});
+function speak(text){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);var lang=document.getElementById('langSelect').value;u.lang=lang==='zh'?'zh-CN':lang==='es'?'es-ES':lang==='fr'?'fr-FR':'en-US';u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
+function ivrSpeakHelp(){speak('Hi, please say or enter your PIN number. Per minute is one cent per minute with 45 seconds free. Per Use is one fixed charge. Monthly is one month. Press END CALL when done.');showOk('ivrMsg','IVR Speaking Help');}
+function ivrGreet(){var name=document.getElementById('userName').value.trim()||'Friend';var l=document.getElementById('langSelect').value;var msg=l==='jam'?'Wah gwaan '+name+', please seh or enter yuh PIN numba.':'Hi '+name+', please say or enter your PIN number.';speak(msg);showOk('ivrMsg',msg);}
+function ivrAsk(){handleIVRQuery(document.getElementById('ivrInput').value.toLowerCase());}
+function handleIVRQuery(q){
+  var name=document.getElementById('userName').value.trim()||'';
+  var prefix=name?('Hi '+name+', '):'Hi, ';
+  var ans='';
+  if(q.indexOf('help')>=0||q.indexOf('how')>=0)ans=prefix+'Per Minute is 1 cent per minute, first 45 seconds free. Per Use is one fixed charge. Monthly is one month. Enter PIN once, pick ONE tier, I hand you off. Press END CALL when done.';
+  else if(q.indexOf('price')>=0||q.indexOf('cost')>=0)ans=prefix+'Per Minute is $0.01 per minute. Per Use and Monthly are set by each agent. Price is fixed by agent.';
+  else if(q.indexOf('pin')>=0)ans=prefix+'Your PIN is 11 digits. It lasts 12 months. Enter it once.';
+  else if(q.indexOf('voucher')>=0)ans=prefix+'Vouchers last 90 days. Batch vouchers up to 1000 at once.';
+  else if(q.indexOf('book')>=0)ans=prefix+'You can book an agent in advance, pay in advance, pick date, time, duration, and who calls who.';
+  else if(q.indexOf('test')>=0)ans=prefix+'Test PIN is 10 minutes, 48 hours after first use, one per email, WhatsApp, IP.';
+  else if(q.indexOf('agent')>=0){var nm=q.replace('agent','').trim();ans='Thanks for choosing to speak to agent '+(nm||'Sharon')+'. Please wait until I connect you.';ivrRing();}
+  else if(q.indexOf('extension')>=0)ans=prefix+'Please dial extension, for example 101.';
+  else if(q.indexOf('end call')>=0)ans=prefix+'Please press END CALL at the end.';
+  else ans=prefix+'I can help with PIN, Prices, Agents, Vouchers, Blocking, Booking, Test PIN, Handoff. Say Help, or Agent by Name, or Extension.';
+  speak(ans);showOk('ivrMsg','IVR: '+ans);
+}
+function ivrListen(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showErr('ivrMsg','Voice listen not supported - please type.');return;}
+  var rec=new SR();rec.lang='en-US';rec.interimResults=false;
+  showOk('ivrMsg','Listening... Speak now. I will wait until you stop, then reply.');
+  rec.onresult=function(e){var txt=e.results[0][0].transcript;document.getElementById('ivrInput').value=txt;handleIVRQuery(txt.toLowerCase());};
+  rec.onerror=function(){showErr('ivrMsg','Could not hear - try again or type.');};
+  rec.start();
+}
+function ivrRing(){ivrStopSound();try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioOsc=audioCtx.createOscillator();audioGain=audioCtx.createGain();audioOsc.frequency.value=440;audioOsc.type='sine';audioGain.gain.value=0.15;audioOsc.connect(audioGain);audioGain.connect(audioCtx.destination);audioOsc.start();var on=true;holdInterval=setInterval(function(){if(audioGain)audioGain.gain.value=on?0.15:0;on=!on;},800);}catch(e){}showOk('ivrMsg','Ringing... Please wait until I connect you.');}
+function ivrHoldMusic(){ivrStopSound();try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();var i=0;var notes=[523,659,784,659,523];holdInterval=setInterval(function(){var o=audioCtx.createOscillator();var g=audioCtx.createGain();o.frequency.value=notes[i%notes.length];o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.4);i++;},500);}catch(e){}showOk('ivrMsg','Music On Hold Playing...');}
+function ivrStopSound(){if(holdInterval)clearInterval(holdInterval);holdInterval=null;try{if(audioOsc)audioOsc.stop();if(audioCtx)audioCtx.close();}catch(e){}audioOsc=null;audioCtx=null;}
+function dialExtension(){
+  var ext=document.getElementById('extInput').value.trim();
+  if(!ext)return alert('Enter extension e.g. 101');
+  supabaseClient.from('agents').select('id,data').limit(100).then(function(res){
+    var data=res.data;var found=null;
+    if(data)for(var i=0;i<data.length;i++){var d=data[i].data||{};if(String(d.extension)===String(ext))found={pin:data[i].id};for(var k in d)found[k]=d[k];}
+    if(!found){speak('Extension not found.');showErr('ivrMsg','Extension '+ext+' not found');return;}
+    speak('Thanks for choosing to speak to agent '+found.name+'. Please wait until I connect you.');ivrRing();
+    document.getElementById('enterPin').value=found.pin;openSection('customer');
+    showOk('ivrMsg','Extension '+ext+' = Agent '+found.name+' - PIN filled.');
+  });
+}
+function findByName(){
+  var nm=document.getElementById('agentNameInput').value.trim().toLowerCase();
+  if(!nm)return alert('Enter agent name e.g. Sharon');
+  supabaseClient.from('agents').select('id,data').limit(100).then(function(res){
+    var data=res.data;var found=null;
+    if(data)for(var i=0;i<data.length;i++){var d=data[i].data||{};if((d.name||'').toLowerCase().indexOf(nm)>=0){found={pin:data[i].id};for(var k in d)found[k]=d[k];}}
+    if(!found){speak('Agent not found.');showErr('ivrMsg','Agent '+nm+' not found');return;}
+    speak('Thanks for choosing to speak to agent '+found.name+'. Please wait until I connect you.');ivrRing();
+    document.getElementById('enterPin').value=found.pin;openSection('customer');
+    showOk('ivrMsg','Found Agent '+found.name+' - PIN filled.');
+  });
+}
+function updatePkg(){
+  var v=document.getElementById('pkgSelect').value;
+  var cb=document.getElementById('customAmt');
+  if(v==='custom'){cb.classList.remove('hidden');var c=parseFloat(cb.value)||0;selectedPkgAmt=c;selectedPkgMins=Math.floor(c/GLOBAL_RATE);}
+  else{cb.classList.add('hidden');selectedPkgAmt=parseFloat(v);selectedPkgMins=Math.floor(selectedPkgAmt/GLOBAL_RATE);}
+  document.getElementById('pkgInfo').innerHTML='Selected: <b>$'+selectedPkgAmt+' = '+selectedPkgMins.toLocaleString()+' minutes</b> @ $'+GLOBAL_RATE+'/min';
+}
+function rowToAgent(row){if(!row)return null;var a={pin:row.id};var d=row.data||{};for(var k in d)a[k]=d[k];return a;}
+function getAgent(pin){
+  return supabaseClient.from('agents').select('id,data').eq('id',pin).maybeSingle().then(function(res){
+    if(res.error||!res.data)return null;return rowToAgent(res.data);
+  }).catch(function(){return null;});
+}
+function saveAgentRow(pin,agentData){
+  return supabaseClient.from('agents').upsert([{id:pin,data:agentData,updated_at:new Date().toISOString()}],{onConflict:'id'});
+}
+document.getElementById('filePic').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){photoData=r.result;document.getElementById('preview').src=photoData;};r.readAsDataURL(f);});
+function useUrlPic(){var u=document.getElementById('urlPic').value.trim();if(!u)return alert('Paste photo URL first');photoData=u;document.getElementById('preview').src=u;}
+function genPinStr(){var s="";for(var i=0;i<11;i++)s+=Math.floor(Math.random()*10);return s;}
+function serial(){return 'MSB-'+Date.now()+'-'+Math.floor(Math.random()*1000);}
+function showErr(id,t){var el=document.getElementById(id);if(!el)return;el.className='err';el.classList.remove('hidden');el.innerHTML=t;}
+function showOk(id,t){var el=document.getElementById(id);if(!el)return;el.className='ok';el.classList.remove('hidden');el.innerHTML=t;}
+function insufficient(){return 'Insufficient funds - Please add funds via voucher or contact WhatsApp 1-876-884-5561';}
+function qrFor(pin,tiktok){var link='https://sellouss11.github.io/selvin3/bridge18.html?pin='+pin+(tiktok?'&tiktok='+tiktok:'');return{link:link,qr:'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent(link)};}
+function handoffHTML(a){
+  function btn(ok,cls,href,label,notLabel){if(ok)return '<a class="'+cls+'" href="'+href+'" target="_blank">'+label+'</a>';return '<a class="disabled">'+notLabel+' - Not Added (Optional)</a>';}
+  return '<div class="socials">'
+  +btn(a.tiktok,'tiktok','https://www.tiktok.com/@'+a.tiktok,'HANDOFF TikTok @'+a.tiktok,'TikTok - Not Added')
+  +btn(a.whatsapp,'wa','https://wa.me/'+a.whatsapp,'HANDOFF WhatsApp '+a.whatsapp,'WhatsApp - Not Added')
+  +btn(a.snapchat,'snap','https://www.snapchat.com/add/'+a.snapchat,'HANDOFF Snapchat '+a.snapchat,'Snapchat - Not Added')
+  +btn(a.telegram,'tg','https://t.me/'+a.telegram,'HANDOFF Telegram @'+a.telegram,'Telegram - Not Added')
+  +btn(a.youtube,'yt','https://www.youtube.com/@'+a.youtube,'HANDOFF YouTube @'+a.youtube,'YouTube - Not Added')
+  +btn(a.tel,'tel','tel:'+a.tel,'HANDOFF Cellular '+a.tel,'Cellular - Not Added')
+  +'</div>';
+}
+function renderAgent(a){
+  var q=qrFor(a.pin,a.tiktok);
+  var exp=a.expires_at?new Date(a.expires_at).toLocaleDateString():'12 months';
+  var blocked=a.blocked?'BLOCKED':'Active';
+  var ov=a.admin_override?' - ADMIN OVERRIDE - THIS AGENT ONLY':'';
+  return '<img class="prev" src="'+(a.photo||'https://via.placeholder.com/110?text=YOU')+'"><h2 style="text-align:center">'+a.name+' - '+blocked+'</h2><p style="text-align:center;color:#aaa">'+(a.bio||'')+'</p><p class="meta" style="text-align:center">Serial: '+(a.serial_no||'N/A')+' - Ext: '+(a.extension||'N/A')+' - Expires: '+exp+' - Location: '+(a.last_parish||'')+' '+(a.last_country||'')+'<br>Grace 45s - $'+GLOBAL_RATE+'/min - Cellular Callback $'+(a.cell_rate||a.per_min)+'/min - Own Plan: '+(a.own_plan||'No')+ov+'</p><div class="priceBox"><div>Per Min<br><b>$'+a.per_min+'</b></div><div>Per Use<br><b>$'+a.per_use+'</b></div><div>Monthly<br><b>$'+a.monthly+'</b></div></div><img class="qr" src="'+q.qr+'"><p style="text-align:center;font-size:12px;color:#aaa">QR Permalink<br>'+q.link+'</p>';
+}
+function updateShareLinks(agent){
+  if(!agent)return;
+  var q=qrFor(agent.pin,agent.tiktok);
+  var txt=encodeURIComponent('Hi, call me on My Social Bridge - Agent '+agent.name+' - PIN '+agent.pin+' - '+q.link);
+  document.getElementById('shareWa').href='https://wa.me/?text='+txt;
+  document.getElementById('shareTg').href='https://t.me/share/url?url='+encodeURIComponent(q.link)+'&text='+txt;
+  document.getElementById('shareTk').href='https://www.tiktok.com/@'+(agent.tiktok||'');
+  document.getElementById('shareNote').textContent='Share: '+q.link;
+}
+function copyLink(){if(!currentAgent)return alert('Connect first');var q=qrFor(currentAgent.pin,currentAgent.tiktok);navigator.clipboard.writeText(q.link).then(function(){alert('Link copied: '+q.link);});}
+function downloadQR(){if(!currentAgent)return alert('Connect first');var q=qrFor(currentAgent.pin,currentAgent.tiktok);var a=document.createElement('a');a.href=q.qr;a.download='QR-'+currentAgent.name+'-'+currentAgent.pin+'.png';a.click();}
+function downloadCard(){
+  if(!currentAgent)return alert('Connect first');
+  var q=qrFor(currentAgent.pin,currentAgent.tiktok);
+  var html='<html><body style="font-family:Arial;text-align:center;border:3px solid #FE2C55;padding:20px"><h1>CALL ME CARD - '+currentAgent.name+'</h1><p>PIN: '+currentAgent.pin+'</p><p>'+(currentAgent.bio||'')+'</p><img src="'+q.qr+'"><p>'+q.link+'</p><p>WhatsApp '+(currentAgent.whatsapp||'')+' - TikTok @'+(currentAgent.tiktok||'')+'</p></body></html>';
+  var blob=new Blob([html],{type:'text/html'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CallMeCard-'+currentAgent.name+'-'+currentAgent.pin+'.html';a.click();
+}
+function resolvePin(pin){
+  return supabaseClient.from('child_pins').select('id,data').eq('id',pin).maybeSingle().then(function(res){
+    var child=null;
+    if(res.data)child={pin:res.data.id};
+    if(res.data){var d=res.data.data||{};for(var k in d)child[k]=d[k];}
+    if(child){
+      if(child.blocked)return {blocked:true,child:child};
+      return getAgent(child.parent_pin).then(function(parent){
+        if(!parent)return null;
+        var out={};for(var k in parent)out[k]=parent[k];
+        out.childPin=child;out.parent_pin=child.parent_pin;out.isChild=true;out.child_balance=child.balance;
+        return out;
+      });
+    }
+    return getAgent(pin).then(function(a){if(!a)return null;a.isChild=false;return a;});
+  }).catch(function(){return getAgent(pin);});
+}
+function connectOnePin(){
+  document.getElementById('sec-adminDash').classList.add('hidden');
+  document.getElementById('sec-adminLogin').classList.add('hidden');
+  var pin=document.getElementById('enterPin').value.trim();
+  if(pin.length!==11)return alert('Enter 11-digit PIN ONCE');
+  var tier=document.querySelector('input[name="tier"]:checked').value;
+  var method=document.getElementById('payMethod').value;
+  resolvePin(pin).then(function(resolved){
+    var f=document.getElementById('found');f.classList.remove('hidden');document.getElementById('handoffBox').classList.add('hidden');
+    if(!resolved){f.innerHTML='PIN not found';speak('PIN not found.');return;}
+    if(resolved.blocked||(resolved.childPin&&resolved.childPin.blocked)){f.innerHTML='This PIN is BLOCKED. Contact Admin';return;}
+    if(resolved.expires_at&&new Date(resolved.expires_at)<new Date()){f.innerHTML='PIN expired.';return;}
+    if(resolved.isChild&&resolved.childPin&&resolved.childPin.is_test){
+      var c=resolved.childPin;
+      if(!c.first_used_at){
+        c.first_used_at=new Date().toISOString();
+        c.expires_test=new Date(Date.now()+48*60*60*1000).toISOString();
+        supabaseClient.from('child_pins').upsert([{id:pin,data:c,updated_at:new Date().toISOString()}],{onConflict:'id'});
+      }
+      if(c.expires_test&&new Date(c.expires_test)<new Date()){f.innerHTML='Test PIN expired - 48 hours after first use.';return;}
+      if((c.minutes_used||0)>=10){f.innerHTML='Test PIN used up - 10 mins finished.';return;}
+    }
+    var cost=tier==='per_min'?0:parseFloat(resolved[tier]||0);
+    currentAgent=resolved;
+    document.getElementById('tierMinLabel').textContent='$'+(resolved.per_min||0.01)+'/min';
+    document.getElementById('tierUseLabel').textContent='$'+(resolved.per_use||10);
+    document.getElementById('tierMonthlyLabel').textContent='$'+(resolved.monthly||99);
+    resolved.last_parish=userLocation.parish||document.getElementById('userParish').value;
+    resolved.last_country=userLocation.country||document.getElementById('userCountry').value;
+    resolved.last_seen=new Date().toISOString();
+    if(!resolved.isChild)saveAgentRow(resolved.pin,resolved);
+    if(method==='PIN'){
+      if(tier!=='per_min'){
+        var payerBal=resolved.isChild?resolved.child_balance:resolved.balance;
+        if((payerBal||0)<cost){showErr('payMsg',insufficient()+'<br>Need $'+cost+' for '+tier);return;}
+        if(resolved.isChild){resolved.childPin.balance=(resolved.childPin.balance||0)-cost;supabaseClient.from('child_pins').upsert([{id:pin,data:resolved.childPin,updated_at:new Date().toISOString()}],{onConflict:'id'});}
+        else{resolved.balance=(resolved.balance||0)-cost;saveAgentRow(pin,resolved);}
+      }
+      showOk('payMsg','Verified - Charged ONE Tier Only: '+tier+' = $'+cost+'<br>'+(resolved.isChild?('This Child PIN goes to '+resolved.name+' ONLY - Parent '+resolved.parent_pin):'')+'<br>HANDOFF UNLOCKED');
+      speak('Thanks for choosing to speak to agent '+resolved.name+'. Please wait until I connect you.');ivrRing();
+      document.getElementById('found').innerHTML=renderAgent(resolved);
+      document.getElementById('handoffBox').classList.remove('hidden');
+      document.getElementById('handoffBtns').innerHTML=handoffHTML(resolved);
+      updateShareLinks(resolved);startSession(resolved,pin,tier,cost);
+    } else if(method==='Voucher'){
+      var code=document.getElementById('voucherCode').value.trim();
+      if(resolved.voucher&&resolved.voucher===code){
+        showOk('payMsg','Voucher accepted - HANDOFF UNLOCKED');
+        document.getElementById('found').innerHTML=renderAgent(resolved);
+        document.getElementById('handoffBox').classList.remove('hidden');
+        document.getElementById('handoffBtns').innerHTML=handoffHTML(resolved);
+        updateShareLinks(resolved);startSession(resolved,"",tier,cost);
+      } else showErr('payMsg','Invalid voucher');
+    } else {
+      showOk('payMsg','Tier: '+tier+' = $'+(cost||resolved.per_min+'/min')+' via '+method+' - Fixed price.');
+      document.getElementById('found').innerHTML=renderAgent(resolved);
+      document.getElementById('handoffBox').classList.remove('hidden');
+      document.getElementById('handoffBtns').innerHTML=handoffHTML(resolved);
+      updateShareLinks(resolved);startSession(resolved,"",tier,cost);
+    }
+  }).catch(function(e){showErr('payMsg','Connect failed: '+e.message);});
+}
+function startSession(agent,payerPin,tier,tierCost){
+  sessionAgent=agent;sessionPayerPin=payerPin;sessionTier=tier;sessionTierCost=tierCost;sessionSeconds=0;
+  document.getElementById('sessionBox').classList.remove('hidden');
+  document.getElementById('sessAgent').textContent=agent.name;
+  document.getElementById('sessTier').textContent=tier+' - $'+tierCost;
+  document.getElementById('billMsg').classList.add('hidden');
+  clearInterval(sessionTimerInt);
+  sessionTimerInt=setInterval(function(){sessionSeconds++;var m=String(Math.floor(sessionSeconds/60)).padStart(2,'0');var s=String(sessionSeconds%60).padStart(2,'0');document.getElementById('sessTimer').textContent=m+':'+s;},1000);
+}
+function endCall(who){
+  if(!sessionAgent){alert('No active session');return;}
+  clearInterval(sessionTimerInt);ivrStopSound();
+  var charge=0,billableSeconds=0,billableMins=0;
+  if(sessionTier==='per_min'){billableSeconds=Math.max(0,sessionSeconds-45);billableMins=billableSeconds/60;charge=parseFloat((billableMins*GLOBAL_RATE).toFixed(2));}
+  else{charge=sessionTierCost;billableSeconds=sessionSeconds;}
+  if(sessionAgent.isChild&&sessionAgent.childPin){
+    sessionAgent.childPin.minutes_used=(sessionAgent.childPin.minutes_used||0)+Math.ceil(billableMins||sessionTierCost);
+    supabaseClient.from('child_pins').upsert([{id:sessionPayerPin,data:sessionAgent.childPin,updated_at:new Date().toISOString()}],{onConflict:'id'});
+  }
+  var payer=null;
+  if(sessionPayerPin&&sessionPayerPin.length===11&&sessionTier==='per_min'&&!sessionAgent.isChild){
+    getAgent(sessionPayerPin).then(function(p){
+      if(p){
+        if((p.balance||0)<charge){showOk('billMsg','Ended by '+who+'<br>Time '+sessionSeconds+'s - Grace 45s FREE - Billable '+billableSeconds+'s = $'+charge+'<br>'+insufficient());return;}
+        p.balance=(p.balance||0)-charge;p.minutes_left=Math.max(0,(p.minutes_left||0)-Math.ceil(billableMins));saveAgentRow(sessionPayerPin,p);
+        sessionAgent.balance=(sessionAgent.balance||0)+charge;saveAgentRow(sessionAgent.pin,sessionAgent);
+      }
+      var el=document.getElementById('billMsg');el.classList.remove('hidden');el.className='ok';el.innerHTML='Session Ended by '+who+' - ONE Tier Only: '+sessionTier+'<br>Agent: '+sessionAgent.name+' - Total '+sessionSeconds+'s - Grace 45s FREE - Billable '+billableSeconds+'s<br>Charge: $'+charge;
+      sessionAgent=null;sessionPayerPin="";
+    });
+    return;
+  }
+  var el=document.getElementById('billMsg');el.classList.remove('hidden');el.className='ok';el.innerHTML='Session Ended by '+who+' - ONE Tier Only: '+sessionTier+'<br>Agent: '+sessionAgent.name+' - Total '+sessionSeconds+'s - Grace 45s FREE - Billable '+billableSeconds+'s<br>Charge: $'+charge;
+  sessionAgent=null;sessionPayerPin="";
+}
+function blockUnrulyPrompt(who){
+  var pin=prompt('Enter PIN of unruly user to BLOCK:');
+  if(!pin||pin.length!==11)return alert('Enter 11-digit PIN');
+  getAgent(pin).then(function(a){
+    if(a){a.blocked=true;a.blocked_at=new Date().toISOString();a.blocked_by=who;saveAgentRow(pin,a);alert('PIN '+pin+' BLOCKED by '+who);return;}
+    supabaseClient.from('child_pins').select('id,data').eq('id',pin).maybeSingle().then(function(res){
+      if(res.data){var d=res.data.data||{};d.blocked=true;supabaseClient.from('child_pins').upsert([{id:pin,data:d,updated_at:new Date().toISOString()}],{onConflict:'id'});alert('PIN '+pin+' BLOCKED');return;}
+      alert('PIN not found');
+    });
+  });
+}
+function providerBuyPin(){
+  updatePkg();
+  var method=document.getElementById('pinPayMethod').value;
+  var totalCost=PIN_COST+selectedPkgAmt;
+  function doGen(){
+    currentPin=genPinStr();currentMasterPin=genPinStr();pinPaid=true;
+    document.getElementById('myPin').textContent=currentPin;
+    var q=qrFor(currentPin,document.getElementById('pTiktok').value.trim());
+    document.getElementById('myMeta').innerHTML='Serial: '+serial()+' - Generated: '+new Date().toLocaleString()+' - Expires: '+new Date(Date.now()+365*24*60*60*1000).toLocaleDateString()+'<br>Master PIN: <b style="color:#FFD700">'+currentMasterPin+'</b> - $'+selectedPkgAmt+' = '+selectedPkgMins.toLocaleString()+' mins<br>QR: '+q.link;
+    document.getElementById('qrHint').classList.add('hidden');
+    var qrEl=document.getElementById('myQR');qrEl.src=q.qr;qrEl.classList.remove('hidden');
+    saveAgentRow(currentMasterPin,{name:(document.getElementById('pName').value.trim()||'Agent')+' - MASTER',bio:'Master PIN',balance:selectedPkgAmt,minutes_left:selectedPkgMins,rate_per_min:GLOBAL_RATE,grace_seconds:45,is_master:true,serial_no:serial(),expires_at:new Date(Date.now()+365*24*60*60*1000).toISOString(),created_at:new Date().toISOString(),qr_link:q.link,per_min:GLOBAL_RATE,per_use:10,monthly:99});
+  }
+  if(method==='PIN'){
+    var escrowPin=document.getElementById('pinPayPin').value.trim();
+    if(escrowPin.length!==11)return alert('Enter Master PIN');
+    getAgent(escrowPin).then(function(payer){
+      if(!payer){showErr('saveMsg','Escrow PIN not found');return;}
+      if((payer.balance||0)<totalCost){showErr('saveMsg',insufficient()+'<br>Needed $'+totalCost);return;}
+      payer.balance=(payer.balance||0)-totalCost;saveAgentRow(escrowPin,payer);doGen();
+      showOk('saveMsg','Paid $'+totalCost+' - NEW PIN '+currentPin+' - MASTER '+currentMasterPin);
+    });
+  } else {doGen();showOk('saveMsg',method+' - Send $'+totalCost+', then SAVE.<br>NEW PIN '+currentPin+' - MASTER '+currentMasterPin);}
+}
+function saveAgent(){
+  if(!pinPaid&&!isAdmin)return alert('Pay & Generate PIN first');
+  var now=new Date();var exp=new Date(now.getTime()+365*24*60*60*1000);
+  var q=qrFor(currentPin||document.getElementById('myPin').textContent,document.getElementById('pTiktok').value.trim());
+  var a={name:document.getElementById('pName').value.trim(),bio:document.getElementById('pBio').value.trim(),photo:photoData,extension:document.getElementById('pExt').value.trim(),tiktok:document.getElementById('pTiktok').value.trim(),whatsapp:document.getElementById('pWa').value.trim(),snapchat:document.getElementById('pSnap').value.trim(),telegram:document.getElementById('pTg').value.trim(),youtube:document.getElementById('pYt').value.trim(),tel:document.getElementById('pTel').value.trim(),per_min:document.getElementById('pPerMin').value,per_use:document.getElementById('pPerUse').value,monthly:document.getElementById('pMonthly').value,cell_rate:document.getElementById('pCellRate').value,own_plan:document.getElementById('pOwnPlan').value,payment:'PIN, CashApp, PayPal, Bank Transfer, Voucher, Card',voucher:'',balance:0,serial_no:serial(),created_at:now.toISOString(),expires_at:exp.toISOString(),master_pin:currentMasterPin,minutes_left:0,rate_per_min:GLOBAL_RATE,grace_seconds:45,qr_link:q.link,is_master:false,last_parish:userLocation.parish||document.getElementById('userParish').value,last_country:userLocation.country||document.getElementById('userCountry').value,blocked:false,admin_override:false};
+  if(!a.name)return alert('Enter name - only Name is required');
+  var pin=currentPin||document.getElementById('myPin').textContent;
+  if(!pin||pin.indexOf('-')>=0)return alert('Generate PIN first');
+  saveAgentRow(pin,a).then(function(res){
+    if(res.error)showErr('saveMsg','Save failed: '+res.error.message);
+    else showOk('saveMsg','Saved! PIN '+pin+' - Master '+currentMasterPin+' - Ext '+(a.extension||'N/A')+' - Serial '+a.serial_no+'<br>Expires '+exp.toLocaleDateString()+' - QR: '+q.link);
+  });
+}
+function generateBatch(){
+  var parent=document.getElementById('batchParent').value.trim();
+  var qty=parseInt(document.getElementById('batchQty').value)||10;
+  var mins=parseInt(document.getElementById('batchMins').value)||10;
+  var price=parseFloat(document.getElementById('batchPrice').value)||1;
+  var payMethod=document.getElementById('batchPay').value;
+  if(parent.length!==11)return alert('Enter Parent Agent PIN 11 digits');
+  getAgent(parent).then(function(parentAgent){
+    if(!parentAgent){showErr('batchMsg','Parent Agent not found');return;}
+    if(qty<1||qty>1000)return alert('Qty must be 1 to 1000');
+    var totalCost=qty*price;
+    var isOverride=parentAgent.admin_override===true;
+    function doBatch(){
+      batchPins=[];
+      var promises=[];
+      for(var i=0;i<qty;i++){
+        var childPin=genPinStr();
+        var childData={parent_pin:parent,parent_name:parentAgent.name,minutes_left:mins,balance:price,price:price,minutes_total:mins,minutes_used:0,is_child:true,is_test:false,created_at:new Date().toISOString(),serial_no:serial(),blocked:false};
+        batchPins.push({pin:childPin,parent_pin:parent,parent_name:parentAgent.name,minutes_left:mins,price:price});
+        promises.push(supabaseClient.from('child_pins').upsert([{id:childPin,data:childData,updated_at:new Date().toISOString()}],{onConflict:'id'}));
+      }
+      Promise.all(promises).then(function(){
+        var list=document.getElementById('batchList');list.classList.remove('hidden');
+        var show=batchPins.slice(0,20).map(function(b){return b.pin+' -> '+parentAgent.name+' - '+mins+' mins - $'+price;}).join('<br>');
+        list.innerHTML=''+qty+' Child PINs Generated For '+parentAgent.name+' ONLY<br>Total Cost $'+totalCost+' '+(isAdmin?'(Admin FREE)':isOverride?'(Override - THIS AGENT ONLY)':'(Paid From Escrow / Master)')+'<br>Each PIN: '+mins+' mins - $'+price+'<br><br>'+show+'<br>'+(qty>20?('... + '+(qty-20)+' more - Download to see all'):'');
+        showOk('batchMsg','Batch Done: '+qty+' PINs for '+parentAgent.name);
+      });
+    }
+    if(!isAdmin&&!isOverride){
+      if(payMethod==='PIN'){
+        var payPin=document.getElementById('batchPayPin').value.trim();
+        if(payPin.length!==11)return alert('Enter Master / Escrow PIN to pay for batch');
+        getAgent(payPin).then(function(payer){
+          if(!payer){showErr('batchMsg','Pay PIN not found');return;}
+          if((payer.balance||0)<totalCost){showErr('batchMsg',insufficient()+'<br>Batch Cost $'+totalCost+' - You need $'+totalCost+' in Escrow / Master.');return;}
+          payer.balance=(payer.balance||0)-totalCost;saveAgentRow(payPin,payer).then(doBatch);
+        });
+      } else {showOk('batchMsg','Pay $'+totalCost+' via '+payMethod+' FIRST, then Admin must Override THIS AGENT ONLY, or use PIN method. Batch NOT generated yet.');}
+    } else doBatch();
+  });
+}
+function downloadBatch(){
+  if(!batchPins.length)return alert('Generate Batch first');
+  var csv='Child PIN,Parent PIN,Parent Name,Minutes,Price,QR Link\n';
+  for(var i=0;i<batchPins.length;i++){var b=batchPins[i];var q=qrFor(b.pin,'');csv+=b.pin+','+b.parent_pin+','+b.parent_name+','+b.minutes_left+','+b.price+','+q.link+'\n';}
+  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BatchPINs-'+batchPins[0].parent_name+'.csv';a.click();
+  var cards='<html><body>';for(var i=0;i<batchPins.length;i++){var b=batchPins[i];var q=qrFor(b.pin,'');cards+='<div style="border:2px solid #FE2C55;padding:10px;margin:10px;text-align:center;font-family:Arial"><h2>CALL ME - '+b.parent_name+'</h2><p>PIN: <b>'+b.pin+'</b> - '+b.minutes_left+' mins - $'+b.price+'</p><img src="'+q.qr+'"><p>'+q.link+'</p></div>';}cards+='</body></html>';
+  var blob2=new Blob([cards],{type:'text/html'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob2);a2.download='CallMeCards-'+batchPins[0].parent_name+'.html';a2.click();
+}
+function generateBatchVouchers(){
+  var parent=document.getElementById('vBatchParent').value.trim();
+  var qty=parseInt(document.getElementById('vBatchQty').value)||10;
+  var amt=parseFloat(document.getElementById('vBatchAmt').value)||10;
+  var prefix=(document.getElementById('vBatchPrefix').value.trim()||'MSB').toUpperCase();
+  var payMethod=document.getElementById('vBatchPay').value;
+  if(parent.length!==11)return alert('Enter Parent Agent PIN 11 digits');
+  getAgent(parent).then(function(parentAgent){
+    if(!parentAgent){showErr('vBatchMsg','Parent Agent not found');return;}
+    if(qty<1||qty>1000)return alert('Qty must be 1 to 1000');
+    var totalCost=qty*amt;
+    var isOverride=parentAgent.admin_override===true;
+    var exp=new Date(Date.now()+90*24*60*60*1000);
+    function doV(){
+      batchVouchers=[];
+      var promises=[];
+      for(var i=0;i<qty;i++){
+        var code=prefix+'-'+Math.floor(100000+Math.random()*900000)+'-'+(i+1);
+        var vData={code:code,parent_pin:parent,parent_name:parentAgent.name,amount:amt,total:totalCost,created_at:new Date().toISOString(),expires_at:exp.toISOString(),serial_no:serial(),blocked:false};
+        batchVouchers.push(vData);
+        promises.push(supabaseClient.from('vouchers').upsert([{id:code,data:vData}],{onConflict:'id'}));
+      }
+      Promise.all(promises).then(function(){
+        var list=document.getElementById('vBatchList');list.classList.remove('hidden');
+        var show=batchVouchers.slice(0,20).map(function(v){return v.code+' -> '+parentAgent.name+' - $'+amt;}).join('<br>');
+        list.innerHTML=''+qty+' Vouchers Generated For '+parentAgent.name+' ONLY<br>Total Value $'+totalCost+' '+(isAdmin?'(Admin FREE)':isOverride?'(Override - THIS AGENT ONLY)':'(Paid From Escrow / Master)')+'<br>Each: $'+amt+' - Expires '+exp.toLocaleDateString()+' (90 Days)<br><br>'+show;
+        showOk('vBatchMsg','Batch Vouchers Done: '+qty+' x $'+amt+' = $'+totalCost+' for '+parentAgent.name);
+      });
+    }
+    if(!isAdmin&&!isOverride){
+      if(payMethod==='PIN'){
+        var payPin=document.getElementById('vBatchPayPin').value.trim();
+        if(payPin.length!==11)return alert('Enter Master / Escrow PIN to pay for vouchers');
+        getAgent(payPin).then(function(payer){
+          if(!payer){showErr('vBatchMsg','Pay PIN not found');return;}
+          if((payer.balance||0)<totalCost){showErr('vBatchMsg',insufficient()+'<br>Voucher Batch Cost $'+totalCost);return;}
+          payer.balance=(payer.balance||0)-totalCost;saveAgentRow(payPin,payer).then(doV);
+        });
+      } else {showOk('vBatchMsg','Pay $'+totalCost+' via '+payMethod+' FIRST, then Admin must Override THIS AGENT ONLY, or use PIN method.');}
+    } else doV();
+  });
+}
+function downloadBatchVouchers(){
+  if(!batchVouchers.length)return alert('Generate Batch Vouchers first');
+  var csv='Voucher Code,Parent PIN,Parent Name,Amount,Expires,Serial\n';
+  for(var i=0;i<batchVouchers.length;i++){var v=batchVouchers[i];csv+=v.code+','+v.parent_pin+','+v.parent_name+','+v.amount+','+v.expires_at+','+v.serial_no+'\n';}
+  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BatchVouchers-'+batchVouchers[0].parent_name+'.csv';a.click();
+}
+function generateTestPin(){
+  var parent=document.getElementById('testParent').value.trim();
+  var email=document.getElementById('testEmail').value.trim().toLowerCase();
+  var wa=document.getElementById('testWa').value.trim();
+  var override=document.getElementById('testOverride').checked;
+  if(parent.length!==11)return alert('Enter Parent Agent PIN');
+  if(!email||!wa)return alert('Enter Email + WhatsApp - needed for 1-per rule');
+  getAgent(parent).then(function(parentAgent){
+    if(!parentAgent){showErr('testMsg','Parent Agent not found');return;}
+    function doTest(){
+      var tp=genPinStr();
+      var td={parent_pin:parent,parent_name:parentAgent.name,minutes_left:10,minutes_total:10,minutes_used:0,balance:0,price:0,is_child:true,is_test:true,test_email:email,test_wa:wa,test_ip:userIP,first_used_at:"",expires_test:"",created_at:new Date().toISOString(),serial_no:serial(),blocked:false};
+      supabaseClient.from('child_pins').upsert([{id:tp,data:td,updated_at:new Date().toISOString()}],{onConflict:'id'}).then(function(res){
+        if(res.error){showErr('testMsg','Test PIN save failed - create child_pins table with Run without RLS');return;}
+        showOk('testMsg','TEST PIN '+tp+' for '+parentAgent.name+' ONLY<br>10 mins - 48 hours after FIRST use OR when mins used up<br>Enter it in Customer box - it will go to '+parentAgent.name+' only.');
+      });
+    }
+    if(!override&&parentAgent.admin_override!==true){
+      supabaseClient.from('child_pins').select('id,data').eq('parent_pin',parent).limit(200).then(function(res){
+        var used=false;
+        if(res.data)for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if(d.is_test&&((d.test_email||'')===email||(d.test_wa||'')===wa||(d.test_ip||'')===userIP))used=true;}
+        if(used){showErr('testMsg','You already got a Test PIN - 1 per Email / WhatsApp / IP. Ask Agent / Admin for Override for THIS agent.');return;}
+        doTest();
+      });
+    } else doTest();
+  });
+}
+function calcBooking(){
+  var agentVal=document.getElementById('bookAgent').value.trim();
+  if(agentVal.length===11){
+    getAgent(agentVal).then(function(agent){
+      if(!agent){document.getElementById('bookTotal').textContent='Total: $0.00 - Agent not found';return;}
+      var dur=parseFloat(document.getElementById('bookDur').value)||0;
+      var type=document.getElementById('bookPriceType').value;
+      var total=type==='flat'?parseFloat(document.getElementById('bookFlat').value)||0:dur*parseFloat(agent.per_min||0.01);
+      if(document.getElementById('bookCell').value==='yes')total=total*2;
+      document.getElementById('bookTotal').textContent='Total: $'+total.toFixed(2)+' - '+dur+' mins @ $'+agent.per_min+'/min - Agent: '+agent.name+' - Pay In Advance';
+    });
+  } else if(agentVal){
+    supabaseClient.from('agents').select('id,data').limit(100).then(function(res){
+      var agent=null;
+      if(res.data)for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if((d.name||'').toLowerCase().indexOf(agentVal.toLowerCase())>=0){agent={pin:res.data[i].id};for(var k in d)agent[k]=d[k];}}
+      if(!agent){document.getElementById('bookTotal').textContent='Total: $0.00 - Enter Agent PIN/Name first';return;}
+      var dur=parseFloat(document.getElementById('bookDur').value)||0;
+      var type=document.getElementById('bookPriceType').value;
+      var total=type==='flat'?parseFloat(document.getElementById('bookFlat').value)||0:dur*parseFloat(agent.per_min||0.01);
+      if(document.getElementById('bookCell').value==='yes')total=total*2;
+      document.getElementById('bookTotal').textContent='Total: $'+total.toFixed(2)+' - '+dur+' mins @ $'+agent.per_min+'/min - Agent: '+agent.name;
+    });
+  }
+}
+function createBooking(){
+  var agentVal=document.getElementById('bookAgent').value.trim();
+  var date=document.getElementById('bookDate').value;
+  var time=document.getElementById('bookTime').value;
+  var dur=parseFloat(document.getElementById('bookDur').value)||0;
+  var name=document.getElementById('bookName').value.trim();
+  if(!agentVal||!date||!time||!dur||!name)return alert('Fill Agent, Date, Time, Duration, Your Name');
+  function withAgent(agent){
+    if(!agent){showErr('bookMsg','Agent not found');return;}
+    var type=document.getElementById('bookPriceType').value;
+    var total=type==='flat'?parseFloat(document.getElementById('bookFlat').value)||0:dur*parseFloat(agent.per_min||0.01);
+    if(document.getElementById('bookCell').value==='yes')total=total*2;
+    supabaseClient.from('bookings').select('id,data').eq('data->>agent_pin',agent.pin).then(function(res){
+      var clash=false;
+      if(res.data)for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if(d.date===date&&d.time===time&&d.status!=='cancelled')clash=true;}
+      if(clash){showErr('bookMsg','Agent '+agent.name+' is NOT available at '+date+' '+time+' - Already booked. Pick another time.');return;}
+      var payMethod=document.getElementById('bookPay').value;
+      function saveBooking(){
+        var bid=serial();
+        var bData={agent_pin:agent.pin,agent_name:agent.name,date:date,time:time,duration:dur,total:total,price_type:type,who:document.getElementById('bookWho').value,channel:document.getElementById('bookChannel').value,cellular_callback:document.getElementById('bookCell').value,own_plan:document.getElementById('bookOwnPlan').value,booker_name:name,pay_method:payMethod,status:'booked',created_at:new Date().toISOString(),parish:userLocation.parish||document.getElementById('userParish').value,country:userLocation.country||document.getElementById('userCountry').value};
+        supabaseClient.from('bookings').upsert([{id:bid,data:bData}]).then(function(r){
+          if(r.error){showErr('bookMsg','Booking save failed - create bookings table with Run without RLS');return;}
+          showOk('bookMsg','BOOKED + PAID $'+total.toFixed(2)+'<br>Agent: '+agent.name+' - '+date+' '+time+' - '+dur+' mins - '+type+'<br>Who Calls: '+bData.who+' - Via: '+bData.channel+' - Cellular Callback: '+bData.cellular_callback+' - Own Plan: '+bData.own_plan+'<br>Booking ID: '+bid);
+        });
+      }
+      if(payMethod==='PIN'){
+        var payPin=document.getElementById('bookPayPin').value.trim();
+        if(payPin.length!==11)return alert('Enter PIN to pay for booking');
+        getAgent(payPin).then(function(payer){
+          if(!payer){showErr('bookMsg','Pay PIN not found');return;}
+          if((payer.balance||0)<total){showErr('bookMsg',insufficient()+'<br>Booking Total $'+total.toFixed(2)+' - Pay In Advance Required');return;}
+          payer.balance=(payer.balance||0)-total;saveAgentRow(payPin,payer).then(function(){agent.balance=(agent.balance||0)+total;saveAgentRow(agent.pin,agent).then(saveBooking);});
+        });
+      } else saveBooking();
+    });
+  }
+  if(agentVal.length===11)getAgent(agentVal).then(withAgent);
+  else supabaseClient.from('agents').select('id,data').limit(100).then(function(res){
+    var agent=null;
+    if(res.data)for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if((d.name||'').toLowerCase().indexOf(agentVal.toLowerCase())>=0){agent={pin:res.data[i].id};for(var k in d)agent[k]=d[k];}}
+    withAgent(agent);
+  });
+}
+function loadBookings(){
+  var agentVal=document.getElementById('bookAgent').value.trim();
+  if(!agentVal)return alert('Enter Agent PIN/Name to view bookings');
+  function showList(agentPin){
+    supabaseClient.from('bookings').select('id,data').limit(100).then(function(res){
+      var el=document.getElementById('bookingList');el.classList.remove('hidden');
+      if(!res.data){el.innerHTML='No bookings';return;}
+      var html='<table><tr><th>Date</th><th>Time</th><th>Dur</th><th>Total</th><th>Booker</th><th>Who Calls</th><th>Channel</th><th>Status</th></tr>';
+      for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if(d.agent_pin===agentPin)html+='<tr><td>'+d.date+'</td><td>'+d.time+'</td><td>'+d.duration+' mins</td><td>$'+d.total+'</td><td>'+d.booker_name+'</td><td>'+d.who+'</td><td>'+d.channel+'</td><td>'+d.status+'</td></tr>';}
+      html+='</table>';el.innerHTML=html;
+    });
+  }
+  if(agentVal.length===11)showList(agentVal);
+  else supabaseClient.from('agents').select('id,data').limit(100).then(function(res){
+    var pin=agentVal;
+    if(res.data)for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};if((d.name||'').toLowerCase().indexOf(agentVal.toLowerCase())>=0)pin=res.data[i].id;}
+    showList(pin);
+  });
+}
+function showAdminLogin(){openSection('adminLogin');}
+function adminLogin(){
+  var u=document.getElementById('aUser').value.trim();
+  var p=document.getElementById('aPass').value;
+  var pin=document.getElementById('aPin').value.trim();
+  var w=document.getElementById('aWord').value.trim();
+  if(u===ADMIN_USER&&p===ADMIN_PASS&&pin===ADMIN_PIN&&w===ADMIN_WORD){
+    isAdmin=true;closeAll(true);
+    document.getElementById('sec-adminDash').classList.remove('hidden');
+    document.getElementById('sec-adminDash').scrollIntoView({behavior:'smooth'});
+    clearAdminInputs();showOk('adminMsg','Admin Logged In - '+new Date().toLocaleString());
+  } else {var el=document.getElementById('loginMsg');el.classList.remove('hidden');el.innerHTML='Wrong credentials - All 4 must match';}
+}
+function adminLogout(){isAdmin=false;closeAll();alert('Exited Admin Portal - Back to Main Page');}
+function setTheme(cyan,pink,bg){document.documentElement.style.setProperty('--cyan',cyan);document.documentElement.style.setProperty('--pink',pink);document.documentElement.style.setProperty('--bg',bg);showOk('adminMsg','Colors Changed');}
+function changeRate(){var r=parseFloat(document.getElementById('newRate').value);if(!r)return alert('Enter rate');GLOBAL_RATE=r;updatePkg();showOk('adminMsg','Global Rate $'+r+'/min');}
+function adminOverrideOne(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('overridePin').value.trim();
+  if(pin.length!==11)return alert('Enter ONE Agent PIN to Override');
+  getAgent(pin).then(function(a){
+    if(!a){showErr('adminMsg','PIN not found');return;}
+    a.admin_override=true;a.override_at=new Date().toISOString();saveAgentRow(pin,a);
+    showOk('adminMsg','OVERRIDE APPLIED TO '+a.name+' ('+pin+') ONLY - This agent can now generate Batch PINs / Vouchers / Test PINs without pay. Other agents NOT overridden.');
+  });
+}
+function adminRemoveOverride(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('overridePin').value.trim();
+  if(pin.length!==11)return alert('Enter ONE Agent PIN');
+  getAgent(pin).then(function(a){
+    if(!a){showErr('adminMsg','PIN not found');return;}
+    a.admin_override=false;saveAgentRow(pin,a);
+    showOk('adminMsg','Override REMOVED for '+a.name+' ('+pin+') - This agent must pay again.');
+  });
+}
+function adminGivePackage(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('admPin').value.trim();
+  var amt=0;var sel=document.getElementById('admPkg').value;
+  if(sel==='custom')amt=parseFloat(document.getElementById('admPkgCustom').value)||0;else amt=parseFloat(sel);
+  if(pin.length!==11||!amt)return alert('Enter PIN + package');
+  getAgent(pin).then(function(a){
+    if(!a){showErr('adminMsg','PIN not found');return;}
+    var mins=Math.floor(amt/GLOBAL_RATE);a.balance=(a.balance||0)+amt;a.minutes_left=(a.minutes_left||0)+mins;saveAgentRow(pin,a);
+    showOk('adminMsg','Package $'+amt+' = '+mins.toLocaleString()+' mins to '+a.name+' ('+pin+')');
+  });
+}
+function adminAddFunds(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('admPin').value.trim();
+  var amt=parseFloat(document.getElementById('admAmt').value);
+  if(pin.length!==11||!amt)return alert('Enter PIN + amount');
+  getAgent(pin).then(function(a){
+    if(!a){showErr('adminMsg','PIN not found');return;}
+    a.balance=(a.balance||0)+amt;a.minutes_left=(a.minutes_left||0)+Math.floor(amt/GLOBAL_RATE);saveAgentRow(pin,a);
+    showOk('adminMsg','Added $'+amt+' to '+a.name+' ('+pin+')');
+  });
+}
+function adminBlockPin(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('blockPin').value.trim();
+  if(pin.length!==11)return alert('Enter PIN');
+  getAgent(pin).then(function(a){
+    if(a){a.blocked=true;a.blocked_at=new Date().toISOString();saveAgentRow(pin,a);showOk('adminMsg','BLOCKED '+a.name+' ('+pin+')');return;}
+    supabaseClient.from('child_pins').select('id,data').eq('id',pin).maybeSingle().then(function(res){
+      if(res.data){var d=res.data.data||{};d.blocked=true;supabaseClient.from('child_pins').upsert([{id:pin,data:d,updated_at:new Date().toISOString()}],{onConflict:'id'});showOk('adminMsg','BLOCKED Child PIN '+pin);return;}
+      showErr('adminMsg','PIN not found');
+    });
+  });
+}
+function adminReactivatePin(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('blockPin').value.trim();
+  if(pin.length!==11)return alert('Enter PIN');
+  getAgent(pin).then(function(a){
+    if(a){a.blocked=false;a.reactivated_at=new Date().toISOString();saveAgentRow(pin,a);showOk('adminMsg','REACTIVATED '+a.name+' ('+pin+')');return;}
+    supabaseClient.from('child_pins').select('id,data').eq('id',pin).maybeSingle().then(function(res){
+      if(res.data){var d=res.data.data||{};d.blocked=false;supabaseClient.from('child_pins').upsert([{id:pin,data:d,updated_at:new Date().toISOString()}],{onConflict:'id'});showOk('adminMsg','REACTIVATED Child PIN '+pin);return;}
+      showErr('adminMsg','PIN not found');
+    });
+  });
+}
+function adminGenPin(){if(!isAdmin)return alert('Login Admin');currentPin=genPinStr();currentMasterPin=genPinStr();pinPaid=true;document.getElementById('myPin').textContent=currentPin;showOk('adminMsg','Admin FREE PIN '+currentPin+' - Master '+currentMasterPin+' - No Pay Needed');}
+function adminGenVoucherFree(){if(!isAdmin)return alert('Login Admin');var code='FREE-'+Math.floor(Math.random()*1000000);showOk('adminMsg','Admin FREE Voucher '+code+' - 90 Days - No Pay Needed');}
+function adminCreateVoucher(){if(!isAdmin)return alert('Login Admin');var code=document.getElementById('admVoucher').value.trim();var amt=document.getElementById('admVoucherAmt').value;if(!code)return alert('Enter voucher');var vExp=new Date(Date.now()+90*24*60*60*1000);showOk('adminMsg','Voucher '+code+' = $'+amt+' - Serial '+serial()+' - Expires '+vExp.toLocaleDateString()+' (90 days) - Admin FREE');}
+function approvePayout(){
+  if(!isAdmin)return alert('Login Admin');
+  var pin=document.getElementById('payoutPin').value.trim();
+  var amt=parseFloat(document.getElementById('payoutAmt').value);
+  if(pin.length!==11||!amt)return alert('Enter PIN + payout');
+  getAgent(pin).then(function(a){
+    if(!a){showErr('adminMsg','PIN not found');return;}
+    if((a.balance||0)<amt){showErr('adminMsg',insufficient());return;}
+    a.balance=(a.balance||0)-amt;saveAgentRow(pin,a);
+    showOk('adminMsg','Payout APPROVED $'+amt+' to '+a.name+' ('+pin+')');
+  });
+}
+function loadAllAgents(){
+  if(!isAdmin)return alert('Login Admin');
+  supabaseClient.from('agents').select('id,data').order('id').limit(100).then(function(res){
+    var el=document.getElementById('allAgents');el.classList.remove('hidden');
+    if(res.error||!res.data){el.innerHTML='Load failed';return;}
+    var html='<table><tr><th>PIN</th><th>Name</th><th>Balance</th><th>Minutes</th><th>Parish / Country</th><th>Override</th><th>Status</th><th>Expires</th></tr>';
+    for(var i=0;i<res.data.length;i++){var d=res.data[i].data||{};html+='<tr><td>'+res.data[i].id+'</td><td>'+(d.name||'')+'</td><td>$'+(d.balance||0)+'</td><td>'+(d.minutes_left||0)+'</td><td>'+(d.last_parish||'')+' / '+(d.last_country||'')+'</td><td>'+(d.admin_override?'YES - THIS AGENT ONLY':'No')+'</td><td>'+(d.blocked?'BLOCKED':'Active')+'</td><td>'+(d.expires_at?new Date(d.expires_at).toLocaleDateString():'')+'</td></tr>';}
+    html+='</table>';el.innerHTML=html;
+  });
+}
+window.addEventListener('load',function(){
+  var p=new URLSearchParams(location.search);
+  var pin=p.get('pin');
+  if(pin){document.getElementById('enterPin').value=pin;openSection('customer');}
+  updatePkg();updateMarqueeNote();
+});
+</script>
+</body>
+</html>
