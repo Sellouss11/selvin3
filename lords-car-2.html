@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lord's Car - Borrow. Serve. Return.</title>
+<meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#000;color:#fff;padding-bottom:110px}
+.top{background:#000;border-bottom:3px solid #FE2C55;padding:16px;text-align:center;position:sticky;top:0;z-index:99}
+.top h1{margin:0;font-size:30px;letter-spacing:1px}
+.top h1 span{color:#25F4EE}.top h1 b{color:#FE2C55}
+#clock{font-size:15px;font-weight:bold;color:#25F4EE;margin-top:6px}
+.sub{font-size:12px;color:#ccc}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#111;border:1px solid #222;border-radius:18px;padding:18px;margin-bottom:16px}
+.card.cyan{border:1.5px solid #25F4EE}.card.pink{border:1.5px solid #FE2C55}
+h2{margin:0 0 10px;font-size:20px;color:#fff}h2 i{color:#25F4EE;font-style:normal}h2 b{color:#FE2C55}
+label{font-size:13px;font-weight:bold;display:block;margin:14px 0 6px;color:#25F4EE}
+input,select{width:100%;padding:14px;border:1.5px solid #333;border-radius:12px;font-size:16px;background:#1a1a1a;color:#fff}
+button{width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:14px}
+.btn-cyan{background:#25F4EE;color:#000}.btn-pink{background:#FE2C55;color:#fff}.btn-white{background:#fff;color:#000}.btn-grey{background:#222;color:#fff}
+.timer{font-size:42px;font-weight:bold;text-align:center;background:#000;border:2px solid #FE2C55;padding:16px;border-radius:16px;color:#25F4EE}
+.small{font-size:12px;color:#aaa;line-height:1.6}.center{text-align:center}.hidden{display:none}
+.badge{display:inline-block;background:#FE2C55;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.badge2{display:inline-block;background:#25F4EE;color:#000;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{margin-top:10px}
+.parish{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.parish div{background:#1a1a1a;border:1px solid #333;padding:10px;border-radius:10px;font-size:13px;text-align:center}
+.parish div.active{border-color:#25F4EE;color:#25F4EE}
+#licPreview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:2px solid #FE2C55;padding:10px;display:flex;gap:8px}.footer button{margin:0;padding:13px;font-size:13px;flex:1}
+.pitch{background:linear-gradient(135deg,#FE2C55,#25F4EE);color:#000;border-radius:16px;padding:18px}
+.pitch h2{color:#000}.pitch p{color:#111}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #333;padding:8px;text-align:left}
+</style>
+<script>
+function tick(){var d=new Date();var el=document.getElementById('clock');if(el)el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}
+setInterval(tick,1000);document.addEventListener('DOMContentLoaded',tick);
+</script>
+</head>
+<body>
+<div class="top"><h1><span>THE</span> LORD'S <b>CAR</b></h1><div id="clock">Loading...</div><div class="sub">Borrow. Serve. Return. • Max 6 Hours • Jamaica • 14 Parishes</div></div>
+<div class="wrap">
+<div class="card cyan"><h2>🚗 <i>Borrow</i> A Car <b>Today</b></h2>
+<span class="badge">MAX 6 HOURS</span> <span class="badge2">FREE WITH SPONSOR</span>
+<p class="small">For errands only: Doctor, Market, School, Church, Farm, Emergency. Return in 6 hours so the next neighbour can use it.</p>
+<label>Pick Your Parish</label>
+<select id="parish" onchange="setParish(this.value)"><option>St Catherine - Old Harbour</option><option>Kingston</option><option>St Andrew</option><option>Clarendon</option><option>Manchester</option><option>St Elizabeth</option><option>Westmoreland</option><option>Hanover</option><option>St James</option><option>Trelawny</option><option>St Ann</option><option>St Mary</option><option>Portland</option><option>St Thomas</option></select>
+<div class="grid"><button class="btn-cyan" onclick="showCars()">🚗 SEE CARS NEAR ME</button><button class="btn-pink" onclick="showSection('verify')">✅ VERIFY ME</button></div>
+<div id="cars" class="hidden"><div class="small" style="margin-top:12px"><b style="color:#25F4EE">Available in <span id="parishName">St Catherine - Old Harbour</span>:</b><br>• Toyota Probox - Old Harbour - Fuel Full - GPS ON<br>• Nissan AD Wagon - Spanish Town - Fuel Full - GPS ON<br>• Honda Fit - Portmore - Fuel 3/4 - GPS ON</div><button class="btn-white" onclick="startBorrow()">▶️ START 6-HOUR BORROW</button></div>
+</div>
+<div class="card pink"><h2>⏱️ <i>Your</i> 6-Hour <b>Timer</b></h2>
+<div class="timer" id="timer">06 : 00 : 00</div>
+<div class="small center" id="timerMsg">No active borrow. Verify + Borrow to start timer.</div>
+<button class="btn-cyan" onclick="returnCar()">🔑 RETURN CAR NOW</button>
+<button class="btn-grey" onclick="extendCheck()">⚠️ Need Extra Time? Ask Admin</button>
+</div>
+<div class="card" id="verify"><h2>🪪 <i>Driver</i> Verification <b>Required</b></h2>
+<p class="small">No verification = No keys. App scans licence, checks suspension, address, age, sex. Must match selfie.</p>
+<label>Full Name (as on Licence)</label><input id="vName" placeholder="Full Name">
+<label>Date of Birth</label><input id="vDob" type="date">
+<div class="grid"><div><label>Age</label><input id="vAge" type="number" placeholder="Age"></div><div><label>Sex</label><select id="vSex"><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+<label>Driver's Licence Number</label><input id="vLic" placeholder="Licence Number">
+<label>Licence Expiry</label><input id="vExp" type="date">
+<label>Verifiable Address</label><input id="vAddr" placeholder="Street, Town, Parish">
+<label>TRN / Utility Bill Proof</label><input id="vTrn" placeholder="TRN or Bill Number">
+<button class="btn-white" onclick="document.getElementById('licInput').click()">📸 SCAN LICENCE FRONT + BACK</button>
+<input type="file" id="licInput" accept="image/*" capture="environment" style="display:none" onchange="previewLic(this)">
+<img id="licPreview">
+<label>Selfie - Must Match Licence</label><button class="btn-grey" onclick="document.getElementById('selfInput').click()">🤳 TAKE SELFIE</button>
+<input type="file" id="selfInput" accept="image/*" capture="user" style="display:none">
+<div class="grid"><button class="btn-cyan" onclick="verifyDriver()">🔍 VERIFY LICENCE</button><button class="btn-pink" onclick="alert('Suspension check: Admin will check with ITA / Tax Office within 15 mins. You will get SMS.')">🚫 CHECK SUSPENSION</button></div>
+<div id="verifyMsg" class="small center"></div>
+</div>
+<div class="card"><h2>🔢 <i>11-Digit</i> PIN + <b>Minutes</b></h2>
+<p class="small">Or use PIN minutes when sponsors are slow. PIN = minutes of driving. Custom rates for Elderly / Students / Emergency.</p>
+<label>Enter 11-Digit PIN</label><input id="pin" maxlength="11" placeholder="e.g. 12345678901" inputmode="numeric">
+<div class="grid"><button class="btn-cyan" onclick="usePin(500)">500 Mins - $500</button><button class="btn-cyan" onclick="usePin(1000)">1000 Mins - $900</button></div>
+<div class="grid"><button class="btn-pink" onclick="usePin(3000)">3000 Mins - $2,400</button><button class="btn-white" onclick="usePin(0)">🆓 Emergency - Free</button></div>
+<label>Custom Rate</label><select id="rate"><option>Standard</option><option>Elderly - 30% Off</option><option>Student - 20% Off</option><option>Church Member - 20% Off</option><option>Emergency / Medical - Free</option></select>
+<div id="pinMsg" class="small center">Balance: 0 minutes</div>
+</div>
+<div class="card"><h2>🛡️ <i>Security</i> - <b>Anti-Theft</b></h2>
+<p class="small">Every car is protected. Stealing, scrapping or swapping parts = instant alarm + GPS lock + video evidence.</p>
+<table><tr><th>System</th><th>What It Does</th></tr>
+<tr><td>📍 GPS Live</td><td>Tracks car every 5 secs, all 14 Parishes. If car leaves parish without approval, engine locks.</td></tr>
+<tr><td>📹 Dash + Cabin Video</td><td>Front + inside camera records whole trip, uploads to cloud. Tampering = alarm.</td></tr>
+<tr><td>🔒 Immobilizer</td><td>After 6 hours, car will NOT start again until returned + admin unlocks. Remote kill via app.</td></tr>
+<tr><td>🔧 Parts Marking</td><td>Engine, doors, tyres, battery, catalytic converter marked with invisible UV + QR. Scrap yards can check.</td></tr>
+<tr><td>⛽ Fuel + Mileage</td><td>Fuel level + mileage photo at borrow + return. Difference = charge / ban.</td></tr>
+<tr><td>🚨 Panic Button</td><td>Driver + Admin + Police get live location if panic pressed.</td></tr>
+</table>
+<button class="btn-pink" onclick="alert('Security Demo: GPS LIVE - Old Harbour - Speed 0 - Engine ON - Video REC - All systems OK')">📍 VIEW LIVE GPS DEMO</button>
+<div class="parish"><div class="active">St Catherine ✓</div><div>Kingston ✓</div><div>St Andrew ✓</div><div>Clarendon ✓</div><div>Manchester ✓</div><div>St Elizabeth ✓</div><div>Westmoreland ✓</div><div>Hanover ✓</div><div>St James ✓</div><div>Trelawny ✓</div><div>St Ann ✓</div><div>St Mary ✓</div><div>Portland ✓</div><div>St Thomas ✓</div></div>
+<div class="small center">Coverage: All 14 Parishes - GPS + Video + Support</div>
+</div>
+<div class="card pitch"><h2>💰 SALES PITCH - For Sponsors, Churches & Businesses</h2>
+<p><b>THE PROBLEM:</b> In Jamaica, a mother in Old Harbour misses a doctor appointment because she has no car. A farmer loses crops because he cannot get to market. A student misses exams. Not because they are lazy - because they have no transport for 2 hours.</p>
+<p><b>THE SOLUTION - THE LORD'S CAR:</b> We lend cars for FREE, for max 6 hours, for errands. Verified drivers only. GPS + Video protected. Returned so the next neighbour can use it.</p>
+<p><b>WHAT YOUR MONEY DOES:</b><br>
+- $50,000 / month = Sponsor 1 car for 1 month (insurance + GPS + maintenance)<br>
+- $150,000 = Sponsor 1 car for 3 months + Your name on the car<br>
+- $500,000 = Launch a whole Parish (3 cars)<br>
+- $2,000,000 = Launch all 14 Parishes pilot</p>
+<p><b>WHAT YOU GET:</b> Your church / business name on car + in app + in every thank-you video. Monthly report: How many trips, how many lives helped, where cars went. Tax-deductible receipt where allowed.</p>
+<p><b>WHY US:</b> 6-hour limit = no abuse. Verification = no criminals. GPS + Video = no theft. This is charity with accountability.</p>
+<button style="background:#000;color:#fff" onclick="sharePitch()">📤 SHARE THIS PITCH ON WHATSAPP</button>
+<button style="background:#fff;color:#000" onclick="copyPitch()">📋 COPY PITCH FOR EMAIL</button>
+<div id="pitchMsg" class="small center" style="color:#000"></div>
+</div>
+<div class="card"><h2>📞 <i>Help</i> / <b>Report</b></h2>
+<button class="btn-pink" onclick="alert('Emergency: Call 119 + Admin will see your live GPS')">🚨 EMERGENCY - CALL 119</button>
+<button class="btn-grey" onclick="alert('Report: Car damage / Late return / Suspicious activity - Admin notified with GPS location')">⚠️ REPORT A PROBLEM</button>
+<div class="small center">The Lord's Car - Borrow. Serve. Return. • Old Harbour, St Catherine</div>
+</div>
+</div>
+<div class="footer"><button class="btn-cyan" onclick="showSection('verify')">Verify</button><button class="btn-pink" onclick="showCars()">Borrow</button><button class="btn-white" onclick="sharePitch()">Share Pitch</button></div>
+<script>
+let seconds=6*3600;let timerOn=false;let timerInt=null;let minutes=0;
+function tick2(){var d=new Date();var el=document.getElementById('clock');if(el)el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}
+setInterval(tick2,1000);tick2();
+function setParish(v){document.getElementById('parishName').textContent=v;}
+function showCars(){document.getElementById('cars').classList.remove('hidden');document.getElementById('cars').scrollIntoView({behavior:'smooth'});}
+function showSection(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function previewLic(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var img=document.getElementById('licPreview');img.src=e.target.result;img.style.display='block';};r.readAsDataURL(f);}
+function verifyDriver(){
+var n=document.getElementById('vName').value.trim();var lic=document.getElementById('vLic').value.trim();var exp=document.getElementById('vExp').value;var addr=document.getElementById('vAddr').value.trim();
+if(!n||!lic||!exp||!addr){document.getElementById('verifyMsg').textContent='Please fill Name, Licence, Expiry, Address.';return;}
+if(new Date(exp)<new Date()){document.getElementById('verifyMsg').textContent='❌ Licence EXPIRED - Cannot borrow.';return;}
+document.getElementById('verifyMsg').textContent='✅ Licence looks valid. Admin will check suspension + address within 15 mins. You will get SMS to borrow.';
+}
+function startBorrow(){
+if(timerOn){alert('You already have an active borrow. Return first.');return;}
+timerOn=true;seconds=6*3600;
+if(timerInt)clearInterval(timerInt);
+timerInt=setInterval(function(){seconds--;if(seconds<=0){clearInterval(timerInt);timerOn=false;document.getElementById('timerMsg').textContent='⏰ 6 HOURS UP - RETURN CAR NOW. Engine will lock.';alert('6 HOURS UP - RETURN CAR NOW');return;}
+var h=Math.floor(seconds/3600);var m=Math.floor((seconds%3600)/60);var s=seconds%60;
+document.getElementById('timer').textContent=String(h).padStart(2,'0')+' : '+String(m).padStart(2,'0')+' : '+String(s).padStart(2,'0');
+document.getElementById('timerMsg').textContent='Borrow ACTIVE - Return before timer hits 00:00:00';},1000);
+alert('Borrow STARTED - 6 Hour Timer ON - GPS + Video ON - Drive safe!');
+}
+function returnCar(){if(!timerOn){alert('No active borrow');return;}clearInterval(timerInt);timerOn=false;seconds=6*3600;document.getElementById('timer').textContent='06 : 00 : 00';document.getElementById('timerMsg').textContent='✅ Car RETURNED - Thank you! Next neighbour can now borrow.';alert('Car RETURNED - Please take fuel + mileage photo. Thank you!');}
+function extendCheck(){alert('Extra time needs Admin approval + Sponsor approval. Call Admin with reason. Max extra 1 hour.');}
+function usePin(m){
+var pin=document.getElementById('pin').value.trim();var rate=document.getElementById('rate').value;
+if(m===0){document.getElementById('pinMsg').textContent='Emergency PIN - Free - Admin will verify emergency.';return;}
+if(pin.length!==11){document.getElementById('pinMsg').textContent='Enter 11-digit PIN first.';return;}
+minutes+=m;document.getElementById('pinMsg').textContent='✅ PIN Accepted - '+rate+' - Balance: '+minutes+' minutes';
+}
+function getLink(){return window.location.href.split('?')[0]+'?a=elaine-1&v=2';}
+function sharePitch(){
+var t="THE LORD'S CAR - Borrow. Serve. Return. Free cars for errands in Jamaica, max 6 hours, verified drivers, GPS + Video protected, all 14 Parishes. Sponsor 1 car for $50,000/month and change lives. See it here: "+getLink();
+window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+function copyPitch(){
+var t="THE LORD'S CAR - Sponsor Pitch: Free cars for errands, max 6 hours, verified drivers, GPS + Video, all 14 Parishes. $50,000/month sponsors 1 car. "+getLink();
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){document.getElementById('pitchMsg').textContent='Pitch copied! Paste into email / WhatsApp.';});
+}
+</script>
+</body>
+</html>
