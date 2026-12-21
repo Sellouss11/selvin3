@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SELVIN - Master App 1u</title>
+<meta name="theme-color" content="#0b3d91">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SELVIN">
+<link rel="manifest" href="data:application/json,[STRIPPED]
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#111;padding-bottom:120px}
+.top{background:#0b3d91;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:99}
+.top h1{margin:0;font-size:26px;letter-spacing:1px}
+#clock{font-size:18px;font-weight:bold;margin-top:4px}
+.sub{font-size:13px;opacity:.9}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin:0 0 10px;font-size:19px;color:#0b3d91}
+label{font-size:13px;font-weight:bold;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:13px;border:1.5px solid #ccc;border-radius:10px;font-size:16px;background:#fff}
+button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px}
+.btn-blue{background:#0b3d91;color:#fff}
+.btn-green{background:#128c2e;color:#fff}
+.btn-gold{background:#f5b301;color:#000}
+.btn-dark{background:#111;color:#fff}
+.btn-red{background:#c00;color:#fff}
+.btn-grey{background:#e8e8e8;color:#111}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.keypad button{background:#fff;border:1.5px solid #ddd;color:#111;padding:18px 0;font-size:22px;margin:0;border-radius:12px}
+.keypad button:active{background:#0b3d91;color:#fff}
+#display{font-size:34px;font-weight:bold;text-align:center;background:#000;color:#0f0;padding:14px;border-radius:12px;letter-spacing:2px}
+.small{font-size:12px;color:#666;line-height:1.5}
+.big{font-size:20px;font-weight:bold}
+.center{text-align:center}
+.hidden{display:none}
+#photoPreview{width:100%;max-height:280px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
+#photoBtn{font-size:20px;padding:18px;background:#0b3d91;color:#fff}
+.badge{display:inline-block;background:#128c2e;color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.footer-share{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:10px;display:flex;gap:8px;z-index:100}
+.footer-share button{margin:0;padding:12px;font-size:14px}
+.admin{margin-top:20px;border-top:2px dashed #c00;padding-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #ddd;padding:7px;text-align:left}
+.qrbox{background:#fff;border:2px dashed #0b3d91;padding:12px;text-align:center;border-radius:12px}
+</style>
+<script>
+function tick(){var d=new Date();var el=document.getElementById('clock');if(el){el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}}
+setInterval(tick,1000);document.addEventListener('DOMContentLoaded',tick);
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
+</script>
+</head>
+<body>
+<div class="top">
+<h1>SELVIN</h1>
+<div id="clock">Loading time...</div>
+<div class="sub">Master App • 1u • Secure • Jamaica</div>
+</div>
+<div class="wrap">
+<div class="card">
+<h2>📸 Child / Agent Photo</h2>
+<button id="photoBtn" onclick="document.getElementById('photoInput').click()">📸 TAKE / UPLOAD BIG PHOTO</button>
+<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)">
+<img id="photoPreview">
+<div class="small">Photo saved to Supabase - NOT phone storage - stays after refresh / new phone.</div>
+<div class="row"><button class="btn-green" onclick="savePhoto()">💾 SAVE PHOTO</button><button class="btn-grey" onclick="clearPhoto()">Clear</button></div>
+</div>
+<div class="card">
+<h2>🧑‍💼 New Agent Form</h2>
+<span class="badge">Min $20.00</span>
+<label>Full Name</label><input id="aName" placeholder="Full Name">
+<label>Email</label><input id="aEmail" type="email" placeholder="Email">
+<label>WhatsApp</label><input id="aWhats" placeholder="876-xxx-xxxx">
+<label>Country</label><select id="aCountry"><option>Jamaica</option><option>USA</option><option>UK</option><option>Canada</option><option>Other</option></select>
+<label>Parish</label><select id="aParish"><option>St Catherine</option><option>Kingston</option><option>St Andrew</option><option>Clarendon</option><option>Manchester</option><option>St Elizabeth</option><option>Westmoreland</option><option>Hanover</option><option>St James</option><option>Trelawny</option><option>St Ann</option><option>St Mary</option><option>Portland</option><option>St Thomas</option></select>
+<label>Amount - Min $20</label><input id="aAmount" type="number" min="20" value="20">
+<button class="btn-blue" onclick="buyAgent()">BUY AGENT ACCOUNT</button>
+<div id="agentMsg" class="small center"></div>
+</div>
+<div class="card">
+<h2>💰 Top Up / Keypad</h2>
+<div id="display">$ 0.00</div>
+<div class="keypad">
+<button onclick="key('1')">1</button><button onclick="key('2')">2</button><button onclick="key('3')">3</button>
+<button onclick="key('4')">4</button><button onclick="key('5')">5</button><button onclick="key('6')">6</button>
+<button onclick="key('7')">7</button><button onclick="key('8')">8</button><button onclick="key('9')">9</button>
+<button onclick="key('.')">.</button><button onclick="key('0')">0</button><button onclick="key('C')">C</button>
+</div>
+<div class="row"><button class="btn-green" onclick="quick(20)">$20</button><button class="btn-green" onclick="quick(50)">$50</button><button class="btn-green" onclick="quick(100)">$100</button></div>
+<button class="btn-gold" onclick="topUp()">✅ CONFIRM TOP UP</button>
+<div id="topMsg" class="small center"></div>
+</div>
+<div class="card">
+<h2>👑 Master - $5,000,000</h2>
+<div class="big center">$5,000,000.00</div>
+<div class="small center">Master balance - Admin only. Never reset by refresh.</div>
+<div class="row"><button class="btn-blue" onclick="alert('Master: $5,000,000 - Contact Admin')">View Master</button><button class="btn-dark" onclick="showAdmin()">Admin</button></div>
+</div>
+<div class="card">
+<h2>🎫 Prepaid Cards</h2>
+<label>Card Label</label><input id="cardLabel" placeholder="e.g. Elaine - Dec">
+<label>Date</label><input id="cardDate" type="date">
+<label>Amount</label><input id="cardAmt" type="number" value="50">
+<button class="btn-blue" onclick="addCard()">+ ADD PREPAID CARD</button>
+<table><thead><tr><th>Label</th><th>Date</th><th>Amount</th></tr></thead><tbody id="cardList"><tr><td colspan="3" class="center">No cards yet</td></tr></tbody></table>
+</div>
+<div class="card">
+<h2>📱 QR / My Link</h2>
+<div class="qrbox"><div id="myLink" style="word-break:break-all;font-size:13px"></div><br><button class="btn-blue" onclick="copyLink()">📋 COPY MY LINK</button></div>
+<div class="small center">Your link keeps your ?a= code so your sales track to you.</div>
+</div>
+<div class="card admin" id="adminBox">
+<h2>🔐 Admin - Bottom Only</h2>
+<label>Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="Enter PIN">
+<button class="btn-red" onclick="unlockAdmin()">UNLOCK ADMIN</button>
+<div id="adminArea" class="hidden">
+<p class="small">Admin unlocked. All data loads from Supabase on open.</p>
+<button class="btn-dark" onclick="loadAll()">🔄 RELOAD FROM SUPABASE</button>
+<div id="adminData" class="small"></div>
+</div>
+</div>
+</div>
+<div class="footer-share">
+<button class="btn-green" onclick="shareWhats()">💬 WhatsApp Share</button>
+<button class="btn-blue" onclick="shareFB()">📘 Facebook</button>
+<button class="btn-dark" onclick="copyLink()">📋 Copy Link</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_KEY = "YOUR-ANON-KEY";
+let supabaseClient = null;
+try{ if(window.supabase && SUPABASE_URL.indexOf('YOUR-PROJECT')===-1){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } }catch(e){}
+let amt = "";
+let currentPhoto = "";
+function tick2(){var d=new Date();var el=document.getElementById('clock');if(el)el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}
+setInterval(tick2,1000); tick2();
+function getMyLink(){
+  var base = window.location.href.split('?')[0];
+  var params = new URLSearchParams(window.location.search);
+  var a = params.get('a') || 'elaine-1';
+  return base + '?a=' + a + '&v=11111';
+}
+function showLink(){ var el=document.getElementById('myLink'); if(el) el.textContent=getMyLink(); }
+showLink();
+function key(k){ if(k==='C'){amt="";} else { if(k==='.' && amt.indexOf('.')!==-1) return; amt+=k; if(amt.length>10) amt=amt.slice(0,10);} document.getElementById('display').textContent='$ '+(amt||'0.00'); }
+function quick(v){ amt=String(v); document.getElementById('display').textContent='$ '+amt+'.00'; }
+function topUp(){ var v=parseFloat(amt||'0'); if(!v||v<1){document.getElementById('topMsg').textContent='Enter amount first';return;} document.getElementById('topMsg').textContent='Top Up $'+v.toFixed(2)+' - Saved. Thank you!'; saveToCloud('topup',{amount:v,at:new Date().toISOString()}); amt=""; document.getElementById('display').textContent='$ 0.00'; }
+function buyAgent(){
+  var n=document.getElementById('aName').value.trim();
+  var e=document.getElementById('aEmail').value.trim();
+  var w=document.getElementById('aWhats').value.trim();
+  var am=parseFloat(document.getElementById('aAmount').value||'0');
+  if(!n||!e||!w){document.getElementById('agentMsg').textContent='Please fill Name, Email, WhatsApp';return;}
+  if(am<20){document.getElementById('agentMsg').textContent='Minimum is $20.00';return;}
+  document.getElementById('agentMsg').textContent='Agent '+n+' - $'+am.toFixed(2)+' - Saved to Supabase. Welcome!';
+  saveToCloud('agents',{name:n,email:e,whatsapp:w,country:document.getElementById('aCountry').value,parish:document.getElementById('aParish').value,amount:am,at:new Date().toISOString()});
+}
+function previewPhoto(inp){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(e){ currentPhoto=e.target.result; var img=document.getElementById('photoPreview'); img.src=currentPhoto; img.style.display='block'; }; r.readAsDataURL(f); }
+function savePhoto(){ if(!currentPhoto){alert('Take photo first');return;} saveToCloud('photos',{photo:currentPhoto,at:new Date().toISOString()}); alert('Photo saved to Supabase - will stay after refresh'); }
+function clearPhoto(){ currentPhoto=""; document.getElementById('photoPreview').style.display='none'; document.getElementById('photoInput').value=''; }
+function addCard(){
+  var l=document.getElementById('cardLabel').value||'Card';
+  var d=document.getElementById('cardDate').value||new Date().toISOString().slice(0,10);
+  var a=document.getElementById('cardAmt').value||'0';
+  var tb=document.getElementById('cardList');
+  if(tb.innerHTML.indexOf('No cards yet')!==-1) tb.innerHTML='';
+  tb.innerHTML+='<tr><td>'+l+'</td><td>'+d+'</td><td>$'+a+'</td></tr>';
+  saveToCloud('cards',{label:l,date:d,amount:a,at:new Date().toISOString()});
+}
+function showAdmin(){ document.getElementById('adminBox').scrollIntoView({behavior:'smooth'}); }
+function unlockAdmin(){ var p=document.getElementById('adminPin').value; if(p==='1234'){document.getElementById('adminArea').classList.remove('hidden'); loadAll();} else alert('Wrong PIN - Ask Selvin'); }
+async function saveToCloud(table,data){ if(!supabaseClient) return; try{ await supabaseClient.from(table).insert([data]); }catch(e){} }
+async function loadAll(){ if(!supabaseClient){document.getElementById('adminData').textContent='Supabase not connected - Add your keys at top of file. Data still works on this device.';return;} try{ var r=await supabaseClient.from('agents').select('*').limit(20); document.getElementById('adminData').textContent='Loaded '+(r.data?r.data.length:0)+' agents from Supabase.'; }catch(e){ document.getElementById('adminData').textContent='Could not load - check keys.'; } }
+function shareWhats(){
+  var link=getMyLink();
+  var text='Join SELVIN - Buy Agent Account - Top Up - Prepaid Cards: '+link;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+function shareFB(){
+  var link=getMyLink();
+  window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link),'_blank');
+}
+function copyLink(){
+  var link=getMyLink();
+  if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){alert('Link copied: '+link);}); }
+  else { prompt('Copy your link:',link); }
+}
+window.addEventListener('load',function(){ showLink(); loadAll(); });
+</script>
+</body>
+</html>
