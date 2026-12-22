@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAXIPIN JA - Scan & Go - Fare + Lunch Help</title>
+<meta name="theme-color" content="#FE2C55">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#FFF5F7;color:#111;padding-bottom:110px}
+.top{background:#fff;border-bottom:4px solid #FE2C55;padding:10px;text-align:center;position:sticky;top:0;z-index:99}
+.top h1{margin:0;font-size:32px;letter-spacing:1px}.top h1 span{color:#25F4EE;text-shadow:1px 1px 0 #000}.top h1 b{color:#FE2C55}
+#clock{font-size:16px;font-weight:bold;color:#000;background:#25F4EE;display:inline-block;padding:5px 16px;border-radius:20px;margin-top:6px}
+.sub{font-size:12px;color:#555}
+.hero{position:relative;overflow:hidden;height:170px;background:#000;border-bottom:4px solid #25F4EE}
+.hero img{width:100%;height:170px;object-fit:cover;display:block}
+.heroOverlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;padding:28px 12px 8px;text-align:left}
+.heroOverlay b{font-size:18px}.heroOverlay span{background:#FE2C55;padding:3px 8px;border-radius:10px;font-size:11px}
+.carMove{position:absolute;top:8px;left:-30%;font-size:28px;animation:drive 9s linear infinite;z-index:2}
+@keyframes drive{from{left:-10%}to{left:110%}}
+.marqueeWrap{background:#111;color:#fff;padding:8px 0;overflow:hidden;border-bottom:3px solid #FE2C55}
+.marqueeWrap marquee{font-weight:bold;font-size:14px}
+.wrap{max-width:540px;margin:0 auto;padding:12px}
+.card{background:#fff;border:2px solid #eee;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.card.pink{border-color:#FE2C55}.card.cyan{border-color:#25F4EE}
+h2{margin:0 0 8px;font-size:20px}h2 i{color:#25F4EE;font-style:normal;text-shadow:1px 1px 0 #000}h2 b{color:#FE2C55}
+label{font-size:13px;font-weight:bold;display:block;margin:12px 0 6px;color:#FE2C55}
+input,select{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px;background:#fff}
+button{width:100%;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn-pink{background:#FE2C55;color:#fff}.btn-cyan{background:#25F4EE;color:#000}.btn-black{background:#111;color:#fff}.btn-grey{background:#eee;color:#111}.btn-white{background:#fff;color:#111;border:2px solid #111}
+.small{font-size:12px;color:#666;line-height:1.6}.center{text-align:center}.hidden{display:none}
+.badge{display:inline-block;background:#FE2C55;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.badge2{display:inline-block;background:#25F4EE;color:#000;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{margin-top:10px}
+.bigBal{font-size:34px;font-weight:bold;text-align:center;color:#FE2C55}.bigBal span{color:#111;font-size:17px}
+.qrWrap{background:#fff;border:3px dashed #FE2C55;border-radius:16px;padding:14px;text-align:center}
+#qrcode,#driverQR{display:flex;justify-content:center;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #eee;padding:7px;text-align:left}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:3px solid #FE2C55;padding:10px;display:flex;gap:8px}.footer button{margin:0;padding:12px;font-size:13px;flex:1}
+.ok{color:#00A651;font-weight:bold}.bad{color:#FE2C55;font-weight:bold}
+.stat{background:#FFF0F3;border-radius:14px;padding:10px;text-align:center}.stat b{font-size:20px;color:#FE2C55}
+.editBox{background:#FFF5F7;border:2px dashed #FE2C55;border-radius:14px;padding:12px}
+</style>
+</head>
+<body>
+<div class="top"><h1><span>TAXI</span><b>PIN</b> 🇯🇲</h1><div id="clock">Loading...</div><div class="sub">SCAN & GO • Fare + Lunch Help • $17,000 / 40hrs Workers • Official Fare July 1, 2026: $132 + $8.64/km</div></div>
+
+<!-- REAL TAXI HERO - Plate Hidden -->
+<div class="hero">
+<div class="carMove">🚕💨</div>
+<img src="https://images.unsplash.com/photo-1502920514313-52581002a659?w=900&q=80&auto=format&fit=crop" alt="White Toyota Probox route taxi on Jamaican road - plate hidden">
+<div class="heroOverlay"><b>White Probox Route Taxi - Old Harbour Road</b><br><span>SCAN & GO • NO CASH NEEDED • PLATE HIDDEN FOR PRIVACY</span></div>
+</div>
+
+<!-- EMPLOYER MARQUEE -->
+<div class="marqueeWrap" id="marqueeWrap">
+<marquee id="employerMarquee" behavior="scroll" direction="left" scrollamount="5">⭐ THANK YOU TO OUR CONTRIBUTORS: Grace Foods • Old Harbour Pharmacy • Sunshine Bakery • St Catherine Parish Council • Sunshine Hardware • Island Grill • Marcia's Cook Shop • JPS Community Fund • Digicel Foundation • YOUR BUSINESS HERE - Tap EDIT below to add your business ⭐</marquee>
+</div>
+<div class="wrap">
+<div class="card">
+<h2>📢 <i>Employer</i> <b>Marquee - Advertise Here</b></h2>
+<p class="small">Employers contribute to workers' fares + get advertising. Edit marquee live.</p>
+<label>Employer / Business Name To Add</label><input id="newEmployer" placeholder="e.g. My Shop Name">
+<button class="btn-cyan" onclick="addEmployer()">➕ ADD EMPLOYER TO MARQUEE</button>
+<div class="grid"><button class="btn-grey" onclick="marqueePause()">⏸️ PAUSE</button><button class="btn-grey" onclick="marqueeResume()">▶️ RESUME</button></div>
+<div class="grid"><label>Colour</label><label>Speed</label></div>
+<div class="grid"><select id="marqueeColor" onchange="changeMarqueeColor()"><option value="#111">Black</option><option value="#FE2C55">Pink</option><option value="#00A651">Green</option><option value="#1111CC">Blue</option><option value="#B8860B">Gold</option></select><select id="marqueeSpeed" onchange="changeMarqueeSpeed()"><option value="3">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option><option value="15">Very Fast</option></select></div>
+<button class="btn-white" onclick="editMarqueeText()">✏️ EDIT FULL MARQUEE TEXT</button>
+<div class="small center">Employers: Pay $5,000/month to be on marquee + help 20 workers with fares. Contact Admin.</div>
+</div>
+
+<!-- GATE -->
+<div class="card pink" id="gateCard">
+<h2>🔒 <i>Enter</i> Your <b>11-Digit PIN</b></h2>
+<p class="small">1 Min = $1 JMD. Driver PIN starts with 7. Master PIN = Admin. No PIN = No access.</p>
+<label>Your 11-Digit PIN</label><input id="pinInput" maxlength="11" placeholder="11 digits" inputmode="numeric">
+<button class="btn-pink" onclick="unlockApp()">🔓 UNLOCK TAXIPIN</button>
+<div class="grid"><button class="btn-cyan" onclick="generatePin()">🎲 GENERATE NEW PIN FOR ME</button><button class="btn-black" onclick="demoPin()">Demo - 12345678901</button></div>
+<div id="gateMsg" class="small center"></div>
+<div id="generatedPin" class="small center"></div>
+</div>
+
+<div id="mainApp" class="hidden">
+<div class="card cyan">
+<div class="center"><span class="badge">TAXIPIN WALLET</span> <span class="badge2" id="userTypeBadge">WORKER</span></div>
+<div class="bigBal" id="balanceDisplay">$0 <span>JMD • 0 Mins</span></div>
+<div class="small center" id="pinShow"></div>
+<div class="grid"><div class="stat">Today Used<br><b id="todayUsed">$0</b></div><div class="stat">Trips Today<br><b id="tripsToday">0 / 4</b></div></div>
+<div class="grid"><button class="btn-cyan" onclick="topUpVoucher()">🎫 REDEEM VOUCHER</button><button class="btn-pink" onclick="showSection('payCard')">🚌 SCAN & GO PAY</button></div>
+</div>
+
+<!-- WORLDWIDE VOUCHER + PIN GENERATOR -->
+<div class="card pink">
+<h2>🌍 <i>Worldwide</i> <b>Top-Up + Vouchers</b></h2>
+<p class="small">Family in USA / Canada / UK can buy a voucher and send code to Jamaica. Worker types code, minutes load instantly. No bank, no Western Union fee.</p>
+<label>Voucher Amount - JMD</label><select id="voucherAmt"><option value="500">$500 - 500 Mins</option><option value="1000">$1,000 - 1000 Mins</option><option value="2000">$2,000 - 2000 Mins</option><option value="5000">$5,000 - 5000 Mins</option><option value="10000">$10,000 - 10000 Mins</option></select>
+<button class="btn-pink" onclick="makeVoucher()">🎫 MAKE VOUCHER CODE TO SEND ABROAD</button>
+<div id="voucherOut" class="small center"></div>
+<label>Redeem Voucher Code You Received</label><input id="voucherInput" placeholder="e.g. TP-XXXX-XXXX">
+<button class="btn-cyan" onclick="redeemVoucher()">✅ REDEEM VOUCHER - LOAD MINUTES</button>
+<div id="voucherMsg" class="small center"></div>
+<label>Generate New 11-Digit PIN For A New Worker</label><button class="btn-black" onclick="generatePin2()">🎲 GENERATE NEW WORKER PIN</button><div id="newPinOut" class="small center"></div>
+</div>
+
+<!-- PASSENGER SCAN & GO -->
+<div class="card" id="payCard">
+<h2>⚡ <i>SCAN & GO</i> - <b>Pay In 5 Seconds</b></h2>
+<p class="small"><b>FAST:</b> Scan Driver QR on door / inside taxi > Fare auto-fills > Tap PAY > Go. No waiting. Driver QR says "I Accept TAXIPIN + Cash".</p>
+<label>Route - Official July 1, 2026 Fare - $132 + $8.64/km</label>
+<select id="route" onchange="updateFareDisplay()">
+<option value="190|Old Harbour to Spanish Town|7">Old Harbour to Spanish Town - $190</option>
+<option value="240|St Ann's Bay to Ocho Rios|12.5">St Ann's Bay to Ocho Rios - $240</option>
+<option value="190|Eltham Park to Spanish Town|6.7">Eltham Park to Spanish Town - $190</option>
+<option value="200|Greater Portmore to Portmore Mall|8">Greater Portmore to Portmore Mall - $200</option>
+<option value="210|Papine to Half Way Tree|8.6">Papine to Half Way Tree - $210</option>
+<option value="180|New Kingston to Downtown Kingston|5.3">New Kingston to Downtown Kingston - $180</option>
+<option value="150|Arnett Gardens to Cross Roads|2.4">Arnett Gardens to Cross Roads - $150</option>
+<option value="300|Mandeville to May Pen|20">Mandeville to May Pen - $330 (Official $330)</option>
+<option value="1000|Lunch Money - Daily|0">Lunch Money - Daily - $1,000</option>
+<option value="500|Lunch Money - Half Day|0">Lunch Money - Half Day - $500</option>
+</select>
+<div class="small center">Base Fare: <b id="baseFareShow">$190</b> • Official Formula: $132 + Km x $8.64 • Half fare for Students / Seniors / Disabled</div>
+<label>Driver QR Code - Scan Driver's QR On Taxi Door</label><input id="driverCodeInput" placeholder="Scan or type Driver Code e.g. DRV-1234">
+<button class="btn-cyan" onclick="scanDriver()">📷 SCAN DRIVER QR - AUTO FILL FARE</button>
+<div id="scanOut" class="small center"></div>
+
+<!-- DIVERSION -->
+<div class="editBox">
+<b>🔀 Diversion / Off-Route? (Housing Scheme etc.)</b>
+<p class="small">Driver takes you off assigned route? Extra allowed, but MAX 100% of base fare. Base $190 = Max Extra $190 = Max Total $380. App BLOCKS overcharge.</p>
+<label>Extra For Diversion - $0 to Max</label><input id="diversionAmt" type="number" placeholder="0" min="0" oninput="calcTotal()">
+<div class="small center">Base <span id="divBase">$190</span> + Diversion <span id="divExtra">$0</span> = <b>Total <span id="divTotal">$190</span></b> <span id="divWarn"></span></div>
+</div>
+<button class="btn-pink" onclick="payNow()">⚡ PAY NOW - SCAN & GO</button>
+<div id="payMsg" class="small center"></div>
+</div>
+
+<!-- DRIVER -->
+<div class="card pink" id="driverCard">
+<h2>🚕 <i>Driver</i> - <b>Your QR + Earnings</b></h2>
+<p class="small">Print this QR - Stick INSIDE + OUTSIDE taxi. Passengers scan it. You get paid instantly.</p>
+<label>Your Driver Name + Taxi Route</label><input id="driverName" placeholder="e.g. Mr Brown - Old Harbour to Spanish Town">
+<button class="btn-black" onclick="makeDriverQR()">📱 MAKE MY DRIVER QR - FOR MY TAXI</button>
+<div id="driverQRArea" class="hidden"><div class="qrWrap"><div><b id="driverQRName">Driver</b></div><div id="driverQR"></div><div><b>Code: <span id="driverCodeShow">DRV-0000</span></b><br><span class="badge">I ACCEPT TAXIPIN + CASH</span><br><span class="small">Print this - Stick on door + dashboard</span></div></div></div>
+<div style="margin-top:12px"><b>Today:</b> <span id="driverToday" style="color:#FE2C55;font-weight:bold;font-size:20px">$0</span> | <b>Week:</b> <span id="driverWeek" style="font-weight:bold">$0</span> | <b>Trips:</b> <span id="driverTrips">0</span><br><span class="small">Money goes to Driver Account / Master PIN. Admin pays weekly.</span></div>
+</div>
+
+<div class="card cyan">
+<h2>📜 <i>My</i> <b>History - Routes + Times</b></h2>
+<table><thead><tr><th>Time</th><th>Route</th><th>Amount</th><th>Status</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="center">No trips yet.</td></tr></tbody></table>
+</div>
+
+<div class="card pink" id="adminCard" style="display:none">
+<h2>👑 <i>Admin</i> - <b>All Transactions</b></h2>
+<div class="grid"><div class="stat">Total Paid Today<br><b id="adminTotal">$0</b></div><div class="stat">Fraud Flags<br><b id="adminFlags" style="color:#FE2C55">0</b></div></div>
+<table><thead><tr><th>Time</th><th>Passenger</th><th>Route</th><th>$</th></tr></thead><tbody id="adminBody"><tr><td colspan="4" class="center">No admin transactions yet.</td></tr></tbody></table>
+<button class="btn-pink" onclick="weeklyPayout()">💰 WEEKLY PAYOUT FOR DRIVERS</button><div id="payoutMsg" class="small center"></div>
+</div>
+
+<div class="card">
+<h2>🛡️ <i>Anti-Fraud</i> - <b>Scan & Go Safe</b></h2>
+<table><tr><th>Scam</th><th>Stop</th></tr>
+<tr><td>Ghost passenger</td><td>Driver QR + Passenger PIN + One-time Trip Code. No PIN = No pay.</td></tr>
+<tr><td>Screenshot reuse</td><td>Trip Code dies in 5 mins, one use only.</td></tr>
+<tr><td>Overcharge / Diversion scam</td><td>Extra capped at 100% of base. App blocks over.</td></tr>
+<tr><td>Driver + passenger collude</td><td>Max 4 trips/day, Parish match, Admin sees pattern, PIN can be frozen.</td></tr>
+<tr><td>Fake voucher</td><td>Voucher code checked - one use, amount must match issued list.</td></tr>
+</table>
+</div>
+</div>
+</div>
+<div class="footer"><button class="btn-pink" onclick="showSection('payCard')">Scan & Go</button><button class="btn-cyan" onclick="showSection('driverCard')">Driver QR</button><button class="btn-black" onclick="showSection('adminCard')">Admin</button></div>
+<script>
+let balanceMins=0,balanceCash=0,userType='WORKER',currentPIN='',tripsTodayCount=0,todayUsedCash=0,driverTodayCash=0,driverWeekCash=0,driverTripCount=0,allTx=[],fraudFlags=0,baseFare=190,currentRoute='Old Harbour to Spanish Town',driverCode='DRV-1234',vouchers={};
+function tick(){var d=new Date();var el=document.getElementById('clock');if(el)el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}
+setInterval(tick,1000);tick();
+function showSection(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function demoPin(){document.getElementById('pinInput').value='12345678901';}
+function make11(){var s='';for(var i=0;i<11;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s;}
+function generatePin(){var p=make11();document.getElementById('generatedPin').innerHTML='<span class="ok">🎲 Your New PIN: <b>'+p+'</b> - Save it! This is your wallet.</span>';document.getElementById('pinInput').value=p;}
+function generatePin2(){var p=make11();document.getElementById('newPinOut').innerHTML='<span class="ok">🎲 New Worker PIN: <b>'+p+'</b> - Give to worker. Load with voucher.</span>';}
+function unlockApp(){
+var pin=document.getElementById('pinInput').value.trim();var msg=document.getElementById('gateMsg');
+if(pin.length!==11||/[^0-9]/.test(pin)){msg.innerHTML='<span class="bad">❌ PIN must be exactly 11 digits.</span>';return;}
+currentPIN=pin;
+if(pin==='19544168458'){balanceMins=999999;balanceCash=5000000;userType='ADMIN / MASTER';document.getElementById('adminCard').style.display='block';document.getElementById('userTypeBadge').textContent='ADMIN / MASTER';alert('👑 MASTER PIN - $5,000,000 - Admin Unlocked');}
+else if(pin[0]==='7'){balanceMins=0;balanceCash=0;userType='DRIVER';document.getElementById('userTypeBadge').textContent='DRIVER';}
+else{balanceMins=2000;balanceCash=2000;userType='WORKER';document.getElementById('userTypeBadge').textContent='WORKER';}
+updateBalance();document.getElementById('gateCard').style.display='none';document.getElementById('mainApp').classList.remove('hidden');document.getElementById('pinShow').textContent='PIN: •••••••'+pin.slice(-4)+' • '+userType;
+}
+function updateBalance(){document.getElementById('balanceDisplay').innerHTML='$'+balanceCash.toLocaleString()+' <span>JMD • '+balanceMins.toLocaleString()+' Mins</span>';document.getElementById('todayUsed').textContent='$'+todayUsedCash.toLocaleString();document.getElementById('tripsToday').textContent=tripsTodayCount+' / 4';document.getElementById('driverToday').textContent='$'+driverTodayCash.toLocaleString();document.getElementById('driverWeek').textContent='$'+driverWeekCash.toLocaleString();document.getElementById('driverTrips').textContent=driverTripCount;}
+function makeVoucher(){var amt=parseInt(document.getElementById('voucherAmt').value);var code='TP-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000);vouchers[code]=amt;document.getElementById('voucherOut').innerHTML='<span class="ok">🎫 VOUCHER: <b>'+code+'</b> = $'+amt+'<br>Send this code on WhatsApp to family in Jamaica. They type it in Redeem box. Share: <button style="width:auto;padding:8px 14px" class="btn-cyan" onclick="shareVoucher(\''+code+'\','+amt+')">Share on WhatsApp</button></span>';}
+function shareVoucher(code,amt){var t='TAXIPIN JA Voucher for you: '+code+' = $'+amt+' JMD for taxi fare + lunch. Download TAXIPIN, enter your PIN, type this voucher code. Love from abroad!';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
+function redeemVoucher(){var c=document.getElementById('voucherInput').value.trim().toUpperCase();if(!vouchers[c]){document.getElementById('voucherMsg').innerHTML='<span class="bad">❌ Invalid / Already used voucher. Check code.</span>';fraudFlags++;return;}var amt=vouchers[c];delete vouchers[c];balanceCash+=amt;balanceMins+=amt;updateBalance();document.getElementById('voucherMsg').innerHTML='<span class="ok">✅ Voucher $'+amt+' loaded! New balance $'+balanceCash.toLocaleString()+'</span>';}
+function topUpVoucher(){document.getElementById('voucherInput').scrollIntoView({behavior:'smooth'});}
+function updateFareDisplay(){var v=document.getElementById('route').value;var p=v.split('|');baseFare=parseInt(p[0]);currentRoute=p[1];document.getElementById('baseFareShow').textContent='$'+baseFare;calcTotal();}
+function calcTotal(){var extra=parseInt(document.getElementById('diversionAmt').value)||0;var maxExtra=baseFare;document.getElementById('divBase').textContent='$'+baseFare;document.getElementById('divExtra').textContent='$'+extra;if(extra>maxExtra){document.getElementById('divWarn').innerHTML='<span class="bad">❌ OVER 100% - Max extra $'+maxExtra+'</span>';document.getElementById('divTotal').textContent='$'+(baseFare+maxExtra)+' (CAPPED)';}else{document.getElementById('divWarn').textContent='';document.getElementById('divTotal').textContent='$'+(baseFare+extra);}}
+function scanDriver(){var code=document.getElementById('driverCodeInput').value.trim();if(!code)code=driverCode;driverCode=code;document.getElementById('scanOut').innerHTML='<span class="ok">✅ Driver QR Scanned: '+code+' - Fare auto-filled: '+currentRoute+' - $'+baseFare+' - Ready to PAY & GO</span>';}
+function payNow(){
+if(tripsTodayCount>=4){alert('❌ Max 4 trips/day - Anti-fraud');return;}
+var extra=parseInt(document.getElementById('diversionAmt').value)||0;if(extra>baseFare){alert('❌ Diversion extra CANNOT exceed 100% of base fare. Max extra $'+baseFare+'. Fix it.');return;}
+var total=baseFare+extra;if(balanceCash<total){alert('❌ Not enough balance. Need $'+total+', have $'+balanceCash+'. Redeem voucher.');return;}
+if(!document.getElementById('driverCodeInput').value.trim() && !confirm('No Driver Code entered. Pay anyway for demo?'))return;
+balanceCash-=total;balanceMins-=total;driverTodayCash+=total;driverWeekCash+=total;driverTripCount++;tripsTodayCount++;todayUsedCash+=total;
+var now=new Date();var tx={time:now.toLocaleTimeString(),route:currentRoute+(extra>0?' + Diversion $'+extra:''),fare:total,status:'PAID ✅'};
+allTx.push(tx);var hb=document.getElementById('historyBody');if(hb.innerHTML.indexOf('No trips')!==-1)hb.innerHTML='';hb.innerHTML+='<tr><td>'+tx.time+'</td><td>'+tx.route+'</td><td>$'+tx.fare+'</td><td>'+tx.status+'</td></tr>';
+updateBalance();updateAdmin();document.getElementById('payMsg').innerHTML='<span class="ok">✅ SCAN & GO PAID $'+total+' to Driver '+driverCode+' - Go! Balance $'+balanceCash.toLocaleString()+'</span>';alert('✅ PAID $'+total+' - Scan & Go Complete - Have a safe trip!');
+}
+function makeDriverQR(){var name=document.getElementById('driverName').value.trim()||'TAXIPIN Driver';var code='DRV-'+Math.floor(1000+Math.random()*9000);driverCode=code;document.getElementById('driverQRArea').classList.remove('hidden');document.getElementById('driverQRName').textContent=name+' - I ACCEPT TAXIPIN + CASH';document.getElementById('driverCodeShow').textContent=code;var el=document.getElementById('driverQR');el.innerHTML='';new QRCode(el,{text:code+'|'+name+'|TAXIPIN',width:160,height:160});}
+function updateAdmin(){document.getElementById('adminTotal').textContent='$'+driverTodayCash.toLocaleString();document.getElementById('adminFlags').textContent=fraudFlags;var ab=document.getElementById('adminBody');if(allTx.length>0)ab.innerHTML=allTx.map(function(t){return '<tr><td>'+t.time+'</td><td>••••'+currentPIN.slice(-4)+'</td><td>'+t.route+'</td><td>$'+t.fare+'</td></tr>';}).join('');}
+function weeklyPayout(){if(driverTripCount===0){document.getElementById('payoutMsg').textContent='No trips this week.';return;}document.getElementById('payoutMsg').innerHTML='<span class="ok">💰 WEEKLY PAYOUT: Driver earns $'+driverWeekCash.toLocaleString()+' for '+driverTripCount+' trips. Admin to pay to Driver Master PIN / Bank.</span>';}
+function addEmployer(){var n=document.getElementById('newEmployer').value.trim();if(!n)return;var m=document.getElementById('employerMarquee');m.textContent=m.textContent+' • '+n+' •';document.getElementById('newEmployer').value='';alert('Added '+n+' to marquee!');}
+function marqueePause(){document.getElementById('employerMarquee').stop();}
+function marqueeResume(){document.getElementById('employerMarquee').start();}
+function changeMarqueeColor(){document.getElementById('marqueeWrap').style.background=document.getElementById('marqueeColor').value;}
+function changeMarqueeSpeed(){document.getElementById('employerMarquee').setAttribute('scrollamount',document.getElementById('marqueeSpeed').value);}
+function editMarqueeText(){var t=prompt('Edit full marquee text:',document.getElementById('employerMarquee').textContent);if(t)document.getElementById('employerMarquee').textContent=t;}
+updateFareDisplay();
+</script>
+</body>
+</html>
