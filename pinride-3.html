@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PINRIDE TAXSI JA - Scan & Go</title>
+<meta name="theme-color" content="#3B2416">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#3B2416;color:#FED100;padding-bottom:110px}
+.top{background:#2A170D;border-bottom:4px solid #C9A227;padding:10px;text-align:center;position:sticky;top:0;z-index:99}
+.top h1{margin:0;font-size:34px;letter-spacing:1px;color:#FED100}.top h1 span{color:#FFE45C}.top h1 b{color:#fff}
+#clock{font-size:15px;font-weight:bold;color:#3B2416;background:#FED100;display:inline-block;padding:5px 14px;border-radius:20px;margin-top:6px}
+.sub{font-size:12px;color:#E8D5B5}
+.hero{position:relative;height:190px;background:#2A170D;overflow:hidden;border-bottom:4px solid #C9A227}
+.hero img{width:100%;height:190px;object-fit:cover;display:block}
+.heroOverlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(42,23,13,.95));color:#FED100;padding:30px 12px 8px}
+.marqueeWrap{background:#2A170D;color:#FED100;padding:7px 0;overflow:hidden;border-bottom:3px solid #C9A227}
+.marqueeWrap marquee{font-weight:bold;font-size:14px;color:#FFE45C}
+.wrap{max-width:540px;margin:0 auto;padding:12px}
+.card{background:#5A3A22;border:2px solid #C9A227;border-radius:18px;padding:16px;margin-bottom:14px;color:#fff}
+.card.gold{border-color:#FFE45C}
+h2{margin:0 0 8px;font-size:20px;color:#FED100}
+label{font-size:13px;font-weight:bold;display:block;margin:12px 0 6px;color:#FFE45C}
+input,select{width:100%;padding:13px;border:2px solid #C9A227;border-radius:12px;font-size:16px;background:#2A170D;color:#FFE45C}
+input::placeholder{color:#C9A227}
+button{width:100%;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn-brown{background:#8B5A2B;color:#fff}.btn-gold{background:#FED100;color:#3B2416}.btn-yellow{background:#FFE45C;color:#3B2416}.btn-green{background:#1E7A34;color:#fff}.btn-black{background:#2A170D;color:#FED100;border:2px solid #C9A227}.btn-grey{background:#6B4226;color:#FFE45C}
+.small{font-size:12px;color:#E8D5B5;line-height:1.6}.center{text-align:center}.hidden{display:none}
+.badge{display:inline-block;background:#FED100;color:#3B2416;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.badge2{display:inline-block;background:#FFE45C;color:#3B2416;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{margin-top:10px}
+.bigBal{font-size:34px;font-weight:bold;text-align:center;color:#FFE45C}.bigBal span{color:#FED100;font-size:17px}
+.qrWrap{background:#2A170D;border:3px dashed #FED100;border-radius:16px;padding:14px;text-align:center;color:#FFE45C}
+#qrcode,#driverQR{display:flex;justify-content:center;margin:10px 0;background:#fff;padding:10px;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;color:#fff}td,th{border:1px solid #C9A227;padding:7px;text-align:left}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#2A170D;border-top:4px solid #FED100;padding:10px;display:flex;gap:8px}.footer button{margin:0;padding:12px;font-size:13px;flex:1}
+.ok{color:#FFE45C;font-weight:bold}.bad{color:#FF6B6B;font-weight:bold}
+.stat{background:#2A170D;border:1px solid #C9A227;border-radius:14px;padding:10px;text-align:center;color:#FFE45C}.stat b{font-size:20px;color:#FED100}
+.partnerBox{background:#2A170D;border:2px solid #FED100;border-radius:16px;padding:16px;color:#fff}.partnerBox b{color:#FED100}
+.receipt{background:#2A170D;border:2px solid #FED100;border-radius:12px;padding:12px;font-family:monospace;font-size:12px;color:#FFE45C}
+.langBar{background:#5A3A22;border:2px solid #FED100;border-radius:14px;padding:10px}
+</style>
+</head>
+<body>
+<div class="top"><h1><span>PIN</span>RIDE <b>TAXSI</b> 🇯🇲</h1><div id="clock">Loading...</div><div class="sub">SCAN & GO • Partner Draw • Fare + Lunch • TAXSI - Not TAXI</div></div>
+
+<!-- IMAGE / TEXT - NO VIDEO -->
+<div class="hero">
+<img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=900&q=80&auto=format&fit=crop" alt="Half Way Tree Kingston busy traffic">
+<div class="heroOverlay"><b>Half Way Tree, Kingston - Real Busy Traffic</b><br><span style="background:#FED100;color:#3B2416;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold">REAL JAMAICAN ROADS • NO CARTOON • NO ANIMATION</span></div>
+</div>
+
+<div class="marqueeWrap"><marquee id="employerMarquee" behavior="scroll" direction="left" scrollamount="5">⭐ CONTRIBUTORS: Grace Foods • Old Harbour Pharmacy • Sunshine Bakery • St Catherine Parish Council • Island Grill • YOUR BUSINESS HERE ⭐</marquee></div>
+
+<div class="wrap">
+
+<div class="card langBar">
+<h2>🔊 AI Voice - Talk To Me</h2>
+<label>Choose Your Language</label>
+<select id="voiceLang" onchange="setLang()">
+<option value="patois">Jamaican Patois - Lead</option>
+<option value="en-JM">English (Jamaica) - Lead</option>
+<option value="en-US">English (USA)</option>
+<option value="es-ES">Español - Spanish</option>
+<option value="fr-FR">Français - French</option>
+<option value="de-DE">Deutsch - German</option>
+<option value="zh-CN">中文 - Chinese</option>
+<option value="hi-IN">हिन्दी - Hindi</option>
+</select>
+<div class="grid"><button class="btn-gold" onclick="speakWelcome()">🔊 SPEAK WELCOME</button><button class="btn-yellow" onclick="speakFare()">🔊 SPEAK FARE</button></div>
+<div class="small center" id="voiceOut">Tap SPEAK - App will talk in your language.</div>
+<div class="small center">Currency: <span id="currencyOut">$250 JMD = $1.57 USD</span></div>
+</div>
+
+<div class="card">
+<label>Marquee - Add Business</label><input id="newEmployer" placeholder="Business name">
+<button class="btn-brown" onclick="addEmployer()">➕ ADD TO MARQUEE</button>
+<div class="grid"><button class="btn-grey" onclick="marqueePause()">⏸️ PAUSE</button><button class="btn-grey" onclick="marqueeResume()">▶️ RESUME</button></div>
+<div class="grid"><select id="marqueeColor" onchange="changeMarqueeColor()"><option value="#2A170D">Dark Brown</option><option value="#1E7A34">Little Green</option><option value="#000">Black</option><option value="#C9A227">Gold</option></select><select id="marqueeSpeed" onchange="changeMarqueeSpeed()"><option value="3">Slow</option><option value="5" selected>Normal</option><option value="10">Fast</option></select></div>
+</div>
+
+<div class="card gold" id="gateCard">
+<h2>🔒 Enter Your 11-Digit PIN</h2>
+<input id="pinInput" maxlength="11" placeholder="11 digits" inputmode="numeric">
+<button class="btn-gold" onclick="unlockApp()">🔓 UNLOCK PINRIDE TAXSI</button>
+<div class="grid"><button class="btn-yellow" onclick="generatePin()">🎲 GENERATE NEW PIN</button><button class="btn-black" onclick="demoPin()">Demo - 12345678901</button></div>
+<div id="gateMsg" class="small center"></div><div id="generatedPin" class="small center"></div>
+</div>
+
+<div id="mainApp" class="hidden">
+<div class="card gold">
+<div class="center"><span class="badge">PINRIDE TAXSI WALLET</span> <span class="badge2" id="userTypeBadge">WORKER</span></div>
+<div class="bigBal" id="balanceDisplay">$0 <span>JMD • 0 Mins</span></div>
+<div class="small center" id="pinShow"></div>
+<div class="grid"><div class="stat">Today Used<br><b id="todayUsed">$0</b></div><div class="stat">Trips Today<br><b id="tripsToday">0 / 4</b></div></div>
+<button class="btn-green" onclick="speakBalance()">🔊 SPEAK MY BALANCE</button>
+</div>
+
+<div class="partnerBox">
+<h2 style="color:#FED100;margin:0">🤝 PARTNER DRAW</h2>
+<div class="grid"><div class="stat">You Put In<br><b id="partnerContributed">$0</b></div><div class="stat">You Can Draw<br><b id="partnerCanDraw" style="color:#FFE45C">$0</b></div></div>
+<label style="color:#FFE45C">Contribute ANY Amount</label><input id="partnerAmt" type="number" placeholder="e.g. 1000">
+<button class="btn-gold" onclick="contributePartner()">🤝 CONTRIBUTE</button>
+<button class="btn-yellow" onclick="requestPartnerHelp()">🆘 REQUEST HELP - DRAW 2X</button>
+<div id="partnerMsg" class="small center"></div>
+</div>
+
+<div class="card gold">
+<h2>🌍 Vouchers - ANY Amount</h2>
+<label>Voucher Amount - Type ANY Number</label><input id="voucherAmt" type="number" placeholder="e.g. 237 or 5000">
+<button class="btn-brown" onclick="makeVoucher()">🎫 MAKE VOUCHER CODE</button><div id="voucherOut" class="small center"></div>
+<label>Redeem Voucher Code</label><input id="voucherInput" placeholder="e.g. PR-XXXX-XXXX">
+<button class="btn-gold" onclick="redeemVoucher()">✅ REDEEM VOUCHER</button><div id="voucherMsg" class="small center"></div>
+<label>Generate New PIN</label><button class="btn-black" onclick="generatePin2()">🎲 GENERATE NEW WORKER PIN</button><div id="newPinOut" class="small center"></div>
+</div>
+
+<div class="card" id="payCard">
+<h2>⚡ SCAN & GO - Pay In 5 Secs</h2>
+<label>Route - TAXSI Fare</label>
+<select id="route" onchange="updateFareDisplay()">
+<option value="250|Ocho Rios to St Ann's Bay">Ocho Rios to St Ann's Bay - $250 (Driver gets $300)</option>
+<option value="190|Old Harbour to Spanish Town">Old Harbour to Spanish Town - $190 (Driver gets $240)</option>
+<option value="240|St Ann's Bay to Ocho Rios">St Ann's Bay to Ocho Rios - $240 (Driver gets $290)</option>
+<option value="190|Eltham Park to Spanish Town">Eltham Park to Spanish Town - $190 (Driver gets $240)</option>
+<option value="200|Greater Portmore to Portmore Mall">Greater Portmore to Portmore Mall - $200 (Driver gets $250)</option>
+<option value="210|Papine to Half Way Tree">Papine to Half Way Tree - $210 (Driver gets $260)</option>
+<option value="180|New Kingston to Downtown Kingston">New Kingston to Downtown Kingston - $180 (Driver gets $230)</option>
+<option value="1000|Lunch Money - Daily">Lunch Money - Daily - $1,000</option>
+<option value="500|Lunch Money - Half Day">Lunch Money - Half Day - $500</option>
+</select>
+<div class="small center">Base: <b id="baseFareShow">$250</b> • Driver Bonus: <b>+$50</b> • Driver Receives: <b id="driverGets">$300</b></div>
+<label>Driver QR Code - TAXSI Driver</label><input id="driverCodeInput" placeholder="e.g. DRV-1234">
+<button class="btn-brown" onclick="scanDriver()">📷 SCAN TAXSI DRIVER QR</button><div id="scanOut" class="small center"></div>
+<label>Diversion / Off-Route Extra - Max 100% of Base</label><input id="diversionAmt" type="number" placeholder="0" min="0" oninput="calcTotal()">
+<div class="small center">Base <span id="divBase">$250</span> + Diversion <span id="divExtra">$0</span> + Bonus $50 = <b>Total <span id="divTotal">$300</span></b> <span id="divWarn"></span></div>
+<button class="btn-green" onclick="payNow()">⚡ PAY NOW - SCAN & GO</button><div id="payMsg" class="small center"></div>
+<button class="btn-yellow" onclick="speakFare()">🔊 SPEAK FARE IN MY LANGUAGE</button>
+<div id="receiptArea" class="hidden"><div class="receipt" id="receiptBox"></div><button class="btn-gold" onclick="copyReceipt()">📋 COPY RECEIPT</button></div>
+</div>
+
+<div class="card gold" id="driverCard">
+<h2>🚕 TAXSI Driver - Your QR + $50 Bonus</h2>
+<label>Your Name + Route</label><input id="driverName" placeholder="e.g. Mr Brown - Ocho Rios to St Ann's Bay">
+<button class="btn-black" onclick="makeDriverQR()">📱 MAKE MY TAXSI DRIVER QR</button>
+<div id="driverQRArea" class="hidden"><div class="qrWrap"><div><b id="driverQRName">Driver</b></div><div id="driverQR"></div><div><b>Code: <span id="driverCodeShow">DRV-0000</span></b><br><span class="badge">I ACCEPT PINRIDE TAXSI + CASH</span></div></div></div>
+<div style="margin-top:12px"><b>Today:</b> <span id="driverToday" style="color:#FFE45C;font-weight:bold;font-size:20px">$0</span> | <b>Week:</b> <span id="driverWeek" style="font-weight:bold">$0</span> | <b>Trips:</b> <span id="driverTrips">0</span> | <b>Bonus:</b> <span id="driverBonus" style="font-weight:bold">$0</span></div>
+<button class="btn-green" onclick="speakDriver()">🔊 SPEAK MY EARNINGS</button>
+<label>Verify Receipt</label><input id="receiptCheck" placeholder="e.g. PR-RCT-1234"><button class="btn-yellow" onclick="verifyReceipt()">🔍 VERIFY RECEIPT</button><div id="receiptCheckMsg" class="small center"></div>
+</div>
+
+<div class="card">
+<h2>📜 My History</h2>
+<table><thead><tr><th>Time</th><th>Route</th><th>Amount</th><th>Receipt</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="center">No trips yet.</td></tr></tbody></table>
+</div>
+
+<div class="card" id="adminCard" style="display:none">
+<h2>👑 Admin - All Transactions</h2>
+<div class="grid"><div class="stat">Total Today<br><b id="adminTotal">$0</b></div><div class="stat">Flags<br><b id="adminFlags" style="color:#FF6B6B">0</b></div></div>
+<table><thead><tr><th>Time</th><th>Passenger</th><th>Route</th><th>$</th><th>Receipt</th></tr></thead><tbody id="adminBody"><tr><td colspan="5" class="center">No transactions yet.</td></tr></tbody></table>
+<button class="btn-brown" onclick="weeklyPayout()">💰 WEEKLY PAYOUT</button><div id="payoutMsg" class="small center"></div>
+</div>
+
+</div>
+</div>
+<div class="footer"><button class="btn-brown" onclick="showSection('payCard')">Scan & Go</button><button class="btn-gold" onclick="showSection('driverCard')">Driver QR</button><button class="btn-black" onclick="speakWelcome()">🔊 Voice</button></div>
+<script>
+let balanceMins=0,balanceCash=0,userType='WORKER',currentPIN='',tripsTodayCount=0,todayUsedCash=0,driverTodayCash=0,driverWeekCash=0,driverTripCount=0,driverBonusTotal=0,allTx=[],fraudFlags=0,baseFare=250,currentRoute="Ocho Rios to St Ann's Bay",driverCode='DRV-1234',vouchers={},receipts={},partnerContributed=0,partnerCanDraw=0,partnerDrawn=false,curLang='patois';
+const RATES={USD:0.00628,EUR:0.00576,GBP:0.00482,CAD:0.00868,CNY:0.045};
+function tick(){var d=new Date();var el=document.getElementById('clock');if(el)el.textContent=d.toLocaleDateString()+'  '+d.toLocaleTimeString();}
+setInterval(tick,1000);tick();
+function showSection(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function demoPin(){document.getElementById('pinInput').value='12345678901';}
+function make11(){var s='';for(var i=0;i<11;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s;}
+function generatePin(){var p=make11();document.getElementById('generatedPin').innerHTML='<span class="ok">New PIN: <b>'+p+'</b></span>';document.getElementById('pinInput').value=p;}
+function generatePin2(){var p=make11();document.getElementById('newPinOut').innerHTML='<span class="ok">New Worker PIN: <b>'+p+'</b></span>';}
+function setLang(){curLang=document.getElementById('voiceLang').value;document.getElementById('voiceOut').textContent='Language changed - Tap SPEAK';}
+function speakText(text,langCode){if(!('speechSynthesis' in window)){alert('Voice not supported on this phone.');return;}window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);var map={'patois':'en-JM','en-JM':'en-JM','en-US':'en-US','es-ES':'es-ES','fr-FR':'fr-FR','de-DE':'de-DE','zh-CN':'zh-CN','hi-IN':'hi-IN'};u.lang=map[langCode]||'en-JM';u.rate=0.95;u.pitch=1;window.speechSynthesis.speak(u);}
+function translate(o){return o[curLang]||o['en-JM'];}
+function speakWelcome(){var t={patois:'Wah gwaan, welcome to PinRide Taxsi Jamaica. Scan and go. Yuh fare a safe, yuh driver get fifty dollar bonus.','en-JM':'Welcome to PinRide Taxsi Jamaica. Scan and go. Your fare is safe, your driver gets a fifty dollar bonus.','en-US':'Welcome to PinRide Taxsi Jamaica. Scan and go.','es-ES':'Bienvenido a PinRide Taxsi Jamaica. Escanea y vete.','fr-FR':'Bienvenue à PinRide Taxsi Jamaïque. Scannez et partez.','de-DE':'Willkommen bei PinRide Taxsi Jamaika. Scannen und losfahren.','zh-CN':'欢迎来到牙买加 PinRide Taxsi。扫码即走。','hi-IN':'PinRide Taxsi Jamaica mein swagat hai. Scan karo aur jao.'};var m=translate(t);document.getElementById('voiceOut').textContent=m;speakText(m,curLang);}
+function speakFare(){var total=baseFare+(parseInt(document.getElementById('diversionAmt').value)||0);var usd=(total*RATES.USD).toFixed(2);document.getElementById('currencyOut').textContent='$'+total+' JMD = $'+usd+' USD';var t={patois:'Di fare fram '+currentRoute+' a '+total+' dollar Jamaican. Dat a '+usd+' US dollar. Yuh driver a get fifty dollar bonus.','en-JM':'The fare from '+currentRoute+' is '+total+' Jamaican dollars. That is '+usd+' US dollars.','en-US':'The fare from '+currentRoute+' is '+total+' Jamaican dollars.','es-ES':'La tarifa desde '+currentRoute+' es '+total+' dólares jamaiquinos.','fr-FR':'Le tarif depuis '+currentRoute+' est de '+total+' dollars jamaïquains.','de-DE':'Der Fahrpreis von '+currentRoute+' beträgt '+total+' Jamaika-Dollar.','zh-CN':'从'+currentRoute+'出发的车费是'+total+'牙买加元。','hi-IN':currentRoute+' se kiraya '+total+' Jamaican dollar hai.'};var m=translate(t);document.getElementById('voiceOut').textContent=m;speakText(m,curLang);}
+function speakBalance(){var t={patois:'Yuh balance a '+balanceCash+' dollar. Yuh have '+balanceMins+' minutes left.','en-JM':'Your balance is '+balanceCash+' Jamaican dollars. You have '+balanceMins+' minutes left.','en-US':'Your balance is '+balanceCash+' dollars.','es-ES':'Su saldo es '+balanceCash+' dólares jamaiquinos.','fr-FR':'Votre solde est de '+balanceCash+' dollars jamaïquains.','de-DE':'Ihr Guthaben beträgt '+balanceCash+' Jamaika-Dollar.','zh-CN':'您的余额是'+balanceCash+'牙买加元。','hi-IN':'Aapka balance '+balanceCash+' Jamaican dollar hai.'};var m=translate(t);document.getElementById('voiceOut').textContent=m;speakText(m,curLang);}
+function speakDriver(){var t={patois:'Driver, yuh earn '+driverTodayCash+' dollar today. Dat include yuh fifty dollar bonus.','en-JM':'Driver, you earned '+driverTodayCash+' dollars today. That includes your fifty dollar bonus.','en-US':'Driver, you earned '+driverTodayCash+' dollars today.','de-DE':'Fahrer, Sie haben heute '+driverTodayCash+' Dollar verdient.','zh-CN':'司机，您今天赚了'+driverTodayCash+'美元。','es-ES':'Conductor, hoy ganaste '+driverTodayCash+' dólares.','fr-FR':'Chauffeur, vous avez gagné '+driverTodayCash+' dollars.','hi-IN':'Driver, aaj aapne '+driverTodayCash+' dollar kamaye.'};var m=translate(t);document.getElementById('voiceOut').textContent=m;speakText(m,curLang);}
+function unlockApp(){var pin=document.getElementById('pinInput').value.trim();var msg=document.getElementById('gateMsg');if(pin.length!==11||/[^0-9]/.test(pin)){msg.innerHTML='<span class="bad">PIN must be exactly 11 digits.</span>';return;}currentPIN=pin;if(pin==='19544168458'){balanceMins=999999;balanceCash=5000000;userType='ADMIN / MASTER';document.getElementById('adminCard').style.display='block';document.getElementById('userTypeBadge').textContent='ADMIN / MASTER';}else if(pin[0]==='7'){balanceMins=0;balanceCash=0;userType='DRIVER';document.getElementById('userTypeBadge').textContent='DRIVER';}else{balanceMins=2000;balanceCash=2000;userType='WORKER';document.getElementById('userTypeBadge').textContent='WORKER';}updateBalance();document.getElementById('gateCard').style.display='none';document.getElementById('mainApp').classList.remove('hidden');document.getElementById('pinShow').textContent='PIN: •••••••'+pin.slice(-4)+' • '+userType;speakWelcome();}
+function updateBalance(){document.getElementById('balanceDisplay').innerHTML='$'+balanceCash.toLocaleString()+' <span>JMD • '+balanceMins.toLocaleString()+' Mins</span>';document.getElementById('todayUsed').textContent='$'+todayUsedCash.toLocaleString();document.getElementById('tripsToday').textContent=tripsTodayCount+' / 4';document.getElementById('driverToday').textContent='$'+driverTodayCash.toLocaleString();document.getElementById('driverWeek').textContent='$'+driverWeekCash.toLocaleString();document.getElementById('driverTrips').textContent=driverTripCount;document.getElementById('driverBonus').textContent='$'+driverBonusTotal.toLocaleString();document.getElementById('partnerContributed').textContent='$'+partnerContributed.toLocaleString();document.getElementById('partnerCanDraw').textContent='$'+partnerCanDraw.toLocaleString();}
+function contributePartner(){var amt=parseInt(document.getElementById('partnerAmt').value);if(!amt||amt<100){alert('Min $100. Type any amount.');return;}partnerContributed+=amt;partnerCanDraw=partnerContributed*2;partnerDrawn=false;updateBalance();document.getElementById('partnerMsg').textContent='You contributed $'+amt.toLocaleString()+'. You can now draw $'+partnerCanDraw.toLocaleString();}
+function requestPartnerHelp(){if(partnerContributed===0){alert('Contribute first. Min $100.');return;}if(partnerDrawn){alert('You already drew for this contribution. Contribute again.');return;}var help=partnerCanDraw;balanceCash+=help;balanceMins+=help;partnerDrawn=true;updateBalance();document.getElementById('partnerMsg').textContent='PARTNER HELP: $'+help.toLocaleString()+' loaded.';}
+function makeVoucher(){var amt=parseInt(document.getElementById('voucherAmt').value);if(!amt||amt<=0){alert('Type ANY amount - e.g. 237, 1000');return;}var code='PR-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000);vouchers[code]=amt;document.getElementById('voucherOut').innerHTML='<span class="ok">VOUCHER: <b>'+code+'</b> = $'+amt.toLocaleString()+'<br><button style="width:auto;padding:8px 14px" class="btn-gold" onclick="shareVoucher(\''+code+'\','+amt+')">Share on WhatsApp</button></span>';}
+function shareVoucher(code,amt){var t='PINRIDE TAXSI Voucher for you: '+code+' = $'+amt+' JMD for taxsi fare + lunch. Enter your PIN in PINRIDE TAXSI, type this code.';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
+function redeemVoucher(){var c=document.getElementById('voucherInput').value.trim().toUpperCase();if(!vouchers[c]){document.getElementById('voucherMsg').innerHTML='<span class="bad">Invalid / Already used voucher.</span>';fraudFlags++;return;}var amt=vouchers[c];delete vouchers[c];balanceCash+=amt;balanceMins+=amt;updateBalance();document.getElementById('voucherMsg').innerHTML='<span class="ok">Voucher $'+amt.toLocaleString()+' loaded!</span>';}
+function updateFareDisplay(){var v=document.getElementById('route').value;var p=v.split('|');baseFare=parseInt(p[0]);currentRoute=p[1];document.getElementById('baseFareShow').textContent='$'+baseFare;document.getElementById('driverGets').textContent='$'+(baseFare+50);calcTotal();}
+function calcTotal(){var extra=parseInt(document.getElementById('diversionAmt').value)||0;document.getElementById('divBase').textContent='$'+baseFare;document.getElementById('divExtra').textContent='$'+extra;if(extra>baseFare){document.getElementById('divWarn').innerHTML='<span class="bad">OVER 100% - Max extra $'+baseFare+'</span>';document.getElementById('divTotal').textContent='$'+(baseFare+baseFare+50)+' (CAPPED)';}else{document.getElementById('divWarn').textContent='';document.getElementById('divTotal').textContent='$'+(baseFare+extra+50);}}
+function scanDriver(){var code=document.getElementById('driverCodeInput').value.trim();if(!code)code=driverCode;driverCode=code;document.getElementById('scanOut').innerHTML='<span class="ok">Driver QR Scanned: '+code+' - '+currentRoute+' - $'+baseFare+' + $50 Bonus</span>';speakFare();}
+function payNow(){if(tripsTodayCount>=4){alert('Max 4 trips/day');return;}var extra=parseInt(document.getElementById('diversionAmt').value)||0;if(extra>baseFare){alert('Diversion cannot exceed 100% of base. Max $'+baseFare);return;}var passengerPays=baseFare+extra;var driverGets=passengerPays+50;if(balanceCash<passengerPays){alert('Not enough balance. Need $'+passengerPays+', have $'+balanceCash+'. Redeem voucher or Request Partner Help.');return;}balanceCash-=passengerPays;balanceMins-=passengerPays;driverTodayCash+=driverGets;driverWeekCash+=driverGets;driverBonusTotal+=50;driverTripCount++;tripsTodayCount++;todayUsedCash+=passengerPays;var receiptNo='PR-RCT-'+Math.floor(1000+Math.random()*9000);var now=new Date();var tx={time:now.toLocaleTimeString(),date:now.toLocaleDateString(),route:currentRoute+(extra>0?' + Diversion $'+extra:''),fare:passengerPays,driverGets:driverGets,receipt:receiptNo,used:false};allTx.push(tx);receipts[receiptNo]=tx;var hb=document.getElementById('historyBody');if(hb.innerHTML.indexOf('No trips')!==-1)hb.innerHTML='';hb.innerHTML+='<tr><td>'+tx.time+'</td><td>'+tx.route+'</td><td>$'+tx.fare+' (Driver $'+tx.driverGets+')</td><td>'+tx.receipt+'</td></tr>';updateBalance();updateAdmin();document.getElementById('receiptArea').classList.remove('hidden');document.getElementById('receiptBox').innerHTML='PINRIDE TAXSI RECEIPT<br>----------------<br>Receipt: '+receiptNo+'<br>Date: '+tx.date+' '+tx.time+'<br>Route: '+tx.route+'<br>Passenger Pays: $'+passengerPays+'<br>Driver Bonus: +$50<br>Driver Receives: $'+driverGets+'<br>Driver Code: '+driverCode+'<br>Passenger PIN: •••••••'+currentPIN.slice(-4)+'<br>Status: PAID';document.getElementById('payMsg').innerHTML='<span class="ok">PAID $'+passengerPays+' - Driver gets $'+driverGets+' - Receipt '+receiptNo+'</span>';speakText('Paid. '+passengerPays+' dollars. Driver gets '+driverGets+' dollars.',curLang);}
+function copyReceipt(){var txt=document.getElementById('receiptBox').innerText;if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){alert('Receipt copied!');});}
+function makeDriverQR(){var name=document.getElementById('driverName').value.trim()||'PINRIDE TAXSI Driver';var code='DRV-'+Math.floor(1000+Math.random()*9000);driverCode=code;document.getElementById('driverQRArea').classList.remove('hidden');document.getElementById('driverQRName').textContent=name+' - I ACCEPT PINRIDE TAXSI + CASH';document.getElementById('driverCodeShow').textContent=code;var el=document.getElementById('driverQR');el.innerHTML='';new QRCode(el,{text:code+'|'+name+'|PINRIDE TAXSI',width:160,height:160});}
+function verifyReceipt(){var r=document.getElementById('receiptCheck').value.trim().toUpperCase();if(!receipts[r]){document.getElementById('receiptCheckMsg').innerHTML='<span class="bad">FAKE RECEIPT - Not in system.</span>';fraudFlags++;return;}if(receipts[r].used){document.getElementById('receiptCheckMsg').innerHTML='<span class="bad">RECEIPT ALREADY USED.</span>';fraudFlags++;return;}document.getElementById('receiptCheckMsg').innerHTML='<span class="ok">REAL RECEIPT - '+receipts[r].route+' - $'+receipts[r].driverGets+'</span>';receipts[r].used=true;}
+function updateAdmin(){document.getElementById('adminTotal').textContent='$'+driverTodayCash.toLocaleString();document.getElementById('adminFlags').textContent=fraudFlags;var ab=document.getElementById('adminBody');if(allTx.length>0)ab.innerHTML=allTx.map(function(t){return '<tr><td>'+t.time+'</td><td>••••'+currentPIN.slice(-4)+'</td><td>'+t.route+'</td><td>$'+t.driverGets+'</td><td>'+t.receipt+'</td></tr>';}).join('');}
+function weeklyPayout(){if(driverTripCount===0){document.getElementById('payoutMsg').textContent='No trips this week.';return;}document.getElementById('payoutMsg').innerHTML='<span class="ok">WEEKLY PAYOUT: $'+driverWeekCash.toLocaleString()+' for '+driverTripCount+' trips (incl $'+driverBonusTotal+' bonus).</span>';}
+function addEmployer(){var n=document.getElementById('newEmployer').value.trim();if(!n)return;var m=document.getElementById('employerMarquee');m.textContent=m.textContent+' • '+n+' •';document.getElementById('newEmployer').value='';}
+function marqueePause(){document.getElementById('employerMarquee').stop();}
+function marqueeResume(){document.getElementById('employerMarquee').start();}
+function changeMarqueeColor(){document.getElementById('marqueeWrap').style.background=document.getElementById('marqueeColor').value;}
+function changeMarqueeSpeed(){document.getElementById('employerMarquee').setAttribute('scrollamount',document.getElementById('marqueeSpeed').value);}
+updateFareDisplay();
+</script>
+</body>
+</html>
