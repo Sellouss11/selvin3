@@ -1,0 +1,182 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TikPyn</title><style>
+body{margin:0;background:#000;color:#fff;font-family:Arial}button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:14px;font-weight:bold;font-size:16px}.g{background:#FE2C55;color:#fff}.y{background:#25F4EE;color:#000}.k{background:#222;color:#fff;border:2px solid #FE2C55}.r{background:#c00;color:#fff}.cash{background:#00D632;color:#000}.hidden{display:none}.small{font-size:12px;color:#ccc;text-align:center;line-height:1.6}.ok{color:#25F4EE}.bad{color:#FE2C55}
+input,textarea,select{width:100%;padding:14px;margin-top:8px;border:2px solid #FE2C55;border-radius:12px;background:#000;color:#fff;font-size:16px;box-sizing:border-box}label{color:#25F4EE;font-size:13px;font-weight:bold;display:block;margin-top:12px}
+#gate{position:fixed;inset:0;background:#000;z-index:99;overflow:auto;padding:16px}#gateBox{max-width:470px;margin:auto;background:#111;border:2px solid #FE2C55;border-radius:18px;padding:18px;text-align:center}.hero{line-height:1.7}.hero b{color:#25F4EE}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.feat button{margin:0;background:#222;color:#fff;border:2px solid #FE2C55;padding:14px 8px;font-size:14px}
+.top{position:sticky;top:0;background:#000;padding:10px;text-align:center;border-bottom:2px solid #FE2C55;z-index:9}.nav{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}.nav button{margin:0;padding:9px;font-size:12px}
+.card{background:#111;border:2px solid #FE2C55;border-radius:16px;padding:16px;margin:12px}.card2{background:#111;border:2px solid #25F4EE;border-radius:16px;padding:16px;margin:12px}
+.step{background:#FE2C55;border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method button{margin:0;padding:20px 8px}
+.tk{position:relative;height:calc(100vh - 190px);min-height:460px;overflow:hidden}.tk video{width:100%;height:100%;object-fit:cover}.ov{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.box{background:#000;border:1px solid #FE2C55;border-radius:12px;padding:10px;max-height:320px;overflow:auto;font-size:13px;text-align:left}.row{background:#222;border:1px solid #FE2C55;border-radius:10px;padding:10px;margin-top:8px}.backGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pic{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #FE2C55;display:none;margin:auto}
+.agentRow{display:flex;gap:12px;align-items:center;background:#222;border:2px solid #FE2C55;border-radius:14px;padding:10px;margin-top:10px}.agentRow img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+</style></head><body>
+<div id="gate"><div id="gateBox"><h1>🔥 <span style="color:#FE2C55">Tik</span><span style="color:#25F4EE">Pyn</span></h1>
+<p class="hero"><b>Who needs TikTok when you can have your OWN Social Media Platform?</b></p>
+<div class="feat"><button onclick="explain('feed')">🔥 Feed</button><button onclick="explain('live')">🔴 Live by Provider PIN</button><button onclick="explain('chat')">💬 Text</button><button onclick="explain('private')">🎥 Private Video</button><button onclick="explain('tip')">🎁 Tip = Cash</button><button onclick="explain('upload')">📤 Upload File / URL</button><button onclick="explain('wallet')">💰 Wallet</button><button onclick="explain('join')">🔑 Join $10</button></div>
+<div id="explainText" class="box">Tap feature. Written + voice.</div>
+<button class="k" onclick="stopVoice()">🔇 STOP VOICE</button>
+<button class="g" onclick="show('fullGate')">Enter PIN / Join $10</button>
+<div id="fullGate" class="hidden"><label>Your 11-Digit PIN</label><input id="pinIn" maxlength="11" inputmode="numeric"><button class="y" onclick="unlock()">UNLOCK</button><div class="small" id="gateMsg"></div><hr>
+<label>Name</label><input id="rName"><label>WhatsApp</label><input id="rWA"><label>Email</label><input id="rEmail"><label>Profile Picture File</label><input type="file" accept="image/*" onchange="fileToData(this,'joinPhoto','joinImg')"><img id="joinImg" class="pic"><label>OR Picture URL</label><input id="joinPhotoURL" onchange="urlToPic(this.value,'joinPhoto','joinImg')">
+<button class="g" onclick="joinNow()">CREATE MY PIN</button><div class="small" id="joinMsg"></div>
+<div class="backGrid"><button class="k" onclick="hide('fullGate')">↩ RETURN</button><button class="k" onclick="hide('fullGate')">✖ CANCEL</button></div></div>
+</div></div>
+
+<div class="top"><h1>🔥 TikPyn</h1><div class="small" id="who"></div><div class="small" id="minsShow"></div>
+<div class="nav"><button class="g" onclick="sec('connect')">1-2-3 Connect</button><button class="k" onclick="sec('feed')">🔥 Feed</button><button class="k" onclick="sec('live')">🔴 Live</button><button class="k" onclick="sec('chat')">💬 Chat</button></div>
+<div class="nav" style="margin-top:6px"><button class="k" onclick="sec('profile')">👤 Profile</button><button class="k" onclick="sec('creators')">📱 Providers</button><button class="k" onclick="sec('balance')">💰 Wallet</button><button class="k hidden" id="adminBtn" onclick="sec('admin')">🔐 Admin Portal</button></div>
+<div class="nav" style="margin-top:6px"><button class="k" onclick="stopVoice()">🔇 Stop</button><button class="k" onclick="sec('connect')">↩ Return</button><button class="k" onclick="lock()">🔒 Lock</button><button class="k" onclick="explain('connect')">🔊 Help</button></div></div>
+
+<div id="connectS"><div class="card2"><h2 style="text-align:center">Easy as 1-2-3</h2>
+<p><span class="step">1</span> <b>Enter Provider PIN</b></p><input id="connectPin" maxlength="11" inputmode="numeric" oninput="lookupProvider()"><div id="connectProvider"></div>
+<p><span class="step">2</span> <b>Choose connection</b></p><select id="billChoice"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly Flat</option></select>
+<div class="method"><button class="g" onclick="connect123('live')">🔴 Live Show</button><button class="y" onclick="connect123('text')">💬 Text Private</button><button class="g" onclick="connect123('private_video')">🎥 Private Video</button><button class="y" onclick="connect123('cellular')">📱 Cellular</button><button class="k" onclick="connect123('video_view')">📺 Video Viewing</button><button class="k" onclick="openTip(document.getElementById('connectPin').value)">🎁 Tip</button></div>
+<p><span class="step">3</span> <b>System matches PIN and hands off to that provider</b></p><div class="small" id="connectMsg"></div>
+<div class="backGrid"><button class="k" onclick="sec('feed')">↩ RETURN</button><button class="k" onclick="$('connectPin').value='';$('connectProvider').innerHTML=''">✖ CANCEL</button></div></div>
+<div class="card"><h2>Provider Go Live</h2><input id="liveTitle"><button class="r" onclick="goLive()">GO LIVE</button><button class="y" onclick="acceptPrivate()">ACCEPT PRIVATE</button><button class="k hidden" id="endBtn" onclick="endLive()">END LIVE</button>
+<video id="liveVid" autoplay playsinline muted style="width:100%;height:420px;object-fit:cover;display:none;background:#000"></video><div class="small" id="liveMsg"></div></div></div>
+
+<div id="feedS" class="hidden"><button class="g" style="margin:10px;width:calc(100% - 20px)" onclick="loadFeed()">Refresh Feed</button><div id="feed"></div>
+<div class="card2"><h2>📤 Upload Video / Photo</h2><button class="k" onclick="explain('upload')">🔊 How Upload Works</button>
+<label>Click File to Upload Video or Photo</label><input type="file" id="upFile" accept="video/*,image/*" onchange="uploadFilePreview(this)">
+<div id="upPreview"></div>
+<label>OR Paste Video / Photo URL</label><input id="upURL" onchange="urlPreview(this.value)">
+<label>Caption</label><textarea id="upCap"></textarea>
+<button class="g" onclick="uploadPost()">POST TO FEED</button>
+<div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="clearUpload()">✖ CANCEL</button></div><div class="small" id="upMsg"></div></div></div>
+
+<div id="profileS" class="hidden"><div class="card"><h2>👤 My Profile</h2><img id="profImg" class="pic">
+<label>Profile Picture - Click File</label><input type="file" accept="image/*" onchange="fileToData(this,'profPhoto','profImg')">
+<label>OR Picture URL</label><input id="profURL" onchange="urlToPic(this.value,'profPhoto','profImg')">
+<label>Name</label><input id="profName"><label>Bio</label><textarea id="profBio"></textarea><label>WhatsApp</label><input id="profWA">
+<button class="g" onclick="saveProfile()">SAVE PROFILE</button><div class="small" id="profMsg"></div>
+<div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="sec('connect')">✖ CANCEL</button></div></div></div>
+
+<div id="chatS" class="hidden"><div class="card"><h2 id="chatTitle">Private Text</h2><input id="chatTo" maxlength="11"><div class="box" id="chatFeed"></div><input id="chatMsg"><button class="g" onclick="sendChat()">SEND</button><button class="y" onclick="loadChat()">REFRESH</button><div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="$('chatMsg').value=''">✖ CANCEL</button></div></div></div>
+<div id="privateS" class="hidden"><div class="card"><h2>Private Video 1-on-1</h2><div class="small" id="privateWith"></div><video id="privateVid" autoplay playsinline style="width:100%;height:420px;object-fit:cover;background:#000"></video><button class="y" onclick="openTip(privatePin)">TIP</button><div class="backGrid"><button class="k" onclick="sec('connect')">↩ END</button><button class="k" onclick="sec('connect')">✖ CANCEL</button></div></div></div>
+<div id="liveS" class="hidden"><div class="card"><h2>Live Shows</h2><button class="g" onclick="loadLive()">Refresh</button><div id="liveList"></div></div>
+<div class="card hidden" id="watchCard"><h2 id="watchTitle"></h2><video id="watchVid" autoplay playsinline style="width:100%;height:420px;object-fit:cover;background:#000"></video><div id="liveChatOverlay" class="box"></div><input id="liveChatMsg"><button class="y" onclick="sendLiveChat()">LIVE CHAT</button><button class="y" onclick="openTip(watchPin)">TIP</button><div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="sec('connect')">✖ LEAVE</button></div></div></div>
+
+<div id="creatorsS" class="hidden"><div class="card"><h2>📱 Providers / Agents</h2><p class="small">Tap provider. Their PIN fills in automatically for 1-2-3 hand-off.</p><button class="y" onclick="loadAgents()">Refresh Providers</button><div id="agentList"></div>
+<div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="sec('connect')">✖ CANCEL</button></div></div>
+<div class="card"><h2>Become Provider - Add My Picture</h2><img id="agImg" class="pic">
+<label>Provider Picture File</label><input type="file" accept="image/*" onchange="fileToData(this,'agPhoto','agImg')">
+<label>OR Picture URL</label><input onchange="urlToPic(this.value,'agPhoto','agImg')">
+<label>Name</label><input id="agName"><label>WhatsApp / Cellular</label><input id="agWA"><label>Per Minute</label><input id="agPrice" type="number" value="50">
+<button class="g" onclick="become()">SAVE ME AS PROVIDER WITH MY PIN</button><div class="small" id="agMsg"></div></div></div>
+
+<div id="tipS" class="hidden"><div class="card2"><h2>Tip Minutes = Cash</h2><input id="tipTo" maxlength="11"><input id="tipMins" type="number" value="100" oninput="tipCalc()"><div class="small" id="tipCalcShow"></div><input id="tip4" maxlength="4"><button class="g" onclick="tipFromPin()">TIP FROM PIN</button><button class="cash" onclick="tipCashApp()">Pay with CashApp</button><div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="sec('connect')">✖ CANCEL</button></div><div class="small" id="tipMsg"></div></div></div>
+<div id="balanceS" class="hidden"><div class="card"><h2>Wallet</h2><div class="small" id="balShow"></div><div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="sec('connect')">✖ CANCEL</button></div></div></div>
+<div id="tipsS" class="hidden"><div class="card"><h2>My Tips</h2><div class="small" id="myTipsShow"></div><button class="y" onclick="loadMyTips()">REFRESH</button></div></div>
+
+<div id="adminS" class="hidden">
+<div class="card2"><h2>📌 Assign 11-Digit PIN to Specific Provider</h2>
+<p class="small">This is how system knows hand-off. PIN entered by caller matches provider below, calls/text/live divert to them.</p>
+<img id="assignImg" class="pic">
+<label>Provider Name</label><input id="asName">
+<label>Provider Picture - Click File</label><input type="file" accept="image/*" onchange="fileToData(this,'assignPhoto','assignImg')">
+<label>OR Picture URL</label><input id="asPhotoURL" onchange="urlToPic(this.value,'assignPhoto','assignImg')">
+<label>WhatsApp / Cellular Number for Hand-off</label><input id="asWA">
+<label>Platform</label><select id="asPlatform"><option value="tiktok">TikPyn Live</option><option value="whatsapp">WhatsApp</option><option value="cellular">Cellular</option><option value="telegram">Telegram</option></select>
+<label>Per Minute $</label><input id="asPerMin" type="number" value="50">
+<label>Per Use $</label><input id="asPerUse" type="number" value="100">
+<label>Monthly $</label><input id="asMonthly" type="number" value="500">
+<label>Existing PIN to Assign (leave blank to generate new)</label><input id="asPin" maxlength="11" inputmode="numeric">
+<button class="g" onclick="assignProvider(true)">🎲 GENERATE & ASSIGN NEW PIN TO THIS PROVIDER</button>
+<button class="y" onclick="assignProvider(false)">📌 ASSIGN PIN TYPED ABOVE TO THIS PROVIDER</button>
+<div class="box" id="assignOut">Assigned provider PIN will show here. Give PIN + PAY PIN to provider only.</div>
+<div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="clearAssign()">✖ CANCEL</button></div>
+</div>
+<div class="card"><h2>🔐 Admin Portal</h2>
+<h3>All Providers & Their PINs</h3><button class="y" onclick="loadAgentsAdmin()">LOAD PROVIDERS</button><div id="adminAgentList"></div>
+<h3>Generate PINs</h3><input id="genCount" type="number" value="10"><input id="genBal" type="number" value="0"><input id="genMins" type="number" value="20000">
+<select id="genBill"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly</option></select>
+<input id="genPerMin" type="number" value="50"><input id="genPerUse" type="number" value="100"><input id="genMonthly" type="number" value="500">
+<button class="g" onclick="genPins()">GENERATE PINs</button><button class="k" onclick="loadPins()">LOAD PINs</button><div class="box" id="genList"></div>
+<h3>Vouchers</h3><input id="vCount" type="number" value="10"><input id="vAmt" type="number" value="500"><button class="y" onclick="genVouchers()">GENERATE VOUCHERS</button><div class="box" id="vList"></div>
+<h3>Recharge</h3><input id="rchPin" maxlength="11"><input id="rchAmt" type="number"><input id="rchMins" type="number" value="1000"><button class="g" onclick="recharge()">ADD FUNDS</button><div class="small" id="rchMsg"></div>
+<h3>Tips / Alerts</h3><button class="y" onclick="loadAdminTips()">TIPS</button><div class="box" id="adminTips"></div><button class="y" onclick="loadAlerts()">ALERTS</button><div class="box" id="adminAlerts"></div>
+<div class="backGrid"><button class="k" onclick="sec('connect')">↩ RETURN</button><button class="k" onclick="lock()">✖ LOCK</button></div>
+</div></div>
+
+<script>
+var U="https://nmylpidutfqejucleuds.supabase.co",K="sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp",MASTER_PIN="19544168458",TIP_RATE=.05,CASHAPP="https://cash.app/$Sellous1";
+var cur=null,myPin='',admin=false,myLive=null,watchId=null,watchPin='',privatePin='',minsLeft=0,timer=null,secCount=0,courtesy=false,warned10=false;
+var dataStore={joinPhoto:'',profPhoto:'',agPhoto:'',assignPhoto:'',upData:''};
+var EXPLAIN={connect:"One enter provider PIN, two tap connection, three system matches PIN to provider and hands off.",feed:"Feed scroll hearts tip.",live:"Group live by provider PIN.",chat:"Private text to provider PIN.",private:"Private video one on one.",tip:"Tip minutes cash.",upload:"Upload by clicking file for video or photo, or paste URL. Provider picture same way.",wallet:"Wallet warning courtesy minutes.",join:"Join ten dollars twelve months."};
+function $(i){return document.getElementById(i)}function show(i){$(i).classList.remove('hidden')}function hide(i){$(i).classList.add('hidden')}
+function speak(t){stopVoice();try{speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}function stopVoice(){try{speechSynthesis.cancel()}catch(e){}}
+function explain(k){var t=EXPLAIN[k]||EXPLAIN.connect;$('explainText').innerHTML='<b>'+k+'</b><br><br>'+t;speak(t)}
+function fileToData(input,key,imgId){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){dataStore[key]=e.target.result;var img=$(imgId);img.src=dataStore[key];img.style.display='block'};r.readAsDataURL(f)}
+function urlToPic(url,key,imgId){dataStore[key]=url;var img=$(imgId);img.src=url;img.style.display='block'}
+function uploadFilePreview(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){dataStore.upData=e.target.result;$('upPreview').innerHTML=f.type.startsWith('video')?'<video controls src="'+dataStore.upData+'" style="width:100%"></video>':'<img src="'+dataStore.upData+'" style="width:100%">'};r.readAsDataURL(f)}
+function urlPreview(url){dataStore.upData='';$('upPreview').innerHTML='<video controls src="'+url+'" style="width:100%"></video><img src="'+url+'" style="width:100%" onerror="this.style.display=\'none\'">'}
+function clearUpload(){$('upURL').value='';$('upCap').value='';$('upPreview').innerHTML='';dataStore.upData=''}
+function H(){return{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'}}
+async function G(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{headers:H()});if(!r.ok)throw 0;return r.json()}
+async function P(t,b){var r=await fetch(U+'/rest/v1/'+t,{method:'POST',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw await r.text();return r.json()}
+async function PA(t,q,b){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()}
+async function getPin(p){try{var d=await G('pins','pin11=eq.'+p+'&select=*');return d[0]||null}catch(e){return null}}
+async function getAgentByPin(p){try{var d=await G('agents','pin11=eq.'+p+'&select=*');return d[0]||null}catch(e){return null}}
+function cleanWA(n){var d=String(n||'').replace(/[^0-9]/g,'');if(d.length==10)d='1876'+d;return d}
+async function makeAlert(w,pin,ph,msg){try{await P('tikpyn_alerts',{to_who:w,to_pin:pin||'',phone:cleanWA(ph||''),message:msg})}catch(e){}}
+function sec(s){if(!myPin){$('gate').style.display='block';return}if(s=='admin'&&!admin)return alert('Master PIN only');['connectS','feedS','chatS','privateS','liveS','balanceS','creatorsS','adminS','tipsS','tipS','profileS'].forEach(function(i){$(i).classList.add('hidden')});$({connect:'connectS',feed:'feedS',chat:'chatS',private:'privateS',live:'liveS',balance:'balanceS',creators:'creatorsS',admin:'adminS',tips:'tipsS',tip:'tipS',profile:'profileS'}[s]).classList.remove('hidden');if(s=='feed')loadFeed();if(s=='live')loadLive();if(s=='creators')loadAgents();if(s=='chat')loadChat();if(s=='admin')loadAgentsAdmin()}
+function lock(){stopVoice();clearInterval(timer);myPin='';admin=false;$('adminBtn').classList.add('hidden');$('gate').style.display='block'}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}function mk4(){return String(Math.floor(1000+Math.random()*9000))}function exp12(){var d=new Date();d.setMonth(d.getMonth()+12);return d.toISOString()}
+async function unlock(){var p=$('pinIn').value.trim();if(p===MASTER_PIN){admin=true;myPin=p;cur=await getPin(p)||{name:'Admin Master',bal:100000,mins:999999,pin4:'1958'};minsLeft=999999;$('gate').style.display='none';$('who').textContent='Admin Master';$('adminBtn').classList.remove('hidden');sec('admin');speak('Admin Portal open. Assign provider PIN at top.');return}var r=await getPin(p);if(!r){$('gateMsg').innerHTML='<span class="bad">Invalid PIN</span>';return}cur=r;myPin=p;minsLeft=Number(r.mins||0);$('gate').style.display='none';$('who').textContent=r.name;sec('connect');speak('Welcome '+r.name)}
+async function joinNow(){var p=mk11(),p4=mk4(),photo=dataStore.joinPhoto||$('joinPhotoURL').value;await P('pins',{pin11:p,pin4:p4,name:$('rName').value,wa:cleanWA($('rWA').value),email:$('rEmail').value,photo:photo,bal:0,mins:20000,expires_at:exp12(),rate_per_min:50,rate_per_use:100,monthly_flat:500});$('joinMsg').innerHTML='<span class="ok">PIN '+p+' PAY '+p4+'</span>';$('pinIn').value=p}
+async function lookupProvider(){var pp=$('connectPin').value.trim();if(pp.length!=11){$('connectProvider').innerHTML='';return}var prov=await getPin(pp),ag=await getAgentByPin(pp);if(!prov&&!ag){$('connectProvider').innerHTML='<span class="bad">PIN not assigned to any provider</span>';return}var name=ag?(ag.display_name||ag.name):prov.name,photo=ag?ag.photo:(prov?prov.photo:''),wa=ag?(ag.wa||ag.phone):(prov?prov.wa:'');$('connectProvider').innerHTML='<div class="agentRow">'+(photo?'<img src="'+photo+'">':'<div style="font-size:40px">👤</div>')+'<div><b>'+name+'</b><br><span class="small">Provider PIN matched. Hand-off ready.</span></div></div>'}
+async function charge(choice){if(admin)return true;var r=await getPin(myPin);if(choice=='per_use'){var a=Number(r.rate_per_use||100);if(Number(r.bal)<a)return alert('Balance low'),false;await PA('pins','pin11=eq.'+myPin,{bal:Number(r.bal)-a})}else if(choice=='monthly'){var m=Number(r.monthly_flat||500);if(r.billing_choice!='monthly_paid'){if(Number(r.bal)<m)return alert('Balance low'),false;await PA('pins','pin11=eq.'+myPin,{bal:Number(r.bal)-m,billing_choice:'monthly_paid'})}}return true}
+async function connect123(method){var pp=$('connectPin').value.trim();if(pp.length!=11)return alert('Enter provider PIN');var prov=await getPin(pp),ag=await getAgentByPin(pp);if(!prov&&!ag)return alert('PIN not assigned');var name=ag?(ag.display_name||ag.name):prov.name,wa=ag?(ag.wa||ag.phone):prov.wa;if(!await charge($('billChoice').value))return;$('connectMsg').innerHTML='<span class="ok">PIN matched '+name+'. Handing off via '+method+'...</span>';speak('Connecting to '+name);await makeAlert('provider',pp,wa,'TikPyn '+cur.name+' wants '+method+' with you');
+if(method=='text'){$('chatTo').value=pp;$('chatTitle').textContent='Private Text '+name;sec('chat');loadChat()}
+else if(method=='private_video'){privatePin=pp;$('privateWith').textContent=name;sec('private');startPrivate()}
+else if(method=='cellular'){if(wa)window.location.href='tel:+'+cleanWA(wa);else alert(name+' no cellular number saved in Assign Provider')}
+else{var d=[];try{d=await G('tikpyn_live','host_pin=eq.'+pp+'&is_live=eq.true&select=*&limit=1')}catch(e){}if(d.length)joinLive(d[0].id,pp,name);else $('connectMsg').innerHTML='<span class="bad">'+name+' not live. Alert sent to '+(wa||'provider')+'</span>'}}
+async function assignProvider(generateNew){
+  if(!admin)return alert('Master PIN only');
+  var name=$('asName').value.trim();if(!name)return alert('Type provider name');
+  var photo=dataStore.assignPhoto||$('asPhotoURL').value,wa=cleanWA($('asWA').value);
+  var pin=generateNew?mk11():$('asPin').value.trim();
+  if(pin.length!=11)return alert('Type 11 digit PIN or tap Generate');
+  var existing=await getPin(pin),payPin=existing?existing.pin4:mk4();
+  if(existing){await PA('pins','pin11=eq.'+pin,{name:name,work:'PROVIDER',wa:wa,photo:photo,rate_per_min:parseFloat($('asPerMin').value),rate_per_use:parseFloat($('asPerUse').value),monthly_flat:parseFloat($('asMonthly').value),expires_at:exp12()})}
+  else{await P('pins',{pin11:pin,pin4:payPin,name:name,work:'PROVIDER',wa:wa,photo:photo,bal:0,mins:20000,expires_at:exp12(),rate_per_min:parseFloat($('asPerMin').value),rate_per_use:parseFloat($('asPerUse').value),monthly_flat:parseFloat($('asMonthly').value),billing_type:'per_minute'})}
+  var ag=await getAgentByPin(pin);
+  var agentData={name:name,display_name:name,pin11:pin,photo:photo,wa:wa,phone:wa,platform:$('asPlatform').value,price_per_min:parseFloat($('asPerMin').value),active:true};
+  if(ag){await PA('agents','pin11=eq.'+pin,agentData)}else{await P('agents',agentData)}
+  $('asPin').value=pin;
+  $('assignOut').innerHTML='<b>✅ ASSIGNED</b><br>'+(photo?'<img src="'+photo+'" style="width:80px;height:80px;border-radius:50%"><br>':'')+'Provider: <b>'+name+'</b><br>Provider PIN: <b>'+pin+'</b><br>PAY PIN: <b>'+payPin+'</b><br>WhatsApp/Cellular: '+wa+'<br><span class="small">Caller enters '+pin+' in 1-2-3, system hands off to '+name+'.</span>';
+  speak('Assigned. '+name+' provider PIN is ready.');
+  loadAgentsAdmin();
+}
+function clearAssign(){$('asName').value='';$('asWA').value='';$('asPin').value='';$('assignOut').textContent='Cleared'}
+async function loadAgents(){try{var d=await G('agents','select=*&active=eq.true');$('agentList').innerHTML=d.map(function(a){return '<div class="agentRow">'+(a.photo?'<img src="'+a.photo+'">':'<div style="font-size:40px">👤</div>')+'<div style="flex:1"><b>'+(a.display_name||a.name)+'</b><br><span class="small">PIN '+(a.pin11||'-')+'</span><button class="g" onclick="document.getElementById(\'connectPin\').value=\''+a.pin11+'\';sec(\'connect\');lookupProvider()">CONNECT 1-2-3</button></div></div>'}).join('')||'No providers assigned yet'}catch(e){$('agentList').textContent='Run SQL'}}
+async function loadAgentsAdmin(){try{var d=await G('agents','select=*');$('adminAgentList').innerHTML=d.map(function(a){return '<div class="agentRow">'+(a.photo?'<img src="'+a.photo+'">':'👤')+'<div><b>'+(a.display_name||a.name)+'</b><br>PIN '+(a.pin11||'-')+'<br>'+(a.wa||a.phone||'')+'</div></div>'}).join('')}catch(e){}}
+async function become(){var photo=dataStore.agPhoto;await P('agents',{name:$('agName').value,display_name:$('agName').value,pin11:myPin,photo:photo,wa:cleanWA($('agWA').value),phone:cleanWA($('agWA').value),platform:'tiktok',price_per_min:parseFloat($('agPrice').value),active:true});await PA('pins','pin11=eq.'+myPin,{photo:photo,wa:cleanWA($('agWA').value)});$('agMsg').innerHTML='<span class="ok">Saved. Your PIN '+myPin+' now hands off to you.</span>'}
+async function saveProfile(){var photo=dataStore.profPhoto||$('profURL').value;try{await P('profiles',{pin11:myPin,display_name:$('profName').value,bio:$('profBio').value,photo:photo})}catch(e){await PA('profiles','pin11=eq.'+myPin,{display_name:$('profName').value,bio:$('profBio').value,photo:photo})}await PA('pins','pin11=eq.'+myPin,{photo:photo,wa:cleanWA($('profWA').value)});$('profMsg').textContent='Saved'}
+async function loadFeed(){try{var d=await G('tiktok_posts','select=*&order=created_at.desc&limit=50');$('feed').innerHTML=d.length?d.map(function(p){return '<div class="tk"><video controls src="'+p.video_url+'"></video><div class="ov"><b>'+p.author_name+'</b><br>'+(p.caption||'')+'<button class="y" onclick="document.getElementById(\'connectPin\').value=\''+p.pin11+'\';sec(\'connect\');lookupProvider()">CONNECT</button></div></div>'}).join(''):'<div class="tk"><video controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video></div>'}catch(e){}}
+async function uploadPost(){var url=$('upURL').value.trim()||dataStore.upData;if(!url)return alert('Click file or paste URL');if(url.length>800000&&url.startsWith('data:'))alert('File large, posting may be slow. URL is better for big video.');await P('tiktok_posts',{pin11:myPin,author_name:cur.name,video_url:url,caption:$('upCap').value,likes:0});$('upMsg').textContent='Posted';loadFeed()}
+async function sendChat(){await P('tikpyn_chat',{from_pin:myPin,to_pin:$('chatTo').value,from_name:cur.name,msg:$('chatMsg').value});$('chatMsg').value='';loadChat()}
+async function loadChat(){try{var d=await G('tikpyn_chat','select=*&order=created_at.asc&limit=100'),t=$('chatTo').value;d=d.filter(function(c){return (c.from_pin==myPin&&c.to_pin==t)||(c.from_pin==t&&c.to_pin==myPin)});$('chatFeed').innerHTML=d.map(function(c){return '<b>'+c.from_name+':</b> '+c.msg+'<br>'}).join('')}catch(e){}}
+async function startPrivate(){try{var s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('privateVid').srcObject=s}catch(e){alert('Allow camera')}}
+async function acceptPrivate(){sec('private');startPrivate()}
+async function goLive(){try{var s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('liveVid').style.display='block';$('liveVid').srcObject=s;var r=await P('tikpyn_live',{host_pin:myPin,provider_pin:myPin,host_name:cur.name,title:$('liveTitle').value||'Live',is_live:true});myLive=r[0].id;$('endBtn').classList.remove('hidden');$('liveMsg').textContent='LIVE PIN '+myPin}catch(e){alert('Allow camera')}}
+async function endLive(){await PA('tikpyn_live','id=eq.'+myLive,{is_live:false});myLive=null}
+async function loadLive(){try{var d=await G('tikpyn_live','is_live=eq.true&select=*');$('liveList').innerHTML=d.map(function(l){return '<div class="row">'+l.host_name+' '+l.host_pin+'</div>'}).join('')||'No live'}catch(e){}}
+async function joinLive(id,pin,name){sec('live');watchId=id;watchPin=pin;$('watchCard').classList.remove('hidden');$('watchTitle').textContent=name;try{var s=await navigator.mediaDevices.getUserMedia({video:true});$('watchVid').srcObject=s}catch(e){}}
+async function sendLiveChat(){await P('tikpyn_live_chat',{live_id:watchId||myLive,from_pin:myPin,from_name:cur.name,msg:$('liveChatMsg').value});$('liveChatMsg').value=''}
+function openTip(pin){sec('tip');$('tipTo').value=pin||'';tipCalc()}
+function tipCalc(){var m=parseInt($('tipMins').value)||0;$('tipCalcShow').textContent=m+' = $'+(m*TIP_RATE).toFixed(2);return m}
+async function tipFromPin(){var prov=await getPin($('tipTo').value),mins=tipCalc();await P('tikpyn_tips',{from_pin:myPin,from_name:cur.name,to_pin:$('tipTo').value,to_name:prov.name,minutes:mins,cash_value:mins*TIP_RATE,pay_method:'PIN',status:'completed'});$('tipMsg').textContent='Sent'}
+function tipCashApp(){window.open(CASHAPP+'/'+(tipCalc()*TIP_RATE).toFixed(2),'_blank')}
+async function loadMyTips(){var r=await getPin(myPin);$('myTipsShow').textContent='Mins '+(r?r.tip_minutes_earned||0:0)}
+async function genPins(){var out=[];for(var i=0;i<parseInt($('genCount').value);i++){var p=mk11(),p4=mk4();await P('pins',{pin11:p,pin4:p4,name:'TIKPYN',bal:parseFloat($('genBal').value)||0,mins:parseInt($('genMins').value)||20000,expires_at:exp12(),billing_type:$('genBill').value,rate_per_min:parseFloat($('genPerMin').value),rate_per_use:parseFloat($('genPerUse').value),monthly_flat:parseFloat($('genMonthly').value)});out.push(p+' / '+p4)}$('genList').innerHTML=out.join('<br>')}
+async function loadPins(){var d=await G('pins','select=*&limit=200');$('genList').innerHTML=d.map(function(r){return '<div class="row">'+r.pin11+' / '+r.pin4+' '+r.name+'</div>'}).join('')}
+async function genVouchers(){var out=[];for(var i=0;i<parseInt($('vCount').value);i++){var s='VCH-'+Math.random().toString(36).slice(2,6).toUpperCase();await P('vouchers',{serial:s,denomination:parseFloat($('vAmt').value),status:'UNUSED'});out.push(s)}$('vList').innerHTML=out.join('<br>')}
+async function recharge(){var r=await getPin($('rchPin').value);await PA('pins','pin11=eq.'+r.pin11,{bal:Number(r.bal)+parseFloat($('rchAmt').value||0),mins:Number(r.mins||0)+parseInt($('rchMins').value||0),expires_at:exp12()});$('rchMsg').textContent='Done'}
+async function loadAdminTips(){var d=await G('tikpyn_tips','select=*');$('adminTips').innerHTML=d.map(function(t){return '<div class="row">'+t.to_name+' '+t.minutes+'</div>'}).join('')}
+async function loadAlerts(){var d=await G('tikpyn_alerts','select=*&order=created_at.desc');$('adminAlerts').innerHTML=d.map(function(a){return '<div class="row">'+a.message+'</div>'}).join('')}
+setInterval(function(){if(myPin&&!$('chatS').classList.contains('hidden'))loadChat()},8000);
+</script></body></html>
