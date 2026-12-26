@@ -1,0 +1,387 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TikPyn</title><style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial}
+button{border:0;border-radius:12px;font-weight:bold;cursor:pointer}
+.g{background:#FE2C55;color:#fff}.y{background:#25F4EE;color:#000}.k{background:#222;color:#fff;border:2px solid #FE2C55}.wa{background:#25D366;color:#000}.tg{background:#229ED9;color:#fff}.snap{background:#FFFC00;color:#000}.ig{background:#E1306C;color:#fff}.msg{background:#0084FF;color:#fff}.cell{background:#00D632;color:#000}
+.hidden{display:none!important}.small{font-size:12px;color:#ccc;text-align:center;line-height:1.5}.bad{color:#FE2C55}.ok{color:#25F4EE}
+input,textarea,select{width:100%;padding:14px;margin-top:8px;border:2px solid #FE2C55;border-radius:12px;background:#111;color:#fff;font-size:16px}
+label{color:#25F4EE;font-size:13px;font-weight:bold;display:block;margin-top:12px}
+.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:center;gap:22px;padding:14px;background:linear-gradient(rgba(0,0,0,.75),transparent);font-weight:bold}
+.top span{opacity:.75;cursor:pointer}.top span.active{opacity:1;border-bottom:3px solid #fff;padding-bottom:4px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#000;border-top:1px solid #222;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;padding:8px 4px;text-align:center;font-size:11px}
+.bottom div{cursor:pointer}.bottom b{display:block;font-size:22px}.plus{background:linear-gradient(90deg,#25F4EE 50%,#FE2C55 50%);color:#000;border-radius:10px;width:48px;margin:auto}
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}.post{height:100vh;scroll-snap-align:start;position:relative}.post video{width:100%;height:100%;object-fit:cover}
+.ov{position:absolute;left:12px;right:86px;bottom:86px;text-shadow:0 1px 4px #000}
+.actions{position:absolute;right:10px;bottom:96px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:12px}.actions div{cursor:pointer}.actions b{display:block;font-size:34px}
+.page{padding:64px 12px 92px;min-height:100vh}.card{background:#111;border:2px solid #FE2C55;border-radius:16px;padding:16px;margin:12px 0}.card2{background:#111;border:3px solid #25F4EE;border-radius:18px;padding:16px;margin:12px 0}
+.quick{background:linear-gradient(135deg,#FE2C55,#25F4EE);color:#000;font-size:20px;padding:20px;width:100%}.wide{width:100%;padding:14px;margin-top:10px;font-size:16px}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:8px}.method button{padding:14px 6px}
+.liveGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.liveCard{position:relative;border-radius:14px;overflow:hidden;background:#222;min-height:240px;cursor:pointer}
+.liveCard video{width:100%;height:240px;object-fit:cover}.liveBadge{position:absolute;top:8px;left:8px;background:#FE2C55;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:bold}
+.liveInfo{position:absolute;left:8px;bottom:8px}
+.agentRow{display:flex;gap:12px;background:#181818;border-radius:14px;padding:12px;margin-top:10px}.agentRow img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.box{background:#000;border:1px solid #FE2C55;border-radius:12px;padding:10px;max-height:320px;overflow:auto;font-size:13px}.row{background:#222;border-radius:10px;padding:10px;margin-top:8px}
+.pic{width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #FE2C55;display:none;margin:auto}
+#pinModal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+#pinBox{background:#111;border:3px solid #FE2C55;border-radius:20px;padding:20px;width:100%;max-width:440px;text-align:center}
+#graceBar{position:fixed;top:52px;left:10px;right:10px;z-index:60;background:#25F4EE;color:#000;border-radius:12px;padding:10px;text-align:center;font-weight:bold;display:none}
+</style></head><body>
+<div id="graceBar"></div>
+<div class="top"><span id="tabFollowing" onclick="sec('creators')">Following</span><span id="tabFeed" class="active" onclick="sec('feed')">For You</span><span id="tabLive" onclick="sec('live')">LIVE</span></div>
+
+<div id="feedS"><div class="feed" id="feed"></div></div>
+<div id="liveS" class="hidden"><div class="page"><h2>🔴 LIVE Rooms</h2><div class="liveGrid" id="liveGrid"></div>
+<div id="watchBox" class="hidden"><h3 id="watchTitle"></h3><video id="watchVid" autoplay playsinline controls style="width:100%;height:62vh;object-fit:cover;background:#000"></video>
+<input id="liveComment" placeholder="Comment..."><button class="y wide" onclick="sendLiveChat()">Comment</button>
+<button class="g wide" onclick="openTip(watchPin)">🎁 Gift</button></div></div></div>
+<div id="creatorsS" class="hidden"><div class="page"><h2>Discover</h2><div id="agentList"></div></div></div>
+<div id="postS" class="hidden"><div class="page"><div class="card2"><h2>Upload</h2><input type="file" accept="video/*,image/*" onchange="uploadPreview(this)"><div id="upPreview"></div><input id="upURL" placeholder="OR URL"><textarea id="upCap"></textarea><button class="g wide" onclick="uploadPost()">Post</button></div></div></div>
+<div id="chatS" class="hidden"><div class="page"><div class="card"><h2 id="chatTitle">Private Text Room</h2><div class="box" id="chatFeed"></div><input id="chatMsg"><button class="g wide" onclick="sendChat()">Send</button></div></div></div>
+
+<div id="profileS" class="hidden"><div class="page">
+<div style="text-align:center"><div style="font-size:72px">👤</div><h2 id="profileName">Guest</h2><p class="small" id="profileSub">Watch free. One PIN for Private Rooms and hand-off.</p></div>
+<div class="card2"><h3>⚡ Quick Connect to My Agent</h3>
+<label>Your One 11-Digit PIN</label><input id="qcPin" maxlength="11" inputmode="numeric" style="text-align:center;font-size:22px" autocomplete="off">
+<label>Charging - as set by Admin/Provider</label>
+<select id="qcBill"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly Flat</option></select>
+<p class="small">45-second grace period on all PINs before charging starts.</p>
+<button class="quick" onclick="quickConnect()">⚡ QUICK CONNECT</button>
+<button class="k wide" onclick="unlockOnly()">Unlock PIN</button>
+<div class="small" id="qcMsg"></div><div id="myAgentBox"></div><div id="myAgentCallBtns"></div></div>
+
+<div class="card"><h3>Wallet</h3><div class="box" id="balShow">No PIN unlocked</div>
+<input id="rchSelfAmt" type="number" value="10"><button class="cell wide" onclick="window.open(CASHAPP+'/'+document.getElementById('rchSelfAmt').value,'_blank')">Add Funds</button></div>
+
+<div class="card2"><h3>Easy Registration</h3><img id="regImg" class="pic">
+<label>Name</label><input id="regName"><label>Picture File</label><input type="file" accept="image/*" onchange="fileToData(this,'regPhoto','regImg')">
+<label>OR Picture URL</label><input id="regPhotoURL" onchange="urlToPic(this.value,'regPhoto','regImg')">
+<label>WhatsApp</label><input id="regWA"><label>Cellular</label><input id="regCell">
+<label>Telegram</label><input id="regTG"><label>Snapchat</label><input id="regSnap">
+<label>Instagram</label><input id="regIG"><label>Messenger Username</label><input id="regMSG">
+<label>Type</label><select id="regType"><option value="customer">Customer</option><option value="provider">Provider / Agent</option></select>
+<label>My Agent</label><select id="regAgentSelect"></select>
+<button class="y wide" onclick="loadAgentDropdown('regAgentSelect')">Load Agents</button>
+<button class="g wide" onclick="easyRegister()">Create My One PIN</button><div class="box" id="regOut"></div></div>
+
+<button class="k wide hidden" id="adminBtn" onclick="sec('admin')">🔐 Admin Portal</button>
+<button class="k wide" onclick="lock()">Lock PIN</button>
+</div></div>
+
+<div id="privateS" class="hidden"><div class="page"><h2>🔐 Paid Private Room</h2><p class="small" id="privateWith"></p><p class="small ok" id="sessionTimer"></p>
+<video id="privateVid" autoplay playsinline style="width:100%;height:62vh;object-fit:cover;background:#000"></video>
+<div class="method"><button class="g" onclick="openTip(privatePin)">🎁 Gift</button><button class="k" onclick="endSession()">End Room</button></div></div></div>
+
+<div id="tipS" class="hidden"><div class="page"><div class="card2"><h2>🎁 Gift</h2><input id="tipMins" type="number" value="100"><input id="tip4" maxlength="4" placeholder="PAY PIN"><button class="g wide" onclick="tipFromPin()">Send Gift</button><div class="small" id="tipMsg"></div><button class="k wide" onclick="sec('feed')">Return</button></div></div></div>
+
+<div id="adminS" class="hidden"><div class="page">
+<div class="card2"><h2>Assign Agent + Rates + Hand-off</h2><img id="assignImg" class="pic">
+<label>Name</label><input id="asName"><label>Picture File</label><input type="file" accept="image/*" onchange="fileToData(this,'assignPhoto','assignImg')">
+<label>WhatsApp</label><input id="asWA"><label>Cellular</label><input id="asCell">
+<label>Telegram</label><input id="asTG"><label>Snapchat</label><input id="asSnap">
+<label>Instagram</label><input id="asIG"><label>Messenger</label><input id="asMSG">
+<label>Preferred Hand-off</label><select id="asMethod">
+<option value="private_room">TikPyn Private Room</option><option value="text">TikPyn Text Room</option><option value="live">TikPyn Live Room</option>
+<option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option><option value="snapchat">Snapchat</option>
+<option value="instagram">Instagram</option><option value="messenger">Messenger</option><option value="cellular">Cellular</option></select>
+<label>Charging Type Set By Admin/Provider</label>
+<select id="asBill"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly Flat</option></select>
+<label>Per Minute $</label><input id="asPerMin" type="number" value="1">
+<label>Per Use $</label><input id="asPerUse" type="number" value="10">
+<label>Monthly $</label><input id="asMonthly" type="number" value="50">
+<button class="g wide" onclick="assignProvider()">Generate Agent PIN</button><div class="box" id="assignOut"></div></div>
+
+<div class="card2"><h2>Customer PINs for Agent</h2>
+<select id="custAgentSelect"></select><button class="y wide" onclick="loadAgentDropdown('custAgentSelect')">Load Agents</button>
+<input id="custName" value="CUSTOMER"><input id="custCount" type="number" value="10">
+<label>Balance $</label><input id="custBal" type="number" value="100"><label>Minutes</label><input id="custMins" type="number" value="1000">
+<label>Charging</label><select id="custBill"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly</option></select>
+<label>Per Minute / Per Use / Monthly</label><input id="custPerMin" type="number" value="1"><input id="custPerUse" type="number" value="10"><input id="custMonthly" type="number" value="50">
+<button class="g wide" onclick="genCustomers()">Generate Customer PINs</button><div class="box" id="custList"></div></div>
+
+<div class="card"><button class="k wide" onclick="loadPins()">All PINs</button><div class="box" id="genList"></div>
+<input id="rchPin" maxlength="11" placeholder="PIN"><input id="rchAmt" type="number" placeholder="$"><input id="rchMins" type="number" value="1000">
+<button class="g wide" onclick="recharge()">Add Funds</button>
+<button class="y wide" onclick="goLive()">Agent Go Live</button><video id="liveVid" autoplay playsinline muted style="width:100%;height:300px;object-fit:cover;display:none;background:#000"></video></div>
+</div></div>
+
+<div class="bottom">
+<div onclick="sec('feed')"><b>🏠</b>Home</div><div onclick="sec('creators')"><b>🧭</b>Discover</div>
+<div onclick="gate('Posting',function(){sec('post')})"><b class="plus">+</b></div>
+<div onclick="gate('Inbox',function(){sec('chat')})"><b>💬</b>Inbox</div>
+<div onclick="sec('profile')"><b>👤</b>Profile</div></div>
+
+<div id="pinModal"><div id="pinBox"><h2 id="pinModalTitle">PIN Required</h2>
+<p class="small">Watching free. Paid rooms/hand-off use One PIN. 45-sec grace included.</p>
+<input id="modalPin" maxlength="11" inputmode="numeric" style="text-align:center;font-size:22px" autocomplete="off">
+<button class="quick" onclick="modalUnlock()">Unlock & Continue</button>
+<button class="y wide" onclick="closePinModal();sec('profile')">Register</button>
+<button class="k wide" onclick="closePinModal()">Cancel</button><div class="small" id="modalMsg"></div></div></div>
+
+<script>
+try{localStorage.clear();sessionStorage.clear()}catch(e){}
+var U="https://nmylpidutfqejucleuds.supabase.co",K="sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp";
+var MASTER_PIN="19544168458",MASTER_BAL=5000000,GRACE_SECONDS=45,TIP_RATE=.05,CASHAPP="https://cash.app/$Sellous1";
+var cur=null,myPin='',admin=false,myLive=null,watchId=null,watchPin='',privatePin='',chatToPin='',tipToPin='',minsLeft=0,pendingAction=null;
+var session={agentPin:'',method:'',bill:'per_minute',ratePerMin:1,seconds:0,graceUsed:false,endGrace:false,timer:null};
+var dataStore={regPhoto:'',assignPhoto:'',upData:''};
+function $(i){return document.getElementById(i)}
+function fileToData(input,key,imgId){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){dataStore[key]=e.target.result;$(imgId).src=dataStore[key];$(imgId).style.display='block'};r.readAsDataURL(f)}
+function urlToPic(url,key,imgId){dataStore[key]=url;$(imgId).src=url;$(imgId).style.display='block'}
+function uploadPreview(input){var f=input.files[0],r=new FileReader();r.onload=function(e){dataStore.upData=e.target.result;$('upPreview').innerHTML='<video controls src="'+dataStore.upData+'" style="width:100%"></video>'};r.readAsDataURL(f)}
+function H(){return{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'}}
+async function G(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{headers:H()});if(!r.ok)throw 0;return r.json()}
+async function P(t,b){var r=await fetch(U+'/rest/v1/'+t,{method:'POST',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw await r.text();return r.json()}
+async function PA(t,q,b){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()}
+async function getPin(p){try{var d=await G('pins','pin11=eq.'+p+'&select=*');return d[0]||null}catch(e){return null}}
+async function getAgent(p){try{var d=await G('agents','pin11=eq.'+p+'&select=*');return d[0]||null}catch(e){return null}}
+function cleanNum(n){var d=String(n||'').replace(/[^0-9]/g,'');if(d.length==10)d='1876'+d;return d}
+function cleanHandle(h){return String(h||'').trim().replace('@','')}
+async function makeAlert(w,pin,ph,msg){try{await P('tikpyn_alerts',{to_who:w,to_pin:pin||'',phone:cleanNum(ph||''),message:msg})}catch(e){}}
+function sec(s){
+  if(s=='admin'&&!admin)return gate('Admin',function(){sec('admin')});
+  ['feedS','liveS','creatorsS','postS','chatS','profileS','privateS','tipS','adminS'].forEach(function(i){$(i).classList.add('hidden')});
+  $({feed:'feedS',live:'liveS',creators:'creatorsS',post:'postS',chat:'chatS',profile:'profileS',private:'privateS',tip:'tipS',admin:'adminS'}[s]).classList.remove('hidden');
+  $('tabFeed').className=s=='feed'?'active':'';$('tabLive').className=s=='live'?'active':'';$('tabFollowing').className=s=='creators'?'active':'';
+  if(s=='feed')loadFeed();if(s=='live')loadLive();if(s=='creators')loadAgents();
+  if(s=='profile'){loadAgentDropdown('regAgentSelect');showMyAgent()}
+  if(s=='admin')loadAgentDropdown('custAgentSelect');
+  window.scrollTo(0,0);
+}
+function gate(action,fn){if(myPin){fn();return}pendingAction=fn;$('pinModalTitle').textContent=action+' - PIN Required';$('pinModal').style.display='flex'}
+function closePinModal(){$('pinModal').style.display='none';pendingAction=null}
+async function modalUnlock(){var v=await verifyPin($('modalPin').value.trim());if(!v.ok){$('modalMsg').innerHTML='<span class="bad">'+v.msg+'</span>';return}$('pinModal').style.display='none';updateProfile();if(pendingAction){var f=pendingAction;pendingAction=null;f()}}
+function lock(){endSession();myPin='';cur=null;admin=false;try{localStorage.clear();sessionStorage.clear()}catch(e){}$('adminBtn').classList.add('hidden');updateProfile();sec('feed')}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}function mk4(){return String(Math.floor(1000+Math.random()*9000))}function exp12(){var d=new Date();d.setMonth(d.getMonth()+12);return d.toISOString()}
+async function verifyPin(p){
+  if(p===MASTER_PIN){
+    admin=true;myPin=p;
+    cur=await getPin(p)||{name:'Admin Master',bal:MASTER_BAL,mins:999999,pin4:'1958',status:'active'};
+    cur.bal=MASTER_BAL;cur.mins=999999;minsLeft=999999;
+    $('adminBtn').classList.remove('hidden');
+    // keep database at $5,000,000
+    try{await PA('pins','pin11=eq.'+MASTER_PIN,{bal:MASTER_BAL,mins:999999,status:'active'})}catch(e){}
+    return{ok:true};
+  }
+  var r=await getPin(p);if(!r)return{ok:false,msg:'PIN invalid'};
+  if(r.status&&r.status!='active')return{ok:false,msg:'PIN not active'};
+  if(r.expires_at&&new Date(r.expires_at)<new Date())return{ok:false,msg:'PIN expired'};
+  cur=r;myPin=p;admin=false;minsLeft=Number(r.mins||0);return{ok:true};
+}
+function updateProfile(){
+  if(!cur){$('profileName').textContent='Guest';$('balShow').textContent='No PIN unlocked';return}
+  $('profileName').textContent=cur.name;
+  $('profileSub').textContent='One PIN '+myPin+' | $'+Number(cur.bal||0).toLocaleString()+' | '+minsLeft+' mins | 45-sec grace';
+  $('balShow').innerHTML=$('profileSub').textContent+'<br>Agent: '+(cur.assigned_agent_name||'-');
+}
+async function unlockOnly(){var v=await verifyPin($('qcPin').value.trim());if(!v.ok){$('qcMsg').textContent=v.msg;return}updateProfile();showMyAgent();if(admin)sec('admin')}
+function ratesFor(customer,provider){
+  // Provider/Admin rates win if provider record has them, else customer rates
+  return{
+    perMin:Number((provider&&provider.rate_per_min)||customer.rate_per_min||1),
+    perUse:Number((provider&&provider.rate_per_use)||customer.rate_per_use||10),
+    monthly:Number((provider&&provider.monthly_flat)||customer.monthly_flat||50),
+    bill:(provider&&provider.billing_type)||customer.billing_type||($('qcBill')?$('qcBill').value:'per_minute')
+  };
+}
+async function startPaidSession(agentPin,method,providerRec){
+  if(admin){
+    session={agentPin:agentPin,method:method,bill:'per_minute',ratePerMin:0,seconds:0,timer:null};
+    showGrace('Admin Master - $5,000,000 active - no deduction');
+    return true;
+  }
+  var customer=await getPin(myPin);cur=customer;minsLeft=Number(customer.mins||0);
+  if(Number(customer.bal)<=0&&minsLeft<=0){alert('Add funds');sec('profile');return false}
+  var rates=ratesFor(customer,providerRec);
+  var bill=$('qcBill')?$('qcBill').value:rates.bill;
+  // Per Use / Monthly: charge AFTER 45-sec grace, so failed hand-off in grace is free
+  session={agentPin:agentPin,method:method,bill:bill,ratePerMin:rates.perMin,perUse:rates.perUse,monthly:rates.monthly,seconds:0,chargedFlat:false,endGrace:false,timer:null};
+  clearInterval(session.timer);
+  showGrace('⏳ 45-second grace period - charging has not started');
+  session.timer=setInterval(async function(){
+    session.seconds++;
+    var left=GRACE_SECONDS-session.seconds;
+    if(session.seconds<=GRACE_SECONDS){
+      showGrace('⏳ Grace period: '+left+' seconds left - no charge yet');
+      if($('sessionTimer'))$('sessionTimer').textContent='Grace '+left+'s | $'+Number(cur.bal).toLocaleString();
+      return;
+    }
+    hideGrace();
+    // first second after grace: flat charges
+    if(!session.chargedFlat&&(session.bill=='per_use'||session.bill=='monthly')){
+      session.chargedFlat=true;
+      var amt=session.bill=='per_use'?session.perUse:session.monthly;
+      if(session.bill=='monthly'&&cur.billing_choice=='monthly_paid')amt=0;
+      if(Number(cur.bal)<amt){startEndGrace();return}
+      cur.bal=Number(cur.bal)-amt;
+      await PA('pins','pin11=eq.'+myPin,{bal:cur.bal,billing_choice:session.bill=='monthly'?'monthly_paid':session.bill});
+      updateProfile();
+    }
+    // per minute: deduct every 60s after grace
+    if(session.bill=='per_minute'&&(session.seconds-GRACE_SECONDS)%60==0){
+      if(Number(cur.bal)<session.ratePerMin||minsLeft<=0){startEndGrace();return}
+      cur.bal=Number(cur.bal)-session.ratePerMin;minsLeft--;
+      await PA('pins','pin11=eq.'+myPin,{bal:cur.bal,mins:Math.max(0,minsLeft),billing_choice:'per_minute'});
+      updateProfile();
+      if(minsLeft==10)alert('10 minutes left');
+    }
+    if($('sessionTimer'))$('sessionTimer').textContent='Paid session '+session.seconds+'s | $'+Number(cur.bal).toLocaleString()+' | '+minsLeft+' mins';
+  },1000);
+  return true;
+}
+function startEndGrace(){
+  if(session.endGrace)return;
+  session.endGrace=true;var left=GRACE_SECONDS;
+  showGrace('⚠️ Funds/minutes finished - 45-second grace to recharge: '+left+'s');
+  var iv=setInterval(function(){
+    left--;showGrace('⚠️ Grace period: '+left+' seconds - recharge in Profile');
+    if(left<=0){clearInterval(iv);endSession();alert('Grace finished. Session ended.');sec('profile')}
+  },1000);
+}
+function showGrace(t){$('graceBar').textContent=t;$('graceBar').style.display='block'}
+function hideGrace(){$('graceBar').style.display='none'}
+function endSession(){if(session.timer)clearInterval(session.timer);session.timer=null;hideGrace();sec('feed')}
+function handlesOf(ag,prov){
+  return{
+    wa:cleanNum((ag&&(ag.whatsapp||ag.wa))||(prov&&(prov.whatsapp||prov.wa))||''),
+    cell:cleanNum((ag&&ag.cellular)||(prov&&prov.cellular)||''),
+    tg:cleanHandle((ag&&ag.telegram)||(prov&&prov.telegram)||''),
+    snap:cleanHandle((ag&&ag.snapchat)||(prov&&prov.snapchat)||''),
+    ig:cleanHandle((ag&&ag.instagram)||(prov&&prov.instagram)||''),
+    msg:cleanHandle((ag&&ag.messenger)||(prov&&prov.messenger)||'')
+  };
+}
+function callButtons(pin,ag,prov){
+  var hnd=handlesOf(ag,prov),h='<div class="method">';
+  h+='<button class="g" onclick="callVia(\''+pin+'\',\'private_room\')">🔐 Private Room</button>';
+  h+='<button class="y" onclick="callVia(\''+pin+'\',\'text\')">💬 Text Room</button>';
+  h+='<button class="g" onclick="callVia(\''+pin+'\',\'live\')">🔴 Live Room</button>';
+  if(hnd.wa)h+='<button class="wa" onclick="callVia(\''+pin+'\',\'whatsapp\')">WhatsApp</button>';
+  if(hnd.tg)h+='<button class="tg" onclick="callVia(\''+pin+'\',\'telegram\')">Telegram</button>';
+  if(hnd.snap)h+='<button class="snap" onclick="callVia(\''+pin+'\',\'snapchat\')">Snapchat</button>';
+  if(hnd.ig)h+='<button class="ig" onclick="callVia(\''+pin+'\',\'instagram\')">Instagram</button>';
+  if(hnd.msg)h+='<button class="msg" onclick="callVia(\''+pin+'\',\'messenger\')">Messenger</button>';
+  if(hnd.cell||hnd.wa)h+='<button class="cell" onclick="callVia(\''+pin+'\',\'cellular\')">📱 Cellular</button>';
+  h+='<button class="k" onclick="openTip(\''+pin+'\')">🎁 Gift</button></div>';
+  return h;
+}
+async function callVia(pin,method){
+  gate('Paid Session',async function(){
+    var ag=await getAgent(pin),prov=await getPin(pin);
+    if(!ag&&!prov)return alert('Participant not registered');
+    var name=ag?(ag.display_name||ag.name):prov.name,hnd=handlesOf(ag,prov);
+    if(!await startPaidSession(pin,method,prov))return;
+    await makeAlert('provider',pin,hnd.wa,'Paid hand-off '+method+' from '+cur.name+' - 45s grace started');
+    if(method=='whatsapp')return window.open('https://wa.me/'+hnd.wa+'?text='+encodeURIComponent('TikPyn paid session from '+cur.name),'_blank');
+    if(method=='telegram')return window.open('https://t.me/'+hnd.tg,'_blank');
+    if(method=='snapchat')return window.open('https://www.snapchat.com/add/'+hnd.snap,'_blank');
+    if(method=='instagram')return window.open('https://www.instagram.com/'+hnd.ig,'_blank');
+    if(method=='messenger')return window.open('https://m.me/'+hnd.msg,'_blank');
+    if(method=='cellular')return window.location.href='tel:+'+(hnd.cell||hnd.wa);
+    if(method=='text'){chatToPin=pin;$('chatTitle').textContent='Private Text Room - '+name;sec('chat');loadChat();return}
+    if(method=='live'){
+      var d=[];try{d=await G('tikpyn_live','host_pin=eq.'+pin+'&is_live=eq.true&select=*&limit=1')}catch(e){}
+      if(d.length){watchLive(d[0].id,pin,name);sec('live');return}
+      alert(name+' not live. Alert sent. End session within 45s grace for no charge.');return;
+    }
+    privatePin=pin;$('privateWith').textContent=name;sec('private');startPrivate();
+  });
+}
+async function quickConnect(){
+  var v=await verifyPin($('qcPin').value.trim());
+  if(!v.ok){$('qcMsg').textContent=v.msg;return}
+  updateProfile();if(admin){sec('admin');$('qcMsg').innerHTML='<span class="ok">Admin Master $5,000,000 active</span>';return}
+  if(!cur.assigned_agent_pin){$('qcMsg').textContent='No agent registered to your PIN';return}
+  var ag=await getAgent(cur.assigned_agent_pin);
+  var method=ag?(ag.preferred_method||'private_room'):'private_room';
+  if(method=='private_video')method='private_room';
+  var lives=[];try{lives=await G('tikpyn_live','host_pin=eq.'+cur.assigned_agent_pin+'&is_live=eq.true&select=*&limit=1')}catch(e){}
+  if(lives.length)method='live';
+  callVia(cur.assigned_agent_pin,method);
+}
+async function showMyAgent(){
+  if(!cur||!cur.assigned_agent_pin)return;
+  var ag=await getAgent(cur.assigned_agent_pin),prov=await getPin(cur.assigned_agent_pin);
+  if(!ag&&!prov)return;
+  var name=ag?(ag.display_name||ag.name):prov.name,photo=ag?ag.photo:prov.photo;
+  $('myAgentBox').innerHTML='<div class="agentRow">'+(photo?'<img src="'+photo+'">':'👤')+'<div><b>My Agent: '+name+'</b></div></div>';
+  $('myAgentCallBtns').innerHTML=callButtons(cur.assigned_agent_pin,ag,prov);
+}
+async function loadFeed(){
+  var posts=[];try{posts=await G('tikpyn_posts','select=*&order=created_at.desc&limit=50')}catch(e){}
+  if(!posts.length)posts=[{pin11:'',author_name:'TikPyn',caption:'Welcome',video_url:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'}];
+  $('feed').innerHTML=posts.map(function(p){
+    return '<div class="post"><video src="'+p.video_url+'" controls loop playsinline></video><div class="ov"><h3>@'+p.author_name+'</h3><p>'+(p.caption||'')+'</p></div>'+
+    '<div class="actions"><div onclick="gate(\'Liking\',function(){alert(\'Liked\')})"><b>❤️</b>Like</div>'+
+    '<div onclick="gate(\'Commenting\',function(){alert(\'PIN verified\')})"><b>💬</b>Comment</div>'+
+    '<div onclick="openTip(\''+p.pin11+'\')"><b>🎁</b>Gift</div>'+
+    '<div onclick="callVia(\''+p.pin11+'\',\'private_room\')"><b>🔐</b>Private</div></div></div>';
+  }).join('');
+}
+async function loadLive(){
+  var d=[];try{d=await G('tikpyn_live','is_live=eq.true&select=*')}catch(e){}
+  $('liveGrid').innerHTML=d.length?d.map(function(l){return '<div class="liveCard" onclick="watchLive('+l.id+',\''+l.host_pin+'\',\''+l.host_name+'\')"><video autoplay muted playsinline></video><div class="liveBadge">LIVE</div><div class="liveInfo"><b>'+l.host_name+'</b></div></div>'}).join(''):'<p class="small">No one live</p>';
+}
+async function watchLive(id,pin,name){watchId=id;watchPin=pin;$('watchBox').classList.remove('hidden');$('watchTitle').textContent='🔴 '+name;try{var s=await navigator.mediaDevices.getUserMedia({video:true});$('watchVid').srcObject=s}catch(e){}}
+async function sendLiveChat(){gate('Commenting',async function(){await P('tikpyn_live_chat',{live_id:watchId,from_pin:myPin,from_name:cur.name,msg:$('liveComment').value});alert('Sent')})}
+async function loadAgents(){
+  try{var d=await G('agents','select=*&active=eq.true'),html='';
+    for(var i=0;i<d.length;i++){var a=d[i],prov=await getPin(a.pin11);
+      html+='<div class="agentRow">'+(a.photo?'<img src="'+a.photo+'">':'<div style="font-size:42px">👤</div>')+'<div style="flex:1"><b>'+(a.display_name||a.name)+'</b>'+callButtons(a.pin11,a,prov)+'</div></div>';
+    }
+    $('agentList').innerHTML=html||'No participants';
+  }catch(e){$('agentList').textContent='No participants'}
+}
+async function loadAgentDropdown(id){try{var d=await G('agents','select=*&active=eq.true');$(id).innerHTML='<option value="">-- Select Agent --</option>'+d.map(function(a){return '<option value="'+a.pin11+'">'+(a.display_name||a.name)+'</option>'}).join('')}catch(e){}}
+function collectHandles(prefix){
+  return{whatsapp:cleanNum($(prefix+'WA').value),wa:cleanNum($(prefix+'WA').value),cellular:cleanNum($(prefix+'Cell').value||$(prefix+'WA').value),
+  telegram:cleanHandle($(prefix+'TG').value),snapchat:cleanHandle($(prefix+'Snap').value),
+  instagram:cleanHandle($(prefix+'IG').value),messenger:cleanHandle($(prefix+'MSG').value)};
+}
+async function easyRegister(){
+  var name=$('regName').value.trim();if(!name)return alert('Name');
+  var p=mk11(),p4=mk4(),photo=dataStore.regPhoto||$('regPhotoURL').value,type=$('regType').value;
+  var agentPin=$('regAgentSelect').value||null,agentName='';
+  if(agentPin){var ag=await getAgent(agentPin);agentName=ag?(ag.display_name||ag.name):''}
+  var handles=collectHandles('reg');
+  await P('pins',Object.assign({pin11:p,pin4:p4,name:name,photo:photo,account_type:type,status:'active',assigned_agent_pin:agentPin,assigned_agent_name:agentName,bal:0,mins:0,expires_at:exp12(),rate_per_min:1,rate_per_use:10,monthly_flat:50},handles));
+  if(type=='provider')await P('agents',Object.assign({name:name,display_name:name,pin11:p,photo:photo,platform:'tikpyn',preferred_method:'private_room',active:true},handles));
+  $('regOut').innerHTML='✅ One PIN: <b>'+p+'</b><br>PAY PIN: '+p4+'<br>45-sec grace on paid sessions';
+  $('qcPin').value=p;
+}
+async function uploadPost(){gate('Posting',async function(){
+  var url=$('upURL').value||dataStore.upData;if(!url)return alert('File or URL');
+  await P('tikpyn_posts',{pin11:myPin,author_name:cur.name,video_url:url,caption:$('upCap').value,likes:0});sec('feed');
+})}
+async function sendChat(){gate('Texting',async function(){await P('tikpyn_chat',{from_pin:myPin,to_pin:chatToPin,from_name:cur.name,msg:$('chatMsg').value});$('chatMsg').value='';loadChat()})}
+async function loadChat(){try{var d=await G('tikpyn_chat','select=*&order=created_at.asc&limit=100');d=d.filter(function(c){return (c.from_pin==myPin&&c.to_pin==chatToPin)||(c.from_pin==chatToPin&&c.to_pin==myPin)});$('chatFeed').innerHTML=d.map(function(c){return '<b>'+c.from_name+':</b> '+c.msg+'<br>'}).join('')}catch(e){}}
+async function startPrivate(){try{var s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('privateVid').srcObject=s}catch(e){alert('Allow camera')}}
+async function goLive(){gate('Go Live',async function(){try{var s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('liveVid').style.display='block';$('liveVid').srcObject=s;var r=await P('tikpyn_live',{host_pin:myPin,provider_pin:myPin,host_name:cur.name,title:'Live Room',is_live:true});myLive=r[0].id;alert('Live')}catch(e){alert('Allow camera')}})}
+function openTip(pin){if(!pin)return alert('No creator PIN');gate('Gifting',function(){tipToPin=pin;sec('tip')})}
+async function tipFromPin(){
+  var mins=parseInt($('tipMins').value),cash=mins*TIP_RATE,s=await getPin(myPin);
+  if(!admin&&String(s.pin4)!=$('tip4').value)return alert('Wrong PAY PIN');
+  if(!admin&&Number(s.bal)<cash)return alert('Add funds');
+  if(!admin)await PA('pins','pin11=eq.'+myPin,{bal:Number(s.bal)-cash});
+  $('tipMsg').textContent='Gift sent';
+}
+async function assignProvider(){
+  var name=$('asName').value.trim();if(!name)return alert('Name');
+  var photo=dataStore.assignPhoto||'',pin=mk11(),pay=mk4(),handles=collectHandles('as');
+  var rates={rate_per_min:parseFloat($('asPerMin').value),rate_per_use:parseFloat($('asPerUse').value),monthly_flat:parseFloat($('asMonthly').value),billing_type:$('asBill').value};
+  await P('pins',Object.assign({pin11:pin,pin4:pay,name:name,photo:photo,account_type:'provider',status:'active',bal:0,mins:20000,expires_at:exp12()},handles,rates));
+  await P('agents',Object.assign({name:name,display_name:name,pin11:pin,photo:photo,platform:'tikpyn',preferred_method:$('asMethod').value,active:true},handles));
+  $('assignOut').innerHTML=name+'<br>Agent PIN '+pin+'<br>PAY '+pay+'<br>Charging: '+rates.billing_type+' $'+rates.rate_per_min+'/min $'+rates.rate_per_use+'/use $'+rates.monthly_flat+'/month';
+  loadAgentDropdown('custAgentSelect');
+}
+async function genCustomers(){
+  var agentPin=$('custAgentSelect').value;if(!agentPin)return alert('Select agent');
+  var ag=await getAgent(agentPin),agentName=ag?(ag.display_name||ag.name):'',out=[];
+  for(var i=0;i<parseInt($('custCount').value);i++){var p=mk11(),p4=mk4();
+    await P('pins',{pin11:p,pin4:p4,name:$('custName').value+' '+(i+1),account_type:'customer',status:'active',assigned_agent_pin:agentPin,assigned_agent_name:agentName,bal:parseFloat($('custBal').value),mins:parseInt($('custMins').value),expires_at:exp12(),billing_type:$('custBill').value,rate_per_min:parseFloat($('custPerMin').value),rate_per_use:parseFloat($('custPerUse').value),monthly_flat:parseFloat($('custMonthly').value)});
+    out.push('<div class="row">Customer '+p+' / '+p4+' → '+agentName+'<br>45-sec grace included</div>');
+  }
+  $('custList').innerHTML=out.join('');
+}
+async function loadPins(){var d=await G('pins','select=*&limit=300');$('genList').innerHTML=d.map(function(r){return '<div class="row">'+r.pin11+' '+r.name+' $'+Number(r.bal||0).toLocaleString()+' → '+(r.assigned_agent_name||'-')+'</div>'}).join('')}
+async function recharge(){var r=await getPin($('rchPin').value);await PA('pins','pin11=eq.'+r.pin11,{bal:Number(r.bal)+parseFloat($('rchAmt').value||0),mins:Number(r.mins||0)+parseInt($('rchMins').value||0),status:'active',expires_at:exp12()});alert('Done')}
+window.onload=function(){sec('feed')};
+</script></body></html>
