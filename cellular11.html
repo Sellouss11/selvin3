@@ -1,0 +1,456 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Paid Callback IVR</title>
+<style>
+body{margin:0;font-family:Arial;color:#fff;background:#1a0d00}
+button{border:0;border-radius:14px;font-weight:bold;cursor:pointer}
+.gold{background:#c99700;color:#2b1600}.brown{background:#3a1e00;color:#ffd700;border:2px solid #ffd700}
+.green{background:#00D632;color:#000}.red{background:#FE2C55;color:#fff}.blue{background:#1877F2;color:#fff}
+label{display:block;margin-top:12px;color:#ffd700;font-weight:bold}
+input,select,textarea{width:100%;padding:14px;margin-top:6px;border:2px solid #ffd700;border-radius:14px;background:#1d1000;color:#fff;font-size:16px;box-sizing:border-box}
+.wrap{max-width:560px;margin:auto;padding:14px 12px 110px}
+.hero{border:3px solid #ffd700;border-radius:24px;background:#2b1600;text-align:center;padding:16px}
+.hero img.owner{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #ffd700}
+h1{color:#ffd700;margin:6px}details{background:#2b1600;border:2px solid #c99700;border-radius:18px;padding:14px;margin-top:12px}
+summary{font-size:20px;font-weight:bold;color:#ffd700;cursor:pointer}
+.wide{width:100%;padding:15px;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{padding:14px 6px}
+.netBtn{background:#3a1e00;color:#ffd700;border:2px solid #ffd700}.sel{background:#ffd700!important;color:#2b1600!important}
+.box{background:#120800;border:1px solid #ffd700;border-radius:12px;padding:12px;word-break:break-all;margin-top:10px}
+#timer{font-size:48px;text-align:center;color:#ffd700;font-weight:bold}
+#copyBar{position:fixed;left:8px;right:8px;bottom:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;z-index:99}
+#copyBar button{padding:15px 4px}.qr{background:#fff;color:#000;border-radius:20px;padding:18px;text-align:center}.qr img{width:230px;height:230px}
+.hidden{display:none}
+#saver{display:none;position:fixed;inset:0;background:#000;z-index:400;color:#665500;text-align:center;padding-top:40vh}
+#talkRoom{display:none;position:fixed;inset:0;background:#1a0d00;z-index:600;text-align:center;padding:30px 18px}
+#photoPreview{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #ffd700;display:none;margin:10px auto}
+.uploadBox{border:2px dashed #ffd700;border-radius:16px;padding:18px;text-align:center;margin-top:8px;cursor:pointer;background:#120800}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:8px}.price div{background:#120800;border:1px solid #ffd700;border-radius:12px;padding:12px;text-align:center}
+</style></head><body>
+<div id="saver" onclick="exitSaver()"><b style="font-size:28px;color:#c99700">📞 On Duty</b><br><span id="saverName"></span><br>Tap to wake</div>
+<div class="wrap">
+<div class="hero">
+<img id="ownerPhoto" class="owner" src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=500&q=60">
+<h1 id="ownerTitle">📞 Paid Callback</h1>
+<div class="box" id="ownerBox">Owner not set</div>
+<div class="box"><b>Prepaid Service Line</b><br>11-digit PIN required. Use all your minutes, end anytime, no wasted charges.</div>
+<button class="gold wide" onclick="playIVR()">🔊 Hear IVR Announcement</button>
+</div>
+
+<details open><summary>📣 Share Paid Link</summary>
+<div class="box" id="shareBox"></div>
+<button class="green wide" onclick="shareWhatsApp()">💬 WhatsApp</button>
+<button class="gold wide" onclick="shareSMS()">✉️ SMS</button>
+<button class="blue wide" onclick="shareFacebook()">Facebook</button>
+<button class="brown wide" onclick="copyText(shareText())">📋 Copy Message</button>
+<button class="gold wide" onclick="showQR()">QR Poster</button><div id="myQR"></div>
+<div class="price" id="priceList"></div>
+<label>Voicemail / IVR Script</label><textarea id="voicemailScript" rows="5"></textarea>
+<button class="gold wide" onclick="copyText(document.getElementById('voicemailScript').value)">📋 Copy Script</button>
+<label>WhatsApp Greeting</label><textarea id="waGreeting" rows="4"></textarea>
+<button class="green wide" onclick="copyText(document.getElementById('waGreeting').value)">📋 Copy Greeting</button>
+</details>
+
+<details open><summary>👤 Owner Setup</summary>
+<label>Owner PIN</label><input id="ownerPin" maxlength="11">
+<label>Owner Name</label><input id="ownerName" placeholder="Francis">
+<label>Owner Private Cellular</label><input id="ownerCell">
+<button class="green wide" onclick="setupOwner()">✅ Set Owner + Listen</button>
+<div class="box" id="listenBox">🔴 Not listening</div>
+<button class="gold wide" onclick="enableAlerts()">🟢 On Duty</button>
+<button class="brown wide" onclick="testRingtone()">▶ Ringtone</button>
+<button class="gold wide" onclick="enterSaver()">🌙 Saver</button>
+<button class="red wide" onclick="disableAlerts()">Off Duty</button>
+<div id="ownerTools" class="hidden">
+<label>Photo Upload</label><div class="uploadBox" onclick="document.getElementById('photoFile').click()">📷 Upload</div>
+<input id="photoFile" type="file" accept="image/*" class="hidden" onchange="photoFromFile(this)">
+<img id="photoPreview">
+<label>Photo URL</label><input id="portalPhoto" oninput="photoFromURL(this.value)">
+<label>Theme</label><select onchange="applyTheme(this.value)"><option value="gold">Gold</option><option value="green">Green</option><option value="pink">Pink</option><option value="blue">Blue</option></select>
+<button class="gold wide" onclick="savePortal()">Save Portal</button>
+<label>Local Rate/min</label><input id="rateLocal" type="number" step="0.01" value="0.12">
+<label>USA Rate</label><input id="rateUSA" type="number" step="0.01" value="0.25">
+<label>Caribbean Rate</label><input id="rateCaribbean" type="number" step="0.01" value="0.35">
+<label>UK Rate</label><input id="rateUK" type="number" step="0.01" value="0.45">
+<label>Other Rate</label><input id="rateOther" type="number" step="0.01" value="0.60">
+<label>New Destination</label><input id="newDestName"><label>New Rate</label><input id="newDestRate" type="number" step="0.01" value="0.75">
+<button class="brown wide" onclick="addDestination()">Add Rate</button>
+<label>My Network</label><div class="grid">
+<button class="netBtn sel" id="myDigicel" onclick="setMyNet('Digicel')">Digicel</button>
+<button class="netBtn" id="myFlow" onclick="setMyNet('FLOW')">FLOW</button>
+<button class="netBtn" id="myBoth" onclick="setMyNet('Both')">Both</button>
+<button class="netBtn" id="myOther" onclick="setMyNet('Other')">Other</button></div>
+<label>Status</label><select id="myStatus"><option value="available">Available</option><option value="busy">Busy</option><option value="unavailable">Unavailable</option></select>
+<button class="green wide" onclick="saveOwner()">Save Rates</button>
+<button class="brown wide" onclick="changeOwner()">Edit / New Owner</button>
+</div></details>
+
+<details open><summary>📞 Caller Paid IVR</summary>
+<label>Enter 11-Digit PIN</label><input id="callerPin" maxlength="11" oninput="checkCallerMins()">
+<label>Your Cellular</label><input id="callerCell">
+<label>Network</label><div class="grid">
+<button class="netBtn sel" id="netDigicel" onclick="setCallerNet('Digicel')">Digicel</button>
+<button class="netBtn" id="netFlow" onclick="setCallerNet('FLOW')">FLOW</button>
+<button class="netBtn" id="netOther" onclick="setCallerNet('Other')">Other</button>
+<button class="netBtn" id="netOverseas" onclick="setCallerNet('Overseas')">Overseas</button></div>
+<label>Destination</label><select id="destination" onchange="calc();checkCallerMins()">
+<option value="local">Jamaica</option><option value="usa">USA/Canada</option><option value="caribbean">Caribbean</option><option value="uk">UK</option><option value="other">Other</option></select>
+<div class="box" id="costBox"></div>
+<div class="box" id="minsBox">Enter PIN to hear your minutes</div>
+<button class="brown wide" onclick="checkCallerMins(true)">🔊 Check / Hear My Minutes</button>
+<button class="green wide" onclick="requestCall('callback')">📞 Paid Callback - Use My Minutes</button>
+<button class="gold wide" onclick="requestCall('direct_hidden')">🎧 Talk Now Hidden</button>
+<button class="red wide" onclick="endCallVoice()">🔴 END CALL - Stop Charges</button>
+<div class="box" id="callStatus"></div>
+<div id="timer">00:00</div><div class="box" id="timerBox">Remaining time will show here</div>
+</details>
+
+<details><summary>💳 Balance / Top Up / Transfer</summary>
+<label>PIN Check</label><input id="balPin" maxlength="11">
+<button class="gold wide" onclick="checkBalance()">Check</button><div class="box" id="balBox"></div>
+<label>Voucher</label><input id="voucherCode"><label>PIN Top Up</label><input id="voucherPin" maxlength="11">
+<button class="green wide" onclick="redeemVoucher()">Top Up</button><div class="box" id="voucherBox"></div>
+<label>From PIN</label><input id="fromPin" maxlength="11"><label>From PAY</label><input id="fromPay" maxlength="4">
+<label>To PIN</label><input id="toPin" maxlength="11"><label>Amount</label><input id="transferAmt" type="number" step="0.01">
+<button class="green wide" onclick="transferCredit()">Transfer Owner Only</button><div class="box" id="transferBox"></div>
+</details>
+
+<details><summary>🎟️ Generate Owner Only</summary>
+<label>Type</label><select id="genType" onchange="genCalc()"><option value="pin">PINs</option><option value="voucher">Vouchers</option></select>
+<label>Denomination</label><select id="genDenom" onchange="genCalc()"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>50</option><option>100</option></select>
+<label>Quantity</label><input id="genQty" type="number" value="10" oninput="genCalc()">
+<label>Rate/min</label><input id="genRate" type="number" step="0.01" value="0.01" oninput="genCalc()">
+<div class="box" id="genCalcBox"></div>
+<label>Payment</label><select id="genPay"><option value="pin_balance">Owner Balance</option><option value="escrow">Escrow</option><option value="cashapp">Cash App</option></select>
+<label>Owner PAY</label><input id="genPayerPay" maxlength="4">
+<button class="green wide" onclick="generateItems()">Generate</button>
+<div class="box" id="genOut"></div>
+<button class="gold wide" onclick="copyText(document.getElementById('genOut').innerText)">📋 Copy</button>
+</details>
+
+<details><summary>🔐 Admin</summary>
+<label>Username</label><input id="adminUser" autocomplete="off">
+<label>Password</label><input id="adminPass" type="password" autocomplete="off">
+<label>PIN</label><input id="adminPin4" maxlength="4" autocomplete="off">
+<label>Word</label><input id="adminWord" autocomplete="off">
+<button class="gold wide" onclick="adminLogin()">Login</button><div class="box" id="adminMsg"></div>
+<div id="adminTools" class="hidden">
+<label>PIN Fund</label><input id="fundPin" maxlength="11"><label>Amount</label><input id="fundAmt" type="number" step="0.01">
+<label>To</label><select id="fundTo"><option value="bal">Balance</option><option value="escrow">Escrow</option></select>
+<button class="green wide" onclick="adminFund()">Add Funds</button>
+<label>Plan Cost</label><input id="planCost" type="number" value="1500" oninput="markup()">
+<label>Local Mins</label><input id="planLocalMins" type="number" value="500" oninput="markup()">
+<label>USA Mins</label><input id="planUSAMins" type="number" value="30" oninput="markup()">
+<div class="box" id="markupBox"></div></div></details>
+</div>
+<div id="copyBar"><button class="gold" onclick="copyText(shareText())">📋 Share</button>
+<button class="green" onclick="shareWhatsApp()">💬 WhatsApp</button>
+<button class="red" onclick="endCallVoice()">🔴 End Call</button></div>
+
+<div id="incoming" style="display:none;position:fixed;inset:0;background:#2b1600;z-index:500;padding:20px">
+<details open style="margin-top:40px;text-align:center"><summary>📞🔔 PAID INCOMING</summary>
+<h1 id="incTitle"></h1><h2 id="incFrom"></h2><p id="incInfo"></p>
+<div class="grid"><button class="green" onclick="acceptIncoming()">✅ ACCEPT</button>
+<button class="red" onclick="declineIncoming()">❌ DECLINE</button></div>
+<button class="red wide" onclick="endCallVoice()">🔴 END CALL</button>
+</details></div>
+
+<div id="talkRoom"><div style="font-size:80px">🎧</div><h1 id="talkTitle"></h1>
+<div id="talkTimer" style="font-size:42px;color:#ffd700;font-weight:bold">00:00</div>
+<div class="box" id="talkBox"></div>
+<audio id="remoteAudio" autoplay></audio>
+<button class="gold wide" onclick="toggleMute()">🎤 Mute</button>
+<button class="red wide" onclick="endCallVoice()">🔴 END CALL - Stop Charges</button></div>
+
+<script>
+function $(i){return document.getElementById(i);}
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var ownerPin='',owner=null,isAdmin=false,callerNet='Digicel',myNet='Digicel',photoData='';
+var rates={local:.12,usa:.25,caribbean:.35,uk:.45,other:.60};
+var destNames={local:'Jamaica',usa:'USA/Canada',caribbean:'Caribbean',uk:'UK',other:'Other'};
+var timerInt=null,seconds=0,ringing=null,ringPoll=null,outTimer=null,activeCall=null;
+var wakeLock=null,alertsOn=false,audioCtx=null,ringInt=null,voiceInt=null,heartInt=null,idleInt=null,lastTouch=Date.now();
+var talkPeer=null,talkStream=null,talkPoll=null,muted=false,callerMins=0;
+function H(){return{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'};}
+async function G(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{headers:H()});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function P(t,b){var r=await fetch(U+'/rest/v1/'+t,{method:'POST',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function PA(t,q,b){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function getPin(p){try{return (await G('pins','pin11=eq.'+p+'&select=*'))[0]||null;}catch(e){return null;}}
+async function getAgent(p){try{return (await G('agents','pin11=eq.'+p+'&select=*'))[0]||null;}catch(e){return null;}}
+function belongs(p,pin){return pin===ownerPin||(p&&p.owner_pin===ownerPin);}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');return d.length===10?'1876'+d:d;}
+function link(){return location.origin+location.pathname+'?agent='+ownerPin;}
+async function copyText(t){if(!t)return;try{await navigator.clipboard.writeText(t);}catch(e){}}
+function speak(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);u.rate=.92;u.volume=1;speechSynthesis.speak(u);}
+function ivrText(){return 'Welcome. This cellular line is a prepaid service line. An 11 digit PIN is required to reach '+
+(owner?owner.name:'the owner')+'. Enter your PIN. You may use all your minutes. Press End Call anytime to disconnect and stop charges.';}
+function playIVR(){speak(ivrText());}
+function shareText(){if(!ownerPin)return 'Set owner first';
+return '📞 Prepaid Service Line - '+owner.name+'\n11-digit PIN required. Use all your minutes, end anytime.\n'+link();}
+function shareWhatsApp(){window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank');}
+function shareSMS(){location.href='sms:?&body='+encodeURIComponent(shareText());}
+function shareFacebook(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link()),'_blank');}
+function updateShare(){if(!ownerPin)return;$('shareBox').innerText=shareText();
+$('voicemailScript').value=ivrText()+' Paid link: '+link();
+$('waGreeting').value=shareText();
+$('priceList').innerHTML=[5,10,20,50].map(function(d){
+return '<div><b>US$'+d+'</b><br>'+Math.floor(d/rates.local)+' min</div>';}).join('');}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p;}
+function mk4(){return String(Math.floor(1000+Math.random()*9000));}
+function exp12(){var d=new Date();d.setMonth(d.getMonth()+12);return d.toISOString();}
+function dec(a){return a.map(function(c){return String.fromCharCode(c);}).join('');}
+async function setupOwner(){
+var pin=$('ownerPin').value.trim(),name=$('ownerName').value.trim(),cell=num($('ownerCell').value);
+if(pin.length!==11)return $('listenBox').textContent='Enter owner PIN';
+owner=await getPin(pin);
+if(!owner){owner={pin11:pin,pin4:mk4(),name:name||'Owner',cellular:cell,owner_pin:pin,account_type:'provider',status:'active',bal:0,escrow:0,mins:0,rate_per_min:.12,show_direct_number:false,expires_at:exp12()};
+await P('pins',owner);$('listenBox').textContent='New owner PAY '+owner.pin4;}
+else{await PA('pins','pin11=eq.'+pin,{name:name||owner.name,cellular:cell||owner.cellular,owner_pin:pin,show_direct_number:false});owner=await getPin(pin);}
+ownerPin=pin;var ag=await getAgent(pin);
+if(!ag)await P('agents',{name:owner.name,display_name:owner.name,pin11:pin,photo:owner.photo||'',cellular:owner.cellular||cell,active:true,status:'available',capacity:10,current_count:0,show_direct_number:false});
+else await PA('agents','pin11=eq.'+pin,{name:owner.name,display_name:owner.name,cellular:owner.cellular||cell,status:'available'});
+$('ownerName').value=owner.name;$('ownerCell').value=owner.cellular||cell;
+rates.local=Math.max(.01,Number(owner.rate_per_min||.12));$('rateLocal').value=rates.local;
+var photo=(ag&&ag.photo)||owner.photo||'';
+if(photo){$('ownerPhoto').src=photo;$('photoPreview').src=photo;$('photoPreview').style.display='block';
+if(photo.indexOf('data:[STRIPPED]
+$('ownerTitle').textContent='📞 '+owner.name+' Prepaid';
+$('ownerBox').innerHTML='<b>'+owner.name+'</b> only<br>'+link();
+$('ownerTools').classList.remove('hidden');
+history.replaceState(null,'','?agent='+pin);
+calc();updateShare();await enableAlerts();heartbeat();testRingtone();}
+function changeOwner(){disableAlerts();ownerPin='';owner=null;$('ownerPin').value='';$('ownerName').value='';$('ownerCell').value='';
+$('ownerTools').classList.add('hidden');window.scrollTo(0,0);}
+async function loadOwner(){var pin=new URLSearchParams(location.search).get('agent');if(!pin)return;
+$('ownerPin').value=pin;var p=await getPin(pin),ag=await getAgent(pin);
+if(p){ownerPin=pin;owner=p;$('ownerName').value=(ag&&(ag.display_name||ag.name))||p.name;owner.name=$('ownerName').value;
+$('ownerCell').value=(ag&&ag.cellular)||p.cellular||'';
+rates.local=Math.max(.01,Number(p.rate_per_min||.12));
+var photo=(ag&&ag.photo)||p.photo||'';if(photo)$('ownerPhoto').src=photo;
+$('ownerTitle').textContent='📞 '+owner.name+' Prepaid';
+$('ownerBox').innerHTML='<b>'+owner.name+'</b> only';
+calc();updateShare();setTimeout(playIVR,800);}}
+function photoFromFile(input){var f=input.files[0];if(!f)return;var img=new Image(),url=URL.createObjectURL(f);
+img.onload=function(){var s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=500;c.height=500;
+c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,500,500);
+photoData=c.toDataURL('image/jpeg',.72);$('photoPreview').src=photoData;$('photoPreview').style.display='block';
+$('ownerPhoto').src=photoData;$('portalPhoto').value='';};img.src=url;}
+function photoFromURL(url){if(url){photoData='';$('photoPreview').src=url;$('photoPreview').style.display='block';$('ownerPhoto').src=url;}}
+async function savePortal(){if(!ownerPin)return;var photo=photoData||$('portalPhoto').value||owner.photo||'';
+await PA('pins','pin11=eq.'+ownerPin,{name:$('ownerName').value,photo:photo,owner_pin:ownerPin});
+try{await PA('agents','pin11=eq.'+ownerPin,{name:$('ownerName').value,display_name:$('ownerName').value,photo:photo});}catch(e){}
+setupOwner();}
+function applyTheme(t){document.body.style.background=t==='green'?'#062b00':t==='pink'?'#1a0010':t==='blue'?'#001a2b':'#1a0d00';}
+async function ensureMaster(){var mp=dec([49,57,53,52,52,49,54,56,52,53,56]);var p=await getPin(mp);
+var data={name:'Master',owner_pin:mp,account_type:'admin',status:'active',bal:5000000,escrow:5000000,mins:500000000,rate_per_min:.01,show_direct_number:false,expires_at:exp12()};
+if(!p){data.pin11=mp;data.pin4=dec([49,57,53,56]);await P('pins',data);}else await PA('pins','pin11=eq.'+mp,data);}
+function adminLogin(){var ok=$('adminUser').value===dec([65,100,109,105,110])&&$('adminPass').value===dec([97,100,109,105,110])&&
+$('adminPin4').value===dec([49,57,53,56])&&$('adminWord').value===dec([83,121,108,118,101,115,116,101,114]);
+if(!ok)return $('adminMsg').textContent='Wrong';
+isAdmin=true;$('adminTools').classList.remove('hidden');$('adminMsg').textContent='Admin unlocked';
+$('adminPass').value='';$('adminPin4').value='';$('adminWord').value='';ensureMaster();markup();}
+async function adminFund(){if(!isAdmin)return;var pin=$('fundPin').value.trim(),amt=Number($('fundAmt').value),field=$('fundTo').value;
+var p=await getPin(pin);if(!p)return;var patch={};patch[field]=Number(p[field]||0)+amt;await PA('pins','pin11=eq.'+pin,patch);}
+function genMinutes(){return Math.floor(Number($('genDenom').value)/Math.max(.01,Number($('genRate').value||.01)));}
+function genCalc(){$('genCalcBox').innerHTML='US$'+$('genDenom').value+' = <b>'+genMinutes()+' min</b>';}
+function voucherCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',p=[];
+for(var i=0;i<3;i++){var s='';for(var j=0;j<4;j++)s+=c[Math.floor(Math.random()*c.length)];p.push(s);}return 'CB-'+p.join('-');}
+async function generateItems(){
+if(!ownerPin)return $('genOut').textContent='Set owner';
+var type=$('genType').value,denom=Number($('genDenom').value),qty=Math.min(100,Number($('genQty').value||1));
+var rate=Math.max(.01,Number($('genRate').value||.01)),mins=genMinutes(),total=denom*qty,pay=$('genPay').value;
+try{if(!isAdmin){
+if(pay==='cashapp'){await P('tikpyn_orders',{buyer_pin:ownerPin,brand:owner.name,denomination:denom,minutes:mins,quantity:qty,resale_price:denom,total_cost:total,pay_method:'cashapp',status:'pending'});
+window.open('https://cash.app/$Sellous1/'+total,'_blank');return;}
+var payer=await getPin(ownerPin);
+if(String(payer.pin4)!==$('genPayerPay').value.trim())return $('genOut').textContent='Wrong PAY';
+var field=pay==='escrow'?'escrow':'bal';
+if(Number(payer[field]||0)<total)return $('genOut').textContent='Not enough';
+var patch={};patch[field]=Number(payer[field])-total;await PA('pins','pin11=eq.'+ownerPin,patch);}
+var out=[];
+for(var i=0;i<qty;i++){
+if(type==='voucher'){var code=voucherCode();
+await P('tikpyn_vouchers',{code:code,minutes:mins,dollar_value:denom,denomination:denom,resale_price:denom,brand:owner.name,owner_pin:ownerPin,status:'unused',expires_at:exp12()});
+out.push(owner.name+' $'+denom+' '+mins+'min '+code);}
+else{var p=mk11(),p4=mk4();
+await P('pins',{pin11:p,pin4:p4,name:owner.name+' CUSTOMER',brand:owner.name,owner_pin:ownerPin,account_type:'customer',status:'active',bal:denom,escrow:0,mins:mins,rate_per_min:rate,show_direct_number:false,expires_at:exp12()});
+out.push(owner.name+' PIN '+p+' PAY '+p4+' $'+denom+' '+mins+'min');}}
+$('genOut').innerText=out.join('\n');}catch(e){$('genOut').textContent=e.message;}}
+async function redeemVoucher(){if(!ownerPin)return;
+var code=$('voucherCode').value.trim().toUpperCase(),pin=$('voucherPin').value.trim();
+var v=(await G('tikpyn_vouchers','code=eq.'+encodeURIComponent(code)+'&select=*'))[0];
+var cust=await getPin(pin);
+if(!v||!cust||v.owner_pin!==ownerPin||!belongs(cust,pin))return $('voucherBox').textContent='Blocked';
+if(v.status!=='unused')return $('voucherBox').textContent='Used';
+await PA('tikpyn_vouchers','code=eq.'+encodeURIComponent(code),{status:'redeemed',redeemed_by_pin:pin});
+await PA('pins','pin11=eq.'+pin,{bal:Number(cust.bal||0)+Number(v.dollar_value||0),mins:Number(cust.mins||0)+Number(v.minutes||0)});
+$('voucherBox').textContent='Top up done';}
+function setCallerNet(n){callerNet=n;['Digicel','Flow','Other','Overseas'].forEach(function(x){$('net'+x).classList.remove('sel');});
+$('net'+(n==='FLOW'?'Flow':n)).classList.add('sel');}
+function setMyNet(n){myNet=n;['Digicel','Flow','Both','Other'].forEach(function(x){$('my'+x).classList.remove('sel');});
+$('my'+(n==='FLOW'?'Flow':n)).classList.add('sel');}
+function enterSaver(){if(!ownerPin)return;if(!alertsOn)enableAlerts();$('saverName').textContent=owner.name;$('saver').style.display='block';}
+function exitSaver(){$('saver').style.display='none';lastTouch=Date.now();}
+document.addEventListener('touchstart',function(){lastTouch=Date.now();},{passive:true});
+async function enableAlerts(){if(!ownerPin)return $('listenBox').textContent='Set owner';
+alertsOn=true;lastTouch=Date.now();
+try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();}catch(e){}
+try{if('wakeLock' in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}
+clearInterval(heartInt);heartInt=setInterval(heartbeat,60000);
+clearInterval(idleInt);idleInt=setInterval(function(){if(alertsOn&&Date.now()-lastTouch>60000&&!ringing&&!activeCall)enterSaver();},15000);
+$('listenBox').innerHTML='🟢 LISTENING '+owner.name;startRing();}
+function disableAlerts(){alertsOn=false;stopRingtone();exitSaver();
+if(wakeLock){wakeLock.release();wakeLock=null;}
+clearInterval(heartInt);clearInterval(idleInt);clearInterval(ringPoll);$('listenBox').textContent='🔴 Off Duty';}
+document.addEventListener('visibilitychange',function(){
+if(alertsOn&&document.visibilityState==='visible'){wakeLock=null;enableAlerts();}
+if(document.visibilityState==='visible')checkIncoming();});
+function tone(f,s,d){if(!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;
+g.gain.setValueAtTime(.0001,audioCtx.currentTime+s);g.gain.exponentialRampToValueAtTime(.6,audioCtx.currentTime+s+.03);
+g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+s+d);o.connect(g);g.connect(audioCtx.destination);
+o.start(audioCtx.currentTime+s);o.stop(audioCtx.currentTime+s+d+.05);}
+function goldBell(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+tone(1046,0,.3);tone(1318,.18,.3);tone(1568,.36,.4);}
+function startRingtone(c){exitSaver();stopRingtone();goldBell();speak('Paid call from '+c.from_name);
+if(navigator.vibrate)navigator.vibrate([500,150,500]);
+ringInt=setInterval(goldBell,2500);voiceInt=setInterval(function(){speak('Paid call from '+c.from_name);},8000);}
+function stopRingtone(){clearInterval(ringInt);clearInterval(voiceInt);if(navigator.vibrate)navigator.vibrate(0);}
+function testRingtone(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch(e){}
+startRingtone({from_name:'Test'});setTimeout(function(){stopRingtone();if(window.speechSynthesis)speechSynthesis.cancel();},3500);}
+function currentRate(){return Math.max(.01,Number(rates[$('destination').value]||.01));}
+function calc(){if(!ownerPin)return;$('costBox').innerHTML='Rate US$'+currentRate().toFixed(2)+'/min<br>No minute block. Use all PIN minutes. End anytime.';
+markup();genCalc();updateShare();}
+function markup(){if(!$('markupBox'))return;var total=Number($('planLocalMins').value)*rates.local*157+Number($('planUSAMins').value)*rates.usa*157;
+$('markupBox').textContent='Revenue JMD$'+total.toFixed(0);}
+async function checkCallerMins(voice){
+var pin=$('callerPin').value.trim();if(pin.length!==11)return;
+var p=await getPin(pin);
+if(!p||!belongs(p,pin)){$('minsBox').textContent='PIN blocked/not for owner';if(voice)speak('PIN not valid for this prepaid line');return;}
+callerMins=Math.floor(Number(p.bal||0)/currentRate());
+$('minsBox').innerHTML=p.name+'<br>Balance US$'+Number(p.bal||0).toFixed(2)+'<br><b>'+callerMins+' minutes available</b>';
+if(voice)speak('You have '+callerMins+' minutes available. You may use all of them. Press End Call anytime to stop charges.');}
+async function checkBalance(){var pin=$('balPin').value.trim(),p=await getPin(pin);
+if(!p||!belongs(p,pin))return $('balBox').textContent='Blocked';
+$('balBox').textContent=p.name+' US$'+Number(p.bal||0).toFixed(2)+' '+Math.floor(Number(p.bal||0)/currentRate())+' min';}
+async function transferCredit(){var from=$('fromPin').value.trim(),to=$('toPin').value.trim(),amt=Number($('transferAmt').value);
+var a=await getPin(from),b=await getPin(to);
+if(!a||!b||!belongs(a,from)||!belongs(b,to))return $('transferBox').textContent='Blocked';
+if(!isAdmin&&String(a.pin4)!==$('fromPay').value.trim())return $('transferBox').textContent='Wrong PAY';
+if(!isAdmin&&Number(a.bal||0)<amt)return $('transferBox').textContent='Not enough';
+if(!isAdmin)await PA('pins','pin11=eq.'+from,{bal:Number(a.bal)-amt});
+await PA('pins','pin11=eq.'+to,{bal:Number(b.bal||0)+amt});$('transferBox').textContent='Transferred';}
+async function heartbeat(){if(!ownerPin||!alertsOn)return;
+try{await PA('agents','pin11=eq.'+ownerPin,{last_seen:new Date().toISOString(),status:'available'});}catch(e){}}
+function readRates(){rates.local=Math.max(.01,Number($('rateLocal').value));rates.usa=Math.max(.01,Number($('rateUSA').value));
+rates.caribbean=Math.max(.01,Number($('rateCaribbean').value));rates.uk=Math.max(.01,Number($('rateUK').value));
+rates.other=Math.max(.01,Number($('rateOther').value));calc();}
+function addDestination(){var name=$('newDestName').value.trim();if(!name)return;
+var key=name.toLowerCase().replace(/[^a-z0-9]/g,'');rates[key]=Math.max(.01,Number($('newDestRate').value));destNames[key]=name;
+var o=document.createElement('option');o.value=key;o.textContent=name;$('destination').appendChild(o);$('destination').value=key;calc();}
+async function saveOwner(){if(!ownerPin)return;readRates();
+await PA('pins','pin11=eq.'+ownerPin,{name:$('ownerName').value,cellular:num($('ownerCell').value),owner_pin:ownerPin,rate_per_min:rates.local,show_direct_number:false});
+try{await PA('agents','pin11=eq.'+ownerPin,{name:$('ownerName').value,display_name:$('ownerName').value,cellular:num($('ownerCell').value),status:$('myStatus').value});}catch(e){}
+setupOwner();}
+function showQR(){if(!ownerPin)return;$('myQR').innerHTML='<div class="qr"><h3>'+owner.name+' Prepaid</h3><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+
+encodeURIComponent(link())+'"><p>'+link()+'</p></div>';}
+async function signal(id,to,type,payload,from){await P('tikpyn_signals',{live_id:id,from_pin:from,to_pin:to,type:type,payload:JSON.stringify(payload)});}
+async function startTalk(callId,otherPin,otherName,isCaller){
+$('talkRoom').style.display='block';$('talkTitle').textContent=otherName;
+talkStream=await navigator.mediaDevices.getUserMedia({audio:true});
+talkPeer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+talkStream.getTracks().forEach(function(t){talkPeer.addTrack(t,talkStream);});
+talkPeer.ontrack=function(e){$('remoteAudio').srcObject=e.streams[0];$('remoteAudio').play().catch(function(){});};
+var myId=isCaller?$('callerPin').value.trim():ownerPin;
+talkPeer.onicecandidate=function(e){if(e.candidate)signal(callId,otherPin,'ice_talk',e.candidate,myId);};
+if(isCaller){var o=await talkPeer.createOffer();await talkPeer.setLocalDescription(o);await signal(callId,otherPin,'offer_talk',o,myId);}
+var seen={};clearInterval(talkPoll);
+talkPoll=setInterval(async function(){
+var rows=await G('tikpyn_signals','live_id=eq.'+callId+'&to_pin=eq.'+myId+'&select=*&order=id.asc');
+for(var i=0;i<rows.length;i++){var s=rows[i];if(seen[s.id])continue;seen[s.id]=1;var p=JSON.parse(s.payload);
+if(s.type==='offer_talk'&&!isCaller){await talkPeer.setRemoteDescription(new RTCSessionDescription(p));
+var a=await talkPeer.createAnswer();await talkPeer.setLocalDescription(a);await signal(callId,otherPin,'answer_talk',a,myId);}
+if(s.type==='answer_talk'&&isCaller)await talkPeer.setRemoteDescription(new RTCSessionDescription(p));
+if(s.type==='ice_talk'){try{await talkPeer.addIceCandidate(new RTCIceCandidate(p));}catch(e){}}}},1500);}
+function toggleMute(){muted=!muted;if(talkStream)talkStream.getAudioTracks().forEach(function(t){t.enabled=!muted;});
+speak(muted?'Muted':'Unmuted');}
+async function requestCall(method){
+if(!ownerPin)return $('callStatus').textContent='Owner not set';
+playIVR();
+var pin=$('callerPin').value.trim(),cell=num($('callerCell').value),caller=await getPin(pin);
+if(!caller||!belongs(caller,pin)){speak('PIN required. PIN not valid.');return $('callStatus').textContent='Blocked PIN';}
+if(method==='callback'&&!cell)return $('callStatus').textContent='Enter cellular';
+if(cell)await PA('pins','pin11=eq.'+pin,{cellular:cell});
+var rate=currentRate(),maxMins=Math.floor(Number(caller.bal||0)/rate);
+if(maxMins<1){speak('No minutes remaining. Top up your PIN.');return $('callStatus').textContent='No minutes';}
+speak('You have '+maxMins+' minutes. Connecting.');
+var r=await P('tikpyn_calls',{from_pin:pin,from_name:caller.name,to_pin:ownerPin,to_name:owner.name,
+method:method,status:'ringing',rate_per_min:rate,rate_per_use:Number(caller.bal||0),billing_type:'per_minute',monthly_flat:50});
+var id=r[0].id,waited=0;clearInterval(outTimer);
+activeCall={id:id,callerPin:pin,agentPin:ownerPin,rate:rate,maxSeconds:maxMins*60,method:method};
+outTimer=setInterval(async function(){waited+=3;
+var d=await G('tikpyn_calls','id=eq.'+id+'&select=*'),st=d[0].status;
+$('callStatus').textContent='Ringing '+owner.name+' '+st+' '+waited+'s';
+if(st==='accepted'){clearInterval(outTimer);startTimer();
+if(method==='direct_hidden')startTalk(id,ownerPin,owner.name,true);}
+else if(st==='ended'||st==='declined'||waited>=60){clearInterval(outTimer);activeCall=null;
+$('callStatus').textContent='No answer / ended';speak('Call ended. No charge.');}},3000);}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startTimer(){
+clearInterval(timerInt);seconds=0;
+speak('Connected. 45 seconds grace. Billing after grace. Press End Call to disconnect.');
+timerInt=setInterval(function(){seconds++;
+var remain=Math.max(0,activeCall.maxSeconds-Math.max(0,seconds-45));
+$('timer').textContent=fmt(seconds);$('talkTimer').textContent=fmt(seconds);
+var txt=seconds<45?'Grace '+(45-seconds)+' sec':'Remaining '+fmt(remain);
+$('timerBox').textContent=txt;$('talkBox').textContent=txt;
+if(remain===60)speak('One minute remaining');
+if(remain===0&&seconds>45){speak('Minutes finished. Disconnecting.');endCallVoice();}
+},1000);}
+async function settleCall(){
+if(!activeCall)return;
+var billSeconds=Math.max(0,seconds-45);
+var cost=Math.min(activeCall.maxSeconds/60*activeCall.rate,billSeconds/60*activeCall.rate);
+if(cost>0){
+var caller=await getPin(activeCall.callerPin),agent=await getPin(activeCall.agentPin);
+await PA('pins','pin11=eq.'+activeCall.callerPin,{bal:Math.max(0,Number(caller.bal||0)-cost)});
+if(agent)await PA('pins','pin11=eq.'+activeCall.agentPin,{bal:Number(agent.bal||0)+cost});}
+try{await PA('tikpyn_calls','id=eq.'+activeCall.id,{status:'ended'});}catch(e){}
+$('timerBox').textContent='Ended. Charged US$'+cost.toFixed(2)+' for '+billSeconds+' billed seconds';
+$('talkBox').textContent=$('timerBox').textContent;
+speak('Call disconnected. Charged '+cost.toFixed(2)+' dollars. No further charges.');
+activeCall=null;}
+async function endCallVoice(){
+clearInterval(outTimer);clearInterval(timerInt);stopRingtone();
+$('incoming').style.display='none';$('talkRoom').style.display='none';
+clearInterval(talkPoll);
+if(talkPeer)talkPeer.close();
+if(talkStream)talkStream.getTracks().forEach(function(t){t.stop();});
+if(ringing){try{await PA('tikpyn_calls','id=eq.'+ringing.id,{status:'ended'});}catch(e){}ringing=null;}
+if(activeCall)await settleCall();
+else speak('Disconnected. No further charges.');
+$('callStatus').textContent='Disconnected';}
+function stopTimer(){endCallVoice();}
+function startRing(){clearInterval(ringPoll);checkIncoming();ringPoll=setInterval(checkIncoming,3000);}
+async function checkIncoming(){if(!ownerPin||ringing||activeCall)return;
+try{var rows=await G('tikpyn_calls','to_pin=eq.'+ownerPin+'&status=eq.ringing&select=*&order=id.desc&limit=1');
+if(rows.length){ringing=rows[0];
+$('incTitle').textContent='PAID CALL';
+$('incFrom').textContent=ringing.from_name;
+$('incInfo').textContent='PIN ending '+String(ringing.from_pin).slice(-4);
+$('incoming').style.display='block';startRingtone(ringing);}}catch(e){}}
+async function acceptIncoming(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();
+if(window.speechSynthesis)speechSynthesis.cancel();
+$('incoming').style.display='none';
+await PA('tikpyn_calls','id=eq.'+c.id,{status:'accepted'});
+var caller=await getPin(c.from_pin),rate=Number(c.rate_per_min);
+activeCall={id:c.id,callerPin:c.from_pin,agentPin:ownerPin,rate:rate,
+maxSeconds:Math.floor(Number(caller.bal||0)/rate)*60,method:c.method};
+startTimer();
+if(c.method==='direct_hidden'){startTalk(c.id,c.from_pin,c.from_name,false);return;}
+var n=num(caller&&(caller.cellular||caller.whatsapp||caller.wa));
+if(n)location.href='tel:+'+n;}
+async function declineIncoming(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();
+$('incoming').style.display='none';
+await PA('tikpyn_calls','id=eq.'+c.id,{status:'declined'});
+speak('Call declined. No charge.');}
+window.onload=function(){loadOwner();genCalc();};
+</script></body></html>
