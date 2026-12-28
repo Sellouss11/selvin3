@@ -1,0 +1,259 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Cellular Callback</title>
+<style>
+body{margin:0;font-family:Arial;color:#fff;background:#1a0d00}
+button{border:0;border-radius:14px;font-weight:bold;cursor:pointer}
+.gold{background:#c99700;color:#2b1600}.brown{background:#3a1e00;color:#ffd700;border:2px solid #ffd700}
+.green{background:#00D632;color:#000}.red{background:#FE2C55;color:#fff}
+input,select{width:100%;padding:15px;margin-top:8px;border:2px solid #ffd700;border-radius:14px;background:#1d1000;color:#fff;font-size:16px;box-sizing:border-box}
+.wrap{max-width:560px;margin:auto;padding:16px 14px 120px}
+.hero{border:3px solid #ffd700;border-radius:24px;overflow:hidden;background:#2b1600}
+.hero img{width:100%;height:200px;object-fit:cover;display:block}.hero div{padding:16px;text-align:center}
+h1{color:#ffd700}.card{background:#2b1600;border:2px solid #c99700;border-radius:20px;padding:16px;margin-top:14px}
+.wide{width:100%;padding:16px;margin-top:10px;font-size:17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{padding:16px 6px}
+.blockBtn,.netBtn{background:#3a1e00;color:#ffd700;border:2px solid #ffd700}.sel{background:#ffd700!important;color:#2b1600!important}
+.box{background:#120800;border:1px solid #ffd700;border-radius:12px;padding:12px;word-break:break-all}
+.agent{display:flex;gap:12px;background:#3a1e00;border-radius:16px;padding:12px;margin-top:10px}
+.agent img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.pill{display:inline-block;padding:5px 10px;border-radius:16px;font-weight:bold}.on{background:#00D632;color:#000}.off{background:#777}
+#timer{font-size:50px;text-align:center;color:#ffd700;font-weight:bold}
+#awakeStatus{text-align:center;padding:14px;border-radius:14px;background:#120800;border:2px solid #ffd700}
+#copyBar{position:fixed;left:8px;right:8px;bottom:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;z-index:99}
+#copyBar button{padding:16px 4px}.qr{background:#fff;color:#000;border-radius:20px;padding:18px;text-align:center}.qr img{width:220px;height:220px}
+.hidden{display:none}
+#saver{display:none;position:fixed;inset:0;background:#000;z-index:400;color:#665500;text-align:center;padding-top:40vh}
+#saver b{font-size:28px;color:#c99700}
+</style></head><body>
+<div id="saver" onclick="exitSaver()"><b>📞 On Duty</b><br>Listening...<br><small>Tap to wake</small></div>
+<div class="wrap">
+<div class="hero"><img loading="lazy" src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=60">
+<div><h1>📞 Cellular Callback</h1></div></div>
+<div class="card"><h2>🔋 Agent On Duty</h2><div id="awakeStatus">⚫ Off Duty</div>
+<button class="green wide" onclick="enableAlerts()">🟢 ON DUTY - Battery Saver</button>
+<button class="gold wide" onclick="enterSaver()">🌙 Dark Screen Saver</button>
+<button class="brown wide" onclick="testRingtone()">▶ Test Ringtone</button>
+<button class="red wide" onclick="disableAlerts()">Off Duty</button></div>
+<div class="card"><h2>Choose Agent</h2><select id="agentSelect" onchange="selectAgent()"></select>
+<button class="gold wide" onclick="loadAgents()">Load Agents</button><div id="agentCard"></div></div>
+<div class="card"><h2>Caller</h2>
+<input id="callerPin" maxlength="11" placeholder="11-digit PIN" style="text-align:center">
+<input id="callerCell" placeholder="Cellular number">
+<label>Caller Network</label><div class="grid">
+<button class="netBtn sel" id="netDigicel" onclick="setCallerNet('Digicel')">Digicel</button>
+<button class="netBtn" id="netFlow" onclick="setCallerNet('FLOW')">FLOW</button>
+<button class="netBtn" id="netOther" onclick="setCallerNet('Other')">Other</button>
+<button class="netBtn" id="netOverseas" onclick="setCallerNet('Overseas')">Overseas</button></div>
+<label>Destination</label><select id="destination" onchange="calc()">
+<option value="local">Jamaica Local</option><option value="usa">USA / Canada</option>
+<option value="caribbean">Caribbean</option><option value="uk">UK / Europe</option><option value="other">Other</option></select>
+<label>Minutes</label><div class="grid">
+<button class="blockBtn" onclick="setBlock(5,this)">5</button>
+<button class="blockBtn sel" onclick="setBlock(10,this)">10</button>
+<button class="blockBtn" onclick="setBlock(20,this)">20</button>
+<button class="blockBtn" onclick="setBlock(30,this)">30</button>
+<button class="blockBtn" onclick="setBlock(60,this)">60</button>
+<button class="blockBtn" onclick="setBlock(1,this)">1</button></div>
+<div class="box" id="costBox"></div>
+<button class="green wide" onclick="requestCall('callback')">📞 Request Callback</button>
+<button class="gold wide" id="directBtn" onclick="requestCall('cellular')">📞 Direct</button>
+<div class="box" id="callStatus"></div></div>
+<div class="card"><h2>💳 Balance / Transfer</h2>
+<input id="balPin" maxlength="11" placeholder="PIN"><button class="gold wide" onclick="checkBalance()">Check Balance</button>
+<div class="box" id="balBox"></div>
+<input id="fromPin" maxlength="11" placeholder="From PIN"><input id="fromPay" maxlength="4" placeholder="PAY">
+<input id="toPin" maxlength="11" placeholder="To PIN"><input id="transferAmt" type="number" step="0.01" placeholder="US$">
+<button class="green wide" onclick="transferCredit()">Transfer</button><div class="box" id="transferBox"></div></div>
+<div class="card"><h2>⏱️ Timer</h2><div id="timer">00:00</div><div class="box" id="timerBox">No call</div>
+<button class="red wide" onclick="stopTimer()">End</button></div>
+<div class="card"><h2>Agent / Admin</h2>
+<input id="agentPin" maxlength="11" placeholder="PIN" style="text-align:center">
+<button class="gold wide" onclick="agentLogin()">Unlock</button><div class="box" id="agentMsg">Locked</div>
+<div id="agentTools" class="hidden">
+<label>Local</label><input id="rateLocal" type="number" step="0.01" value="0.12">
+<label>USA</label><input id="rateUSA" type="number" step="0.01" value="0.25">
+<label>Caribbean</label><input id="rateCaribbean" type="number" step="0.01" value="0.35">
+<label>UK</label><input id="rateUK" type="number" step="0.01" value="0.45">
+<label>Other</label><input id="rateOther" type="number" step="0.01" value="0.60">
+<input id="newDestName" placeholder="New destination"><input id="newDestRate" type="number" step="0.01" value="0.75">
+<button class="brown wide" onclick="addDestination()">Add Rate</button>
+<input id="myCell" placeholder="My cellular">
+<div class="grid">
+<button class="netBtn sel" id="myDigicel" onclick="setMyNet('Digicel')">Digicel</button>
+<button class="netBtn" id="myFlow" onclick="setMyNet('FLOW')">FLOW</button>
+<button class="netBtn" id="myBoth" onclick="setMyNet('Both')">Both</button>
+<button class="netBtn" id="myOther" onclick="setMyNet('Other')">Other</button></div>
+<select id="showDirect"><option value="false">Direct OFF</option><option value="true">Direct ON</option></select>
+<select id="myStatus"><option value="available">Available</option><option value="busy">Busy</option><option value="unavailable">Unavailable</option></select>
+<button class="green wide" onclick="saveAgent()">Save</button>
+<button class="gold wide" onclick="showQR()">QR</button><div id="myQR"></div>
+<h3>Private Calculator</h3>
+<input id="planCost" type="number" value="1500" oninput="markup()">
+<input id="planLocalMins" type="number" value="500" oninput="markup()">
+<input id="planUSAMins" type="number" value="30" oninput="markup()">
+<div class="box" id="markupBox"></div></div></div>
+</div>
+<div id="copyBar"><button class="gold" onclick="copyLink()">📋 Link</button>
+<button class="brown" onclick="copyText(document.getElementById('callerPin').value||myPin)">📋 PIN</button>
+<button class="green" onclick="enterSaver()">🌙 Saver</button></div>
+<div id="incoming" style="display:none;position:fixed;inset:0;background:#2b1600;z-index:500;padding:20px">
+<div class="card" style="margin-top:60px;text-align:center"><div style="font-size:76px">📞🔔</div>
+<h1>CALLBACK CALL</h1><h2 id="incFrom"></h2><p id="incInfo"></p>
+<div class="grid"><button class="green" onclick="acceptIncoming()">✅ ACCEPT</button>
+<button class="red" onclick="declineIncoming()">❌ DECLINE</button></div></div></div>
+<script>
+function $(i){return document.getElementById(i);}
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp',MASTER='19544168458';
+var myPin='',me=null,selectedPin='',selectedAgent=null,selectedProv=null,blockMins=10,callerNet='Digicel',myNet='Digicel';
+var rates={local:.12,usa:.25,caribbean:.35,uk:.45,other:.60};
+var destNames={local:'Jamaica Local',usa:'USA/Canada',caribbean:'Caribbean',uk:'UK/Europe',other:'Other'};
+var timerInt=null,seconds=0,ringing=null,ringPoll=null,outTimer=null,graceTimer=null,charged=false;
+var wakeLock=null,alertsOn=false,audioCtx=null,ringInt=null,voiceInt=null,heartInt=null,idleInt=null,lastTouch=Date.now();
+function H(){return{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'};}
+async function G(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{headers:H()});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function P(t,b){var r=await fetch(U+'/rest/v1/'+t,{method:'POST',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function PA(t,q,b){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function getPin(p){try{return (await G('pins','pin11=eq.'+p+'&select=*'))[0]||null;}catch(e){return null;}}
+async function getAgent(p){try{return (await G('agents','pin11=eq.'+p+'&select=*'))[0]||null;}catch(e){return null;}}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');return d.length===10?'1876'+d:d;}
+function link(pin){return location.origin+location.pathname+'?agent='+(pin||selectedPin||myPin);}
+async function copyText(t){if(!t)return;try{await navigator.clipboard.writeText(t);}catch(e){}alert('Copied '+t);}
+function copyLink(){copyText(link());}
+function expiryText(p){if(!p||!p.expires_at)return 'Expiry 12 months';return 'Expires '+new Date(p.expires_at).toLocaleDateString();}
+function pinValid(p){return p&&p.status!=='banned'&&(!p.expires_at||new Date(p.expires_at)>Date.now());}
+async function ensureExpiry(pin,p){if(p&&!p.expires_at){var d=new Date();d.setMonth(d.getMonth()+12);
+try{await PA('pins','pin11=eq.'+pin,{expires_at:d.toISOString()});p.expires_at=d.toISOString();}catch(e){}}return p;}
+function routeAdvice(){return callerNet==='Digicel'?'Use Digicel SIM':callerNet==='FLOW'?'Use FLOW SIM':'Match caller network';}
+function setCallerNet(n){callerNet=n;['Digicel','Flow','Other','Overseas'].forEach(function(x){$('net'+x).classList.remove('sel');});
+$('net'+(n==='FLOW'?'Flow':n)).classList.add('sel');calc();}
+function setMyNet(n){myNet=n;['Digicel','Flow','Both','Other'].forEach(function(x){$('my'+x).classList.remove('sel');});
+$('my'+(n==='FLOW'?'Flow':n)).classList.add('sel');}
+function enterSaver(){if(!alertsOn)enableAlerts();$('saver').style.display='block';}
+function exitSaver(){$('saver').style.display='none';lastTouch=Date.now();}
+document.addEventListener('touchstart',function(){lastTouch=Date.now();},{passive:true});
+async function enableAlerts(){alertsOn=true;lastTouch=Date.now();
+try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();}catch(e){}
+try{if('wakeLock' in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}
+try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();}catch(e){}
+clearInterval(heartInt);heartInt=setInterval(heartbeat,60000);
+clearInterval(idleInt);idleInt=setInterval(function(){if(alertsOn&&Date.now()-lastTouch>60000&&!ringing)enterSaver();},15000);
+$('awakeStatus').innerHTML='🟢 ON DUTY - Battery Saver';if(myPin)startRing();}
+function disableAlerts(){alertsOn=false;stopRingtone();exitSaver();
+if(wakeLock){wakeLock.release();wakeLock=null;}
+clearInterval(heartInt);clearInterval(idleInt);clearInterval(ringPoll);
+$('awakeStatus').innerHTML='⚫ Off Duty';}
+document.addEventListener('visibilitychange',function(){
+if(alertsOn&&document.visibilityState==='visible'){wakeLock=null;enableAlerts();}
+if(document.visibilityState==='visible')checkIncoming();});
+function tone(f,s,d){if(!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;
+g.gain.setValueAtTime(.0001,audioCtx.currentTime+s);g.gain.exponentialRampToValueAtTime(.45,audioCtx.currentTime+s+.03);
+g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+s+d);o.connect(g);g.connect(audioCtx.destination);
+o.start(audioCtx.currentTime+s);o.stop(audioCtx.currentTime+s+d+.05);}
+function goldBell(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+tone(1046,0,.3);tone(1318,.18,.3);tone(1568,.36,.4);tone(1046,.75,.4);}
+function speakCaller(c){if(!window.speechSynthesis)return;speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance('Callback call. '+c.from_name+'. PIN ending '+
+String(c.from_pin).slice(-4).split('').join(' '));u.rate=.9;speechSynthesis.speak(u);}
+function startRingtone(c){exitSaver();stopRingtone();goldBell();speakCaller(c);
+if(navigator.vibrate)navigator.vibrate([400,150,400,150,700]);
+ringInt=setInterval(goldBell,3000);voiceInt=setInterval(function(){speakCaller(c);},9000);}
+function stopRingtone(){clearInterval(ringInt);clearInterval(voiceInt);
+if(navigator.vibrate)navigator.vibrate(0);if(window.speechSynthesis)speechSynthesis.cancel();}
+function testRingtone(){enableAlerts();startRingtone({from_name:'Test',from_pin:'18760001234'});setTimeout(stopRingtone,3500);}
+function setBlock(m,btn){blockMins=m;document.querySelectorAll('.blockBtn').forEach(function(b){b.classList.remove('sel');});btn.classList.add('sel');calc();}
+function currentRate(){return Math.max(.01,Number(rates[$('destination').value]||.01));}
+function calc(){var rate=currentRate();$('costBox').innerHTML=destNames[$('destination').value]+' '+callerNet+
+'<br>US$'+rate.toFixed(2)+'/min '+blockMins+' min = US$'+(rate*blockMins).toFixed(2)+'<br>'+routeAdvice()+'<br>45 sec grace';markup();}
+function markup(){if(!$('markupBox'))return;var cost=Number($('planCost').value||1500);
+var total=Number($('planLocalMins').value)*rates.local*157+Number($('planUSAMins').value)*rates.usa*157;
+$('markupBox').textContent='Revenue JMD$'+total.toFixed(0)+' Profit JMD$'+(total-cost).toFixed(0);}
+async function loadAgents(){var d=await G('agents','select=*&order=id.desc');d=d.filter(function(a){return a.active!==false;});
+$('agentSelect').innerHTML=d.map(function(a){return '<option value="'+a.pin11+'">'+(a.display_name||a.name)+'</option>';}).join('');
+var q=new URLSearchParams(location.search).get('agent');if(q)$('agentSelect').value=q;selectAgent();}
+async function selectAgent(){selectedPin=$('agentSelect').value;if(!selectedPin)return;
+selectedAgent=await getAgent(selectedPin);selectedProv=await getPin(selectedPin);
+var name=selectedAgent?(selectedAgent.display_name||selectedAgent.name):selectedProv.name;
+var photo=(selectedAgent&&selectedAgent.photo)||(selectedProv&&selectedProv.photo)||'';
+var st=(selectedAgent&&selectedAgent.status)||'available';
+rates.local=Math.max(.01,Number((selectedProv&&selectedProv.rate_per_min)||.12));
+$('directBtn').style.display=((selectedProv&&selectedProv.show_direct_number)||(selectedAgent&&selectedAgent.show_direct_number))?'block':'none';
+$('agentCard').innerHTML='<div class="agent">'+(photo?'<img src="'+photo+'">':'👤')+'<div><b>'+name+
+'</b><br><span class="pill '+(st==='available'?'on':'off')+'">'+st.toUpperCase()+'</span><br>US$'+rates.local.toFixed(2)+'/min</div></div>';calc();}
+async function checkBalance(){var pin=$('balPin').value.trim(),p=await getPin(pin);
+if(!p)return $('balBox').textContent='Not found';p=await ensureExpiry(pin,p);
+$('balBox').innerHTML=p.name+' Balance US$'+Number(p.bal||0).toFixed(2)+'<br>'+expiryText(p);}
+async function transferCredit(){var from=$('fromPin').value.trim(),to=$('toPin').value.trim(),amt=Number($('transferAmt').value);
+var a=await getPin(from),b=await getPin(to);if(!a||!b||!(amt>0))return $('transferBox').textContent='Check';
+if(!pinValid(a)||!pinValid(b))return $('transferBox').textContent='Expired';
+if(from!==MASTER&&String(a.pin4)!==$('fromPay').value.trim())return $('transferBox').textContent='Wrong PAY';
+if(from!==MASTER&&Number(a.bal||0)<amt)return $('transferBox').textContent='Not enough';
+if(from!==MASTER)await PA('pins','pin11=eq.'+from,{bal:Number(a.bal)-amt});
+await PA('pins','pin11=eq.'+to,{bal:Number(b.bal||0)+amt});
+$('transferBox').textContent='Transferred to '+b.name;}
+async function agentLogin(){var p=$('agentPin').value.trim();
+if(p===MASTER){myPin=p;me=await getPin(p)||{name:'Admin'};}
+else{me=await getPin(p);if(!me)return $('agentMsg').textContent='Invalid';myPin=p;}
+me=await ensureExpiry(myPin,me);var ag=await getAgent(myPin);
+$('agentTools').classList.remove('hidden');$('agentMsg').textContent='Unlocked '+me.name;
+$('rateLocal').value=Math.max(.01,Number(me.rate_per_min||.12));
+$('myCell').value=(ag&&ag.cellular)||me.cellular||'';
+selectedPin=myPin;await enableAlerts();heartbeat();markup();}
+async function heartbeat(){if(!myPin||!alertsOn)return;
+try{await PA('agents','pin11=eq.'+myPin,{last_seen:new Date().toISOString()});}catch(e){}}
+function readRates(){rates.local=Math.max(.01,Number($('rateLocal').value));rates.usa=Math.max(.01,Number($('rateUSA').value));
+rates.caribbean=Math.max(.01,Number($('rateCaribbean').value));rates.uk=Math.max(.01,Number($('rateUK').value));
+rates.other=Math.max(.01,Number($('rateOther').value));calc();}
+function addDestination(){var name=$('newDestName').value.trim();if(!name)return;
+var key=name.toLowerCase().replace(/[^a-z0-9]/g,'');rates[key]=Math.max(.01,Number($('newDestRate').value));destNames[key]=name;
+var o=document.createElement('option');o.value=key;o.textContent=name;$('destination').appendChild(o);$('destination').value=key;calc();}
+async function saveAgent(){if(!myPin)return;readRates();var show=$('showDirect').value==='true';
+await PA('pins','pin11=eq.'+myPin,{cellular:num($('myCell').value),rate_per_min:rates.local,show_direct_number:show,status_text:$('myStatus').value});
+try{await PA('agents','pin11=eq.'+myPin,{cellular:num($('myCell').value),show_direct_number:show,status:$('myStatus').value});}catch(e){}
+$('agentMsg').textContent='Saved';loadAgents();}
+function showQR(){if(!myPin)return;$('myQR').innerHTML='<div class="qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+
+encodeURIComponent(link(myPin))+'"><p>'+link(myPin)+'</p></div>';}
+async function requestCall(method){var pin=$('callerPin').value.trim(),cell=num($('callerCell').value),caller=await getPin(pin);
+if(!caller)return alert('Invalid PIN');caller=await ensureExpiry(pin,caller);
+if(!pinValid(caller))return alert('Expired');if(!cell)return alert('Enter cellular');
+await PA('pins','pin11=eq.'+pin,{cellular:cell});
+var rate=currentRate(),total=rate*blockMins;
+if(!confirm(blockMins+' min US$'+total.toFixed(2)))return;
+if(Number(caller.bal||0)<total&&pin!==MASTER)return alert('Balance low');
+var agentName=selectedAgent?(selectedAgent.display_name||selectedAgent.name):selectedProv.name;
+if(method==='cellular'){var direct=num((selectedAgent&&selectedAgent.cellular)||(selectedProv&&selectedProv.cellular));
+startGraceTimer(pin,selectedPin,rate,blockMins,total);location.href='tel:+'+direct;return;}
+var r=await P('tikpyn_calls',{from_pin:pin,from_name:caller.name+' ('+callerNet+')',to_pin:selectedPin,to_name:agentName,
+method:'callback',status:'ringing',rate_per_min:rate,rate_per_use:total,billing_type:'per_minute',monthly_flat:50});
+var id=r[0].id,waited=0;clearInterval(outTimer);
+outTimer=setInterval(async function(){waited+=3;
+var d=await G('tikpyn_calls','id=eq.'+id+'&select=*'),st=d[0].status;
+$('callStatus').textContent='Callback '+st+' '+waited+'s';
+if(st==='accepted'){clearInterval(outTimer);startGraceTimer(pin,selectedPin,rate,blockMins,total);alert('Agent dialing');}
+else if(st!=='ringing'||waited>=60){clearInterval(outTimer);$('callStatus').textContent='No answer';}},3000);}
+async function chargeBlock(callerPin,agentPin,total){if(charged||callerPin===MASTER)return;charged=true;
+var caller=await getPin(callerPin),agent=await getPin(agentPin);
+await PA('pins','pin11=eq.'+callerPin,{bal:Number(caller.bal||0)-total});
+if(agent)await PA('pins','pin11=eq.'+agentPin,{bal:Number(agent.bal||0)+total});}
+function startGraceTimer(callerPin,agentPin,rate,block,total){stopTimer(false);seconds=0;charged=false;
+clearTimeout(graceTimer);graceTimer=setTimeout(function(){chargeBlock(callerPin,agentPin,total);},45000);
+timerInt=setInterval(function(){seconds++;
+$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+$('timerBox').textContent=seconds<45?'Grace '+(45-seconds)+' sec':'Billing';
+if(seconds>=45+block*60)stopTimer();},1000);}
+function stopTimer(show=true){clearInterval(timerInt);clearTimeout(graceTimer);
+if(show)$('timerBox').textContent=charged?'Ended':'Ended in grace';}
+function startRing(){clearInterval(ringPoll);checkIncoming();ringPoll=setInterval(checkIncoming,5000);}
+async function checkIncoming(){if(!myPin||ringing||!alertsOn)return;
+try{var rows=await G('tikpyn_calls','to_pin=eq.'+myPin+'&status=eq.ringing&select=*&order=id.desc&limit=1');
+if(rows.length){ringing=rows[0];$('incFrom').textContent=ringing.from_name;
+$('incInfo').innerHTML='PIN ending <b>'+String(ringing.from_pin).slice(-4)+'</b>';
+$('incoming').style.display='block';startRingtone(ringing);}}catch(e){}}
+async function acceptIncoming(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();$('incoming').style.display='none';
+await PA('tikpyn_calls','id=eq.'+c.id,{status:'accepted'});
+var caller=await getPin(c.from_pin),n=num(caller&&(caller.cellular||caller.whatsapp||caller.wa));
+if(!n)return alert('No cellular');
+startGraceTimer(c.from_pin,myPin,Number(c.rate_per_min),Math.round(Number(c.rate_per_use)/Number(c.rate_per_min))||10,Number(c.rate_per_use));
+location.href='tel:+'+n;}
+async function declineIncoming(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();$('incoming').style.display='none';
+await PA('tikpyn_calls','id=eq.'+c.id,{status:'declined'});}
+window.onload=function(){loadAgents();calc();};
+</script></body></html>
