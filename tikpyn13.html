@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TikPyn</title>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:Arial}button{border:0;border-radius:12px;font-weight:bold;cursor:pointer}
+.g{background:#FE2C55;color:#fff}.y{background:#25F4EE;color:#000}.k{background:#222;color:#fff;border:2px solid #FE2C55}
+.wa{background:#25D366;color:#000}.tg{background:#229ED9;color:#fff}.snap{background:#FFFC00;color:#000}.ig{background:#E1306C;color:#fff}.msg{background:#0084FF;color:#fff}.cell{background:#00D632;color:#000}
+.cashapp{background:#00D632;color:#fff}.cashicon{display:inline-block;background:#fff;color:#00D632;border-radius:50%;width:34px;height:34px;line-height:34px;font-size:24px;margin-right:8px}
+.hidden{display:none!important}.small{font-size:12px;color:#ccc;text-align:center}
+input,textarea,select{width:100%;padding:14px;margin-top:8px;border:2px solid #FE2C55;border-radius:12px;background:#111;color:#fff;font-size:16px;box-sizing:border-box}
+.top{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;gap:14px;padding:14px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-weight:bold}
+.top span{cursor:pointer}#unlockStatus{background:#FE2C55;color:#fff;padding:6px 10px;border-radius:20px}
+#soundBtn{position:fixed;top:58px;left:12px;z-index:90;background:#00D632;color:#000;padding:12px;border-radius:24px}
+#ringStatus{position:fixed;top:58px;right:12px;z-index:90;background:#111;border:2px solid #25F4EE;padding:10px;border-radius:20px;font-size:12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:60;background:#000;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;padding:8px;text-align:center;font-size:11px}
+.bottom b{display:block;font-size:22px}.plus{background:linear-gradient(90deg,#25F4EE 50%,#FE2C55 50%);color:#000;border-radius:10px;width:50px;margin:auto}
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}.post{height:100vh;scroll-snap-align:start;position:relative;background:#111;overflow:hidden}
+.post video,.post img.main{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.ov{position:absolute;left:12px;right:92px;bottom:92px;z-index:5;pointer-events:none;text-shadow:0 1px 5px #000}
+.actions{position:absolute;right:8px;bottom:96px;z-index:50;display:flex;flex-direction:column;gap:11px;text-align:center;font-size:11px}
+.actions b{display:block;font-size:32px}.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin:auto;line-height:52px;font-size:28px;background:#FE2C55}
+.page{padding:70px 12px 100px;min-height:100vh}.card2{background:#111;border:3px solid #25F4EE;border-radius:18px;padding:16px;margin:12px 0}
+.quick{background:linear-gradient(135deg,#FE2C55,#25F4EE);color:#000;font-size:20px;padding:20px;width:100%}
+.wide{width:100%;padding:14px;margin-top:10px}.method{display:grid;grid-template-columns:1fr 1fr;gap:8px}.method button{padding:12px 6px}
+.method button:disabled{opacity:.35}
+.box{background:#000;border:1px solid #FE2C55;border-radius:12px;padding:10px;max-height:340px;overflow:auto;font-size:13px;word-break:break-all}
+.agentRow{display:flex;gap:12px;background:#181818;border-radius:14px;padding:12px;margin-top:10px}.agentRow img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.statusPill{display:inline-block;padding:5px 10px;border-radius:16px;font-weight:bold;font-size:12px;margin:4px 0}
+.st-available{background:#00D632;color:#000}.st-live{background:#FE2C55;color:#fff}.st-busy{background:#FF9500;color:#000}.st-unavailable{background:#555;color:#fff}.st-full{background:#FF9500;color:#000}
+.myPost{background:#181818;border-radius:14px;padding:12px;margin-top:10px}.myPost img,.myPost video{width:100%;max-height:260px;object-fit:contain}
+.pic{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #FE2C55;display:none;margin:auto}
+.qrCard{background:#fff;color:#000;border-radius:20px;padding:20px;text-align:center;margin-top:12px}
+.qrCard img.qr{width:240px;height:240px}.qrCard img.face{width:110px;height:110px;border-radius:50%;object-fit:cover}
+.liveGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.liveCard{background:#222;border-radius:14px;min-height:220px;padding:12px}
+.liveBadge{background:#FE2C55;padding:4px 8px;border-radius:6px}
+#pinModal,#callModal,#commentModal,#menuModal,#outgoingModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:400;align-items:center;justify-content:center;padding:18px}
+#pinBox,#callBox,#commentBox,#menuBox,#outgoingBox{background:#111;border:3px solid #FE2C55;border-radius:20px;padding:20px;width:100%;max-width:440px;text-align:center;max-height:88vh;overflow:auto}
+#callBox{animation:ringFlash .7s infinite alternate}@keyframes ringFlash{from{box-shadow:0 0 10px #FE2C55}to{box-shadow:0 0 45px #25F4EE}}
+.ringIcon{font-size:76px;animation:shake .35s infinite alternate}@keyframes shake{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.accept{background:#00D632;color:#000;padding:20px}.decline{background:#FE2C55;color:#fff;padding:20px}
+#liveRoom,#privateRoom{display:none;position:fixed;inset:0;background:#000;z-index:200;overflow:hidden}
+#roomVid,#privateRemote{width:100%;height:100%;object-fit:cover;background:#222}
+.liveTop{position:absolute;top:0;left:0;right:0;padding:12px;display:flex;justify-content:space-between;background:rgba(0,0,0,.6);z-index:5}
+#participants{position:absolute;top:86px;left:12px;right:140px;z-index:6;display:flex;gap:8px;overflow-x:auto}
+.participant{background:rgba(0,0,0,.65);border:2px solid #25F4EE;border-radius:20px;padding:6px 10px;white-space:nowrap}
+#tiles{position:absolute;top:126px;right:12px;z-index:7;display:flex;flex-direction:column;gap:8px}
+.tile{width:112px;background:#111;border:2px solid #25F4EE;border-radius:14px;overflow:hidden;text-align:center;font-size:11px}
+.tile video{width:112px;height:140px;object-fit:cover;display:block}
+.liveChat{position:absolute;left:12px;right:140px;bottom:150px;z-index:5;max-height:34vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.liveChat div{background:rgba(0,0,0,.55);padding:7px 10px;border-radius:16px;margin-top:6px;width:fit-content}
+.liveBar{position:absolute;left:12px;right:12px;bottom:84px;display:flex;gap:8px;z-index:6}.liveBar input{margin:0}
+.controls{position:absolute;left:12px;right:12px;bottom:136px;z-index:8;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.controls button{padding:14px 4px}
+#micBarWrap{height:20px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px}#micBar{height:100%;width:0;background:#00D632}
+.flare{position:fixed;z-index:500;pointer-events:none;font-size:34px;animation:flareRain 2.2s forwards}
+@keyframes flareRain{to{transform:translateY(-72vh) translateX(var(--drift)) scale(1.5);opacity:0}}
+</style></head><body>
+<button id="soundBtn" onclick="speakerTest(event)">🔊 Sound</button><div id="ringStatus">🔕 Unlock for calls</div>
+<div class="top"><span id="unlockStatus" onclick="unlockOnce()">🔒 Locked</span><span onclick="sec('creators')">Following</span><span onclick="sec('feed')">For You</span><span onclick="sec('live')">LIVE</span></div>
+<div id="feedS"><div class="feed" id="feed"></div></div>
+<div id="uploadS" class="page hidden"><h2>Upload</h2><div class="card2">
+<input id="upFile" type="file" accept="image/*,video/*" onchange="uploadPreview(this)"><div id="upPreview"></div>
+<input id="upURL" placeholder="OR URL"><textarea id="upCap" placeholder="Caption"></textarea>
+<button class="g wide" onclick="uploadPost()">Post</button><div class="box" id="upMsg"></div></div></div>
+<div id="liveS" class="page hidden"><h2>LIVE Channels</h2>
+<div class="card2"><button class="y wide" onclick="speakerTest(event)">🔊 Speaker Test</button>
+<button class="g wide" id="micBtn" onclick="toggleMic()">🎤 Mic ON</button>
+<div id="micBarWrap"><div id="micBar"></div></div><div class="box" id="soundMsg"></div></div>
+<button class="g wide" onclick="gate('Go Live',showGoLive)">GO LIVE</button>
+<div id="goLiveBox" class="card2 hidden"><input id="liveTitle" value="Live Room">
+<video id="hostPreview" autoplay playsinline muted style="width:100%;height:46vh;object-fit:cover;background:#222"></video>
+<button class="y wide" onclick="startCameraPreview()">Camera + Mic</button>
+<button class="g wide" onclick="goLive()">Start LIVE</button><button class="k wide" onclick="endLive()">End</button>
+<div class="box" id="liveMsg"></div></div>
+<h3>Live Now, capacity shown</h3><button class="y wide" onclick="loadLive()">Refresh</button><div class="liveGrid" id="liveGrid"></div></div>
+<div id="creatorsS" class="page hidden"><h2>Pay-Per-Call Agents</h2><div id="agentLanding"></div><div class="box" id="agentCount"></div><div id="agentList"></div></div>
+<div id="chatS" class="page hidden"><div class="card2"><h2 id="chatTitle">Text</h2><div class="box" id="chatFeed"></div><input id="chatMsg"><button class="g wide" onclick="sendChat()">Send</button></div></div>
+<div id="profileS" class="page hidden">
+<div style="text-align:center"><img id="profilePic" class="pic"><h2 id="profileName">Guest</h2><p class="small" id="profileSub"></p></div>
+
+<div class="card2"><h3>🟢 My Status + Capacity</h3>
+<div id="myStatusBox" class="box">Unlock PIN</div>
+<label>Status</label>
+<select id="myStatus"><option value="available">🟢 Available</option><option value="busy">🟠 Busy</option><option value="unavailable">⚫ Unavailable</option></select>
+<label>My capacity, participants at once</label>
+<input id="myCapacity" type="number" min="1" max="50" value="10">
+<label>Rate per minute $</label><input id="myRateMin" type="number" step="0.01" value="1">
+<label>Rate per use $</label><input id="myRateUse" type="number" step="0.01" value="10">
+<button class="g wide" onclick="saveStatusCapacity()">Save Status + Capacity</button></div>
+
+<div class="card2"><h3>📇 My QR Permalink</h3>
+<button class="y wide" onclick="showMyQR()">Show QR Card</button><div id="myQR"></div>
+<button class="g wide" onclick="printQR()">🖨️ Print Card</button>
+<button class="k wide" onclick="shareQR()">Share Link</button></div>
+
+<div class="card2"><h3>💳 Prepaid / Reseller</h3>
+<p class="small" id="walletBox">Unlock PIN</p>
+<input id="brandName" placeholder="Brand">
+<select id="denom"><option>5</option><option selected>10</option><option>20</option><option>25</option><option>50</option><option>100</option></select>
+<input id="cardMins" type="number" value="100"><input id="cardQty" type="number" value="10">
+<input id="resalePrice" type="number" value="15">
+<select id="genType"><option value="voucher">Voucher Cards</option><option value="pin">11-Digit PINs</option></select>
+<select id="payMethod"><option value="pin_balance">PIN Balance</option><option value="escrow">Escrow</option><option value="cashapp">Cash App</option></select>
+<button class="cashapp wide" onclick="payCashApp()"><span class="cashicon">$</span>Pay with Cash App</button>
+<button class="g wide" onclick="buyPrepaid()">Buy / Generate</button>
+<div class="box" id="prepaidOut"></div>
+<input id="escrowAmt" type="number" value="50">
+<button class="y wide" onclick="moveToEscrow()">Balance → Escrow</button>
+<button class="k wide" onclick="loadWallet()">Refresh Wallet</button></div>
+
+<div class="card2"><h3>Redeem Voucher</h3><input id="vPin" maxlength="11"><input id="vCode">
+<button class="g wide" onclick="redeemVoucher()">Redeem</button><div class="box" id="vMsg"></div></div>
+
+<div class="card2"><h3>One PIN Unlock All</h3><input id="qcPin" maxlength="11" style="text-align:center">
+<select id="qcBill"><option value="per_minute">Per Minute</option><option value="per_use">Per Use</option><option value="monthly">Monthly</option></select>
+<button class="quick" onclick="quickConnect()">QUICK CONNECT</button>
+<button class="k wide" onclick="unlockOnly()">Unlock + Receive Calls</button>
+<div class="small" id="qcMsg"></div></div>
+
+<div class="card2"><h3>My Posts</h3><button class="y wide" onclick="loadMyPosts()">Load</button><div id="myPosts"></div></div>
+<div class="card2"><h3>Register</h3><input id="regName" placeholder="Name">
+<input type="file" accept="image/*" onchange="fileToData(this,'regPhoto','regImg')"><img id="regImg" class="pic">
+<input id="regPhotoURL" placeholder="Picture URL"><input id="regWA" placeholder="WhatsApp"><input id="regCell" placeholder="Cellular">
+<input id="regTG" placeholder="Telegram"><input id="regSnap" placeholder="Snapchat"><input id="regIG" placeholder="Instagram"><input id="regMSG" placeholder="Messenger">
+<select id="regType"><option value="customer">Customer</option><option value="provider">Provider</option></select>
+<label>Capacity if provider</label><input id="regCapacity" type="number" value="10">
+<select id="regAgentSelect"></select><button class="y wide" onclick="loadAgentDropdown('regAgentSelect')">Load Agents</button>
+<button class="g wide" onclick="easyRegister()">Create PIN</button><div class="box" id="regOut"></div></div>
+<button class="k wide hidden" id="adminBtn" onclick="sec('admin')">Admin</button><button class="k wide" onclick="lockPin()">Lock</button></div>
+
+<div id="tipS" class="page hidden"><div class="card2"><h2>Tip</h2><input id="tipMins" type="number" value="100"><input id="tip4" maxlength="4">
+<button class="g wide" onclick="tipFromPin()">Send from PIN</button>
+<button class="cashapp wide" onclick="payCashApp()"><span class="cashicon">$</span>Cash App</button>
+<div id="tipMsg"></div></div></div>
+
+<div id="adminS" class="page hidden">
+<div class="card2"><h2>Cash App Orders</h2><button class="y wide" onclick="loadOrders()">Load</button><div id="orderList"></div></div>
+<div class="card2"><h2>Agents Status/Capacity</h2><button class="y wide" onclick="loadAdminUsers()">Load</button><div id="adminUsers"></div></div>
+<div class="card2"><h2>Assign Agent</h2><input id="asName" placeholder="Name">
+<input type="file" accept="image/*" onchange="fileToData(this,'assignPhoto','assignImg')"><img id="assignImg" class="pic">
+<input id="asPhotoURL" placeholder="Picture URL"><input id="asWA" placeholder="WhatsApp"><input id="asCell" placeholder="Cellular">
+<input id="asTG" placeholder="Telegram"><input id="asSnap" placeholder="Snapchat"><input id="asIG" placeholder="Instagram"><input id="asMSG" placeholder="Messenger">
+<label>Capacity</label><input id="asCapacity" type="number" value="10">
+<select id="asMethod"><option value="private_room">Private</option><option value="live">Live</option><option value="text">Text</option></select>
+<button class="g wide" onclick="assignProvider()">Create Agent</button><div class="box" id="assignOut"></div></div></div>
+
+<div id="liveRoom"><video id="roomVid" autoplay playsinline onclick="soundOn(event);this.play()"></video>
+<div class="liveTop"><div><span class="liveBadge">LIVE</span> <b id="roomHost"></b><br><small id="roomStatus"></small></div>
+<button class="k" onclick="closeLiveRoom()">Close</button></div>
+<div id="participants"></div><div id="tiles"></div><div class="liveChat" id="roomChat"></div>
+<div class="controls"><button class="g" onclick="toggleMic()">🎤 Mic</button>
+<button class="y" onclick="toggleSpeaker()">🔊 Speaker</button><button class="k" onclick="toggleCamera()">📷 Camera</button></div>
+<div class="liveBar"><input id="roomComment" placeholder="Comment"><button class="g" onclick="sendRoomComment()">Send</button>
+<button class="y" onclick="flareRain(event)">❤️</button></div></div>
+
+<div id="privateRoom"><video id="privateRemote" autoplay playsinline onclick="soundOn(event);this.play()"></video>
+<div class="liveTop"><div><b id="privateTitle">Private</b><br><small id="privateStatus"></small></div>
+<button class="g" onclick="endPrivate()">End</button></div>
+<div id="privateTiles" style="position:absolute;top:90px;right:12px;z-index:7"></div>
+<div class="controls"><button class="g" onclick="toggleMic()">🎤 Mic</button>
+<button class="y" onclick="toggleSpeaker()">🔊 Speaker</button><button class="k" onclick="toggleCamera()">📷 Camera</button></div></div>
+
+<div class="bottom"><div onclick="sec('feed')"><b>🏠</b>Home</div><div onclick="sec('creators')"><b>🧭</b>Agents</div>
+<div onclick="gate('Upload',function(){sec('upload')})"><b class="plus">+</b></div>
+<div onclick="gate('Inbox',function(){sec('chat')})"><b>💬</b>Inbox</div><div onclick="sec('profile')"><b>👤</b>Profile</div></div>
+
+<div id="commentModal"><div id="commentBox"><h3>Comments</h3><div class="box" id="commentList"></div>
+<input id="commentInput"><button class="g wide" onclick="sendComment()">Comment</button>
+<button class="k wide" onclick="closeComments()">Close</button></div></div>
+<div id="menuModal"><div id="menuBox"><div id="menuBody"></div><button class="k wide" onclick="closeMenu()">Cancel</button></div></div>
+<div id="pinModal"><div id="pinBox"><h2>One PIN Unlock All</h2><input id="modalPin" maxlength="11" style="text-align:center">
+<button class="quick" onclick="modalUnlock()">Unlock + Receive Calls</button><button class="k wide" onclick="closePinModal()">Cancel</button>
+<div class="small" id="modalMsg"></div></div></div>
+<div id="callModal"><div id="callBox"><div class="ringIcon">📞</div><h2>Incoming Call</h2>
+<h3 id="callFrom"></h3><p id="callMethod"></p>
+<div class="method"><button class="accept" onclick="acceptCall()">✅ ACCEPT</button>
+<button class="decline" onclick="declineCall()">❌ DECLINE</button></div></div></div>
+<div id="outgoingModal"><div id="outgoingBox"><div class="ringIcon">📞</div><h2 id="outgoingTitle">Calling</h2>
+<p id="outgoingStatus"></p><button class="decline wide" onclick="cancelOutgoing()">Cancel</button></div></div>
+
+<script>
+function $(i){return document.getElementById(i);}
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp',MASTER='19544168458';
+var CASHAPP_URL='https://cash.app/$Sellous1';
+var cur=null,myPin='',admin=false,watchId=null,watchPin='',chatToPin='',tipToPin='',pending=null,commentId=null,selectedFile=null;
+var speakerEnabled=true,micEnabled=true,camEnabled=true,audioCtx=null,micMeter=false;
+var localStream=null,myLiveId=null,myCapacity=10,isHost=false,hostPeers={},viewerPeer=null,privatePeer=null;
+var signalPoll=null,privatePoll=null,chatPoll=null,ringPoll=null,presencePoll=null,billingTimer=null,ringing=null,ringTimer=null,outgoingId=null,outgoingTimer=null,observer=null;
+var store={regPhoto:'',assignPhoto:'',upData:''};
+var SAMPLE=[{author_name:'TikPyn',caption:'Scroll',video_url:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'}];
+function H(){return{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'};}
+async function G(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{headers:H()});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function P(t,b){var r=await fetch(U+'/rest/v1/'+t,{method:'POST',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function PA(t,q,b){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:H(),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function DEL(t,q){var r=await fetch(U+'/rest/v1/'+t+'?'+q,{method:'DELETE',headers:H()});if(!r.ok)throw new Error(await r.text());return true;}
+async function getPin(p){try{var d=await G('pins','pin11=eq.'+p+'&select=*');return d[0]||null;}catch(e){return null;}}
+async function getAgent(p){try{var d=await G('agents','pin11=eq.'+p+'&select=*');return d[0]||null;}catch(e){return null;}}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');return d.length===10?'1876'+d:d;}
+function handle(h){return String(h||'').trim().replace('@','');}
+function isImage(u){u=String(u||'').toLowerCase();return u.indexOf('data:[STRIPPED]
+function methodLabel(m){return{private_room:'🔐 Private Video',text:'💬 Text',live:'🔴 LIVE',whatsapp:'WhatsApp',telegram:'Telegram',snapchat:'Snapchat',instagram:'Instagram',messenger:'Messenger',cellular:'Cellular'}[m]||m;}
+function permalink(pin){return location.origin+location.pathname+'?agent='+pin;}
+function qrURL(pin){return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(permalink(pin));}
+function effectiveStatus(ag,prov){
+var st=(ag&&ag.status)||(prov&&prov.status_text)||'available';
+var last=(ag&&ag.last_seen)||(prov&&prov.last_seen);
+if(st!=='live'&&last&&(Date.now()-new Date(last).getTime()>90000))return'unavailable';
+var cap=Number((ag&&ag.capacity)||(prov&&prov.capacity)||10);
+var count=Number((ag&&ag.current_count)||0);
+if(count>=cap)return'full';
+return st;
+}
+function statusHTML(ag,prov){
+var st=effectiveStatus(ag,prov);
+var cap=Number((ag&&ag.capacity)||(prov&&prov.capacity)||10);
+var count=Number((ag&&ag.current_count)||0);
+var label={available:'🟢 Available',live:'🔴 LIVE',busy:'🟠 Busy',unavailable:'⚫ Unavailable',full:'🟠 FULL'}[st]||st;
+return '<span class="statusPill st-'+st+'">'+label+'</span><br><small>'+count+' / '+cap+' participants • '+Math.max(0,cap-count)+' spots left</small>';
+}
+async function agentCardHTML(pin){
+var ag=await getAgent(pin),prov=await getPin(pin);
+if(!ag&&!prov)return'Agent not found';
+var name=ag?(ag.display_name||ag.name):prov.name,photo=(ag&&ag.photo)||(prov&&prov.photo)||'';
+return '<div class="qrCard">'+(photo?'<img class="face" src="'+photo+'">':'<div style="font-size:70px">👤</div>')+
+'<h2>'+name+'</h2>'+statusHTML(ag,prov)+
+'<p><b>Call Me • Live • Private • Text</b></p><img class="qr" src="'+qrURL(pin)+'">'+
+'<p>Scan QR</p><p style="word-break:break-all">'+permalink(pin)+'</p>'+
+'<p>$'+Number((prov&&prov.rate_per_min)||1)+'/min • $'+Number((prov&&prov.rate_per_use)||10)+'/use</p></div>'+
+callButtons(pin,ag,prov)+
+'<button class="cashapp wide" onclick="payCashApp()"><span class="cashicon">$</span>Pay with Cash App</button>';
+}
+async function showMyQR(){if(!myPin){gate('QR',showMyQR);return;}$('myQR').innerHTML=await agentCardHTML(myPin);}
+async function printQR(){if(!myPin){gate('QR',printQR);return;}
+var html=await agentCardHTML(myPin),w=window.open('','_blank');
+w.document.write('<html><body style="font-family:Arial;text-align:center">'+html+'<script>setTimeout(function(){print()},600)<\/script></body></html>');w.document.close();}
+async function shareQR(){if(!myPin){gate('QR',shareQR);return;}
+if(navigator.share)await navigator.share({title:'Call Me',url:permalink(myPin)});else prompt('Copy link',permalink(myPin));}
+async function checkAgentLink(){var pin=new URLSearchParams(location.search).get('agent');if(!pin)return;
+sec('creators');$('agentLanding').innerHTML='<div class="card2">'+await agentCardHTML(pin)+'</div>';}
+async function saveStatusCapacity(){
+if(!myPin){gate('Status',saveStatusCapacity);return;}
+var st=$('myStatus').value,cap=Math.max(1,Math.min(50,Number($('myCapacity').value||10)));
+myCapacity=cap;
+try{
+await PA('pins','pin11=eq.'+myPin,{status_text:st,capacity:cap,rate_per_min:Number($('myRateMin').value),rate_per_use:Number($('myRateUse').value),last_seen:new Date().toISOString()});
+try{await PA('agents','pin11=eq.'+myPin,{status:st,capacity:cap,last_seen:new Date().toISOString()});}catch(e){}
+$('myStatusBox').innerHTML='Saved: '+st+' • capacity '+cap;
+heartbeat();loadAgents();
+}catch(e){$('myStatusBox').textContent='Run capacity SQL: '+e.message;}
+}
+async function heartbeat(){
+if(!myPin)return;
+var now=new Date().toISOString();
+try{await PA('pins','pin11=eq.'+myPin,{last_seen:now});}catch(e){}
+try{
+var ag=await getAgent(myPin);
+var patch={last_seen:now};
+if(myLiveId)patch.status='live';
+else if(ag&&ag.status==='live')patch.status='available';
+await PA('agents','pin11=eq.'+myPin,patch);
+}catch(e){}
+}
+function startPresence(){
+if(presencePoll)clearInterval(presencePoll);
+heartbeat();presencePoll=setInterval(heartbeat,15000);
+}
+async function loadMyStatus(){
+if(!myPin)return;
+var ag=await getAgent(myPin),prov=await getPin(myPin);
+myCapacity=Number((ag&&ag.capacity)||(prov&&prov.capacity)||10);
+$('myCapacity').value=myCapacity;
+$('myStatus').value=((ag&&ag.status)||(prov&&prov.status_text)||'available');
+if($('myStatus').value==='live')$('myStatus').value='available';
+$('myRateMin').value=Number((prov&&prov.rate_per_min)||1);
+$('myRateUse').value=Number((prov&&prov.rate_per_use)||10);
+$('myStatusBox').innerHTML=statusHTML(ag,prov);
+}
+function payCashApp(){var total=Number($('denom')?$('denom').value:10)*Number($('cardQty')?$('cardQty').value:1);
+window.open(CASHAPP_URL+'/'+total,'_blank');}
+async function loadWallet(){if(!myPin)return;var me=await getPin(myPin);if(me)cur=me;
+$('walletBox').innerHTML='Balance $'+Number(cur.bal||0).toFixed(2)+' • Escrow $'+Number(cur.escrow||0).toFixed(2)+' • Mins '+Number(cur.mins||0);
+$('vPin').value=myPin;}
+async function moveToEscrow(){if(!myPin){gate('Escrow',moveToEscrow);return;}
+var amt=Number($('escrowAmt').value),me=await getPin(myPin);
+if(Number(me.bal||0)<amt)return alert('Not enough balance');
+await PA('pins','pin11=eq.'+myPin,{bal:Number(me.bal)-amt,escrow:Number(me.escrow||0)+amt});loadWallet();}
+function voucherCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',p=[];
+for(var i=0;i<3;i++){var s='';for(var j=0;j<4;j++)s+=c[Math.floor(Math.random()*c.length)];p.push(s);}return'TPYN-'+p.join('-');}
+async function generatePrepaid(brand,denom,mins,qty,resale,type,owner){
+var out=[],exp=new Date();exp.setDate(exp.getDate()+365);
+for(var i=0;i<qty;i++){
+if(type==='voucher'){var code=voucherCode();
+await P('tikpyn_vouchers',{code:code,minutes:mins,dollar_value:denom,denomination:denom,resale_price:resale,brand:brand,owner_pin:owner,status:'unused',expires_at:exp.toISOString()});
+out.push(brand+' $'+denom+' <b>'+code+'</b>');}
+else{var p=mk11(),p4=mk4();
+await P('pins',{pin11:p,pin4:p4,name:brand+' CUSTOMER',brand:brand,account_type:'customer',status:'active',assigned_agent_pin:owner,bal:denom,escrow:0,mins:mins,capacity:10,expires_at:exp12()});
+out.push(brand+' <b>PIN '+p+' PAY '+p4+'</b>');}}
+return out;}
+async function buyPrepaid(){if(!myPin){gate('Prepaid',buyPrepaid);return;}
+var brand=$('brandName').value||cur.name,denom=Number($('denom').value),mins=Number($('cardMins').value),
+qty=Number($('cardQty').value),resale=Number($('resalePrice').value),type=$('genType').value,method=$('payMethod').value,total=denom*qty;
+try{
+if(method==='cashapp'){
+await P('tikpyn_orders',{buyer_pin:myPin,brand:brand,denomination:denom,minutes:mins,quantity:qty,resale_price:resale,total_cost:total,pay_method:'cashapp',status:'pending'});
+$('prepaidOut').textContent='Cash App pending $'+total+', admin confirms release';payCashApp();return;}
+var me=await getPin(myPin);
+if(method==='pin_balance'){if(!admin&&Number(me.bal||0)<total)return alert('Not enough PIN balance');
+if(!admin)await PA('pins','pin11=eq.'+myPin,{bal:Number(me.bal)-total});}
+if(method==='escrow'){if(!admin&&Number(me.escrow||0)<total)return alert('Not enough escrow');
+if(!admin)await PA('pins','pin11=eq.'+myPin,{escrow:Number(me.escrow)-total});}
+var out=await generatePrepaid(brand,denom,mins,qty,resale,type,myPin);
+$('prepaidOut').innerHTML='Paid $'+total+'<br>'+out.join('<br>');loadWallet();
+}catch(e){$('prepaidOut').textContent=e.message;}}
+async function loadOrders(){try{var d=await G('tikpyn_orders','select=*&order=id.desc&limit=50');
+$('orderList').innerHTML=d.map(function(o){return'<div class="myPost">#'+o.id+' '+o.brand+' $'+o.total_cost+' '+o.status+
+(o.status==='pending'?'<button class="g wide" onclick="confirmOrder('+o.id+')">Confirm + Release</button>':'')+'</div>';}).join('');}catch(e){}}
+async function confirmOrder(id){var rows=await G('tikpyn_orders','id=eq.'+id+'&select=*'),o=rows[0];
+var out=await generatePrepaid(o.brand,o.denomination,o.minutes,o.quantity,o.resale_price,'voucher',o.buyer_pin);
+await PA('tikpyn_orders','id=eq.'+id,{status:'paid'});alert(out.join('\n').replace(/<[^>]+>/g,''));loadOrders();}
+async function redeemVoucher(){var pin=$('vPin').value.trim(),code=$('vCode').value.trim().toUpperCase();
+var cust=await getPin(pin),rows=await G('tikpyn_vouchers','code=eq.'+encodeURIComponent(code)+'&select=*'),v=rows[0];
+if(!cust||!v||v.status!=='unused'){$('vMsg').textContent='Invalid';return;}
+await PA('tikpyn_vouchers','code=eq.'+encodeURIComponent(code),{status:'redeemed',redeemed_by_pin:pin});
+await PA('pins','pin11=eq.'+pin,{bal:Number(cust.bal||0)+Number(v.dollar_value||0),mins:Number(cust.mins||0)+Number(v.minutes||0),status:'active',expires_at:exp12()});
+$('vMsg').textContent='Credited';loadWallet();}
+function applySpeaker(){document.querySelectorAll('video').forEach(function(v){
+v.muted=(v.srcObject&&v.srcObject===localStream)?true:!speakerEnabled;v.volume=1;});}
+function soundOn(e){if(e)e.stopPropagation();speakerEnabled=true;applySpeaker();}
+function toggleSpeaker(){speakerEnabled=!speakerEnabled;applySpeaker();}
+function beep(f){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;g.gain.value=.25;
+o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.25);}catch(e){}}
+function speakerTest(e){soundOn(e);beep(660);setTimeout(function(){beep(880);},300);}
+function startRingtone(){stopRingtone();var ring=function(){beep(880);setTimeout(function(){beep(660);},420);
+if(navigator.vibrate)navigator.vibrate([400,150,400]);};ring();ringTimer=setInterval(ring,1600);}
+function stopRingtone(){if(ringTimer)clearInterval(ringTimer);if(navigator.vibrate)navigator.vibrate(0);}
+async function ensureMedia(){
+if(localStream&&localStream.active){localStream.getAudioTracks().forEach(function(t){t.enabled=micEnabled;});
+localStream.getVideoTracks().forEach(function(t){t.enabled=camEnabled;});return localStream;}
+localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true}});
+micEnabled=true;camEnabled=true;showMicStatus();startMicMeter();return localStream;}
+function showMicStatus(){if(localStream&&$('soundMsg')){var a=localStream.getAudioTracks()[0];
+$('soundMsg').textContent='Mic enabled='+(a&&a.enabled)+' muted='+(a&&a.muted);}}
+async function startMicMeter(){if(micMeter||!localStream)return;micMeter=true;
+try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+var src=audioCtx.createMediaStreamSource(localStream),an=audioCtx.createAnalyser();src.connect(an);
+var data=new Uint8Array(an.frequencyBinCount);
+(function loop(){an.getByteFrequencyData(data);var avg=data.reduce(function(a,b){return a+b;},0)/data.length;
+if($('micBar'))$('micBar').style.width=Math.min(100,avg*2.5)+'%';requestAnimationFrame(loop);})();}catch(e){}}
+async function toggleMic(){try{if(!localStream)await ensureMedia();
+else{micEnabled=!micEnabled;localStream.getAudioTracks().forEach(function(t){t.enabled=micEnabled;});}
+if($('micBtn'))$('micBtn').textContent=micEnabled?'🎤 Mic ON':'🔇 Mic OFF';showMicStatus();}catch(e){alert(e.message);}}
+async function toggleCamera(){try{if(!localStream)await ensureMedia();
+else{camEnabled=!camEnabled;localStream.getVideoTracks().forEach(function(t){t.enabled=camEnabled;});}}catch(e){alert(e.message);}}
+function flareRain(e){for(var i=0;i<16;i++){var f=document.createElement('div');f.className='flare';f.textContent='❤️';
+f.style.left=(innerWidth-90+Math.random()*60)+'px';f.style.top=(innerHeight-180)+'px';
+f.style.setProperty('--drift',(Math.random()*140-70)+'px');document.body.appendChild(f);
+(function(el){setTimeout(function(){el.remove();},2400);})(f);}}
+function setUnlocked(){var e=$('unlockStatus');
+if(myPin&&cur){e.textContent='🔓 '+cur.name;e.style.background='#00D632';e.style.color='#000';$('ringStatus').textContent='📞 '+cur.name;}
+else{e.textContent='🔒 Locked';e.style.background='#FE2C55';e.style.color='#fff';$('ringStatus').textContent='🔕 Unlock';}}
+function unlockOnce(){if(!myPin)$('pinModal').style.display='flex';else checkIncoming(true);}
+function sec(s){var m={feed:'feedS',upload:'uploadS',live:'liveS',creators:'creatorsS',chat:'chatS',profile:'profileS',tip:'tipS',admin:'adminS'};
+for(var k in m)if($(m[k]))$(m[k]).classList.add('hidden');if($(m[s]))$(m[s]).classList.remove('hidden');
+$('soundBtn').style.display=s==='feed'?'block':'none';
+if(s==='feed')loadFeed();if(s==='live')loadLive();if(s==='creators')loadAgents();
+if(s==='profile'){loadAgentDropdown('regAgentSelect');if(myPin){loadMyPosts();loadWallet();loadMyStatus();showMyQR();}}
+if(s==='admin'){loadOrders();loadAdminUsers();}
+if(s==='chat'&&chatToPin)loadChat();}
+function gate(a,fn){if(myPin){fn();return;}pending=fn;$('pinModal').style.display='flex';}
+function closePinModal(){$('pinModal').style.display='none';}
+async function modalUnlock(){var v=await verifyPin($('modalPin').value.trim());if(!v.ok){$('modalMsg').textContent=v.msg;return;}
+$('pinModal').style.display='none';updateProfile();startRing();startPresence();loadFeed();loadWallet();loadMyStatus();
+if(pending){var f=pending;pending=null;f();}}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p;}
+function mk4(){return String(Math.floor(1000+Math.random()*9000));}
+function exp12(){var d=new Date();d.setMonth(d.getMonth()+12);return d.toISOString();}
+async function verifyPin(p){
+if(p===MASTER){admin=true;myPin=p;cur=await getPin(p)||{name:'Admin',pin4:'1958',bal:5000000,escrow:5000000,capacity:50};
+$('adminBtn').classList.remove('hidden');setUnlocked();return{ok:true};}
+var r=await getPin(p);if(!r)return{ok:false,msg:'Invalid'};if(r.status==='banned')return{ok:false,msg:'Banned'};
+cur=r;myPin=p;admin=false;myCapacity=Number(r.capacity||10);setUnlocked();return{ok:true};}
+function updateProfile(){setUnlocked();if(cur){$('profileName').textContent=cur.name;$('qcPin').value=myPin;
+if(cur.photo){$('profilePic').src=cur.photo;$('profilePic').style.display='block';}
+if(!$('brandName').value)$('brandName').value=cur.name;}}
+async function unlockOnly(){var v=await verifyPin($('qcPin').value.trim());
+if(v.ok){updateProfile();startRing();startPresence();loadWallet();loadMyStatus();alert('Unlocked, calls ON');}
+else $('qcMsg').textContent=v.msg;}
+async function lockPin(){
+if(myPin){try{await PA('agents','pin11=eq.'+myPin,{status:'unavailable'});}catch(e){}}
+myPin='';cur=null;admin=false;stopRingtone();if(ringPoll)clearInterval(ringPoll);if(presencePoll)clearInterval(presencePoll);
+setUnlocked();sec('feed');}
+function startRing(){if(!myPin)return;if(ringPoll)clearInterval(ringPoll);checkIncoming(false);
+ringPoll=setInterval(function(){checkIncoming(false);},2000);}
+async function checkIncoming(manual){if(!myPin||ringing)return;
+try{var rows=await G('tikpyn_calls','to_pin=eq.'+myPin+'&status=eq.ringing&select=*&order=id.desc&limit=1');
+if(rows.length){ringing=rows[0];$('callFrom').textContent=ringing.from_name;
+$('callMethod').textContent=methodLabel(ringing.method);$('callModal').style.display='flex';soundOn(null);startRingtone();}
+else if(manual)alert('No call, listening '+myPin);
+}catch(e){if(manual)alert(e.message);}}
+function startBilling(otherPin,method){
+stopBilling();
+if(admin)return;
+var rate=Number((cur&&cur.rate_per_min)||1);
+billingTimer=setInterval(async function(){
+var me=await getPin(myPin),other=await getPin(otherPin);
+if(!me||Number(me.bal||0)<rate){alert('Balance finished, call ending');stopBilling();endPrivate();closeLiveRoom();return;}
+await PA('pins','pin11=eq.'+myPin,{bal:Number(me.bal)-rate,mins:Math.max(0,Number(me.mins||0)-1)});
+if(other)await PA('pins','pin11=eq.'+otherPin,{bal:Number(other.bal||0)+rate});
+loadWallet();
+},60000);
+}
+function stopBilling(){if(billingTimer)clearInterval(billingTimer);billingTimer=null;}
+async function acceptCall(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();$('callModal').style.display='none';
+try{await PA('tikpyn_calls','id=eq.'+c.id,{status:'accepted',answered_at:new Date().toISOString()});}
+catch(e){await PA('tikpyn_calls','id=eq.'+c.id,{status:'accepted'});}
+try{await PA('agents','pin11=eq.'+myPin,{status:c.method==='live'?'live':'busy'});}catch(e){}
+if(c.method==='text'){chatToPin=c.from_pin;sec('chat');}
+else if(c.method==='live'){if(myLiveId)$('liveRoom').style.display='block';else sec('live');}
+else if(c.method==='private_room')startPrivateCall(c.id,c.from_pin,c.from_name,false);
+else alert('Accepted '+methodLabel(c.method));
+}
+async function declineCall(){if(!ringing)return;var c=ringing;ringing=null;stopRingtone();$('callModal').style.display='none';
+await PA('tikpyn_calls','id=eq.'+c.id,{status:'declined'});}
+async function createCall(pin,name,method){
+if(pin===myPin)return{accepted:true};
+var r=await P('tikpyn_calls',{from_pin:myPin,from_name:cur.name,to_pin:pin,to_name:name,method:method,status:'ringing',billing_type:$('qcBill').value,rate_per_min:1,rate_per_use:10,monthly_flat:50});
+outgoingId=r[0].id;$('outgoingTitle').textContent='Calling '+name;$('outgoingModal').style.display='flex';
+return new Promise(function(resolve){var waited=0;
+outgoingTimer=setInterval(async function(){waited+=2;
+var d=await G('tikpyn_calls','id=eq.'+outgoingId+'&select=*'),st=d[0].status;
+$('outgoingStatus').textContent=methodLabel(method)+' '+st+' '+waited+'s';
+if(st==='accepted'){clearInterval(outgoingTimer);$('outgoingModal').style.display='none';resolve({accepted:true,id:outgoingId});}
+else if(st!=='ringing'||waited>=60){clearInterval(outgoingTimer);$('outgoingModal').style.display='none';
+alert(st==='declined'?'Declined':'No answer');resolve({accepted:false});}
+},2000);});
+}
+async function cancelOutgoing(){if(outgoingTimer)clearInterval(outgoingTimer);$('outgoingModal').style.display='none';
+if(outgoingId)await PA('tikpyn_calls','id=eq.'+outgoingId,{status:'cancelled'});}
+function compress(file,cb){var img=new Image(),url=URL.createObjectURL(file);
+img.onload=function(){var s=Math.min(1,800/img.width),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};img.src=url;}
+function fileToData(input,key,img){var f=input.files[0];if(f)compress(f,function(d){store[key]=d;$(img).src=d;$(img).style.display='block';});}
+function uploadPreview(input){selectedFile=input.files[0];store.upData='';if(!selectedFile)return;
+var url=URL.createObjectURL(selectedFile);
+if(selectedFile.type.indexOf('image')===0){$('upPreview').innerHTML='<img src="'+url+'" style="width:100%">';compress(selectedFile,function(d){store.upData=d;});}
+else $('upPreview').innerHTML='<video controls src="'+url+'" style="width:100%"></video>';}
+function readFile(file){return new Promise(function(res,rej){if(file.type.indexOf('image')===0){compress(file,res);return;}
+var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(file);});}
+async function uploadPost(){if(!myPin){gate('Upload',uploadPost);return;}
+var file=selectedFile||$('upFile').files[0],media=file?(store.upData||await readFile(file)):$('upURL').value.trim();
+await P('tikpyn_posts',{pin11:myPin,author_name:cur.name,video_url:media,caption:$('upCap').value,likes:0,status:'active'});sec('feed');}
+function closeMenu(){$('menuModal').style.display='none';}
+async function deletePost(id){await DEL('tikpyn_posts','id=eq.'+id);loadFeed();loadMyPosts();}
+function postCard(p){return'<div class="myPost">'+(isImage(p.video_url)?'<img src="'+p.video_url+'">':'<video controls src="'+p.video_url+'"></video>')+
+'<b>@'+p.author_name+'</b><button class="g wide" onclick="deletePost('+p.id+')">Delete</button></div>';}
+async function loadMyPosts(){var d=await G('tikpyn_posts','pin11=eq.'+myPin+'&select=*&order=created_at.desc');
+$('myPosts').innerHTML=d.map(postCard).join('')||'No posts';}
+async function loadAdminUsers(){var d=await G('agents','select=*&order=id.desc');
+var html='';
+for(var i=0;i<d.length;i++){var a=d[i],prov=await getPin(a.pin11);
+html+='<div class="myPost"><b>'+(a.display_name||a.name)+'</b> '+a.pin11+'<br>'+statusHTML(a,prov)+'</div>';}
+$('adminUsers').innerHTML=html;}
+function renderFeed(posts){
+$('feed').innerHTML=posts.map(function(p,i){
+var media=isImage(p.video_url)?'<img class="main" src="'+p.video_url+'">':
+'<video loop playsinline preload="auto" src="'+p.video_url+'" onclick="soundOn(event);this.paused?this.play():this.pause()"></video>';
+return'<div class="post">'+media+'<div class="ov"><h3>@'+p.author_name+'</h3><p>'+(p.caption||'')+'</p></div>'+
+'<div class="actions"><div class="avatar">👤</div><div onclick="speakerTest(event)"><b>🔊</b></div>'+
+(p.id?'<div onclick="likePost('+p.id+',event)"><b>❤️</b><span id="likes'+p.id+'">'+(p.likes||0)+'</span></div>'+
+'<div onclick="openComments('+p.id+')"><b>💬</b>Chat</div><div onclick="openTip(\''+p.pin11+'\')"><b>🎁</b>Tip</div>'+
+'<div onclick="callVia(\''+p.pin11+'\',\'private_room\')"><b>🔐</b>Private</div>'+
+'<div onclick="callVia(\''+p.pin11+'\',\'live\')"><b>🔴</b>Live</div>'+
+'<div onclick="callVia(\''+p.pin11+'\',\'text\')"><b>✉️</b>Text</div>'+
+'<div onclick="showAgentQR(\''+p.pin11+'\')"><b>QR</b></div>':'')+'</div></div>';}).join('');
+if(observer)observer.disconnect();
+observer=new IntersectionObserver(function(es){es.forEach(function(en){var v=en.target.querySelector('video');if(!v)return;
+if(en.intersectionRatio>.65){v.muted=!speakerEnabled;v.play().catch(function(){});}else v.pause();});},{root:$('feed'),threshold:[.65]});
+document.querySelectorAll('.post').forEach(function(p){observer.observe(p);});
+}
+async function showAgentQR(pin){sec('creators');$('agentLanding').innerHTML='<div class="card2">'+await agentCardHTML(pin)+'</div>';}
+async function loadFeed(){renderFeed(SAMPLE);
+try{var posts=await G('tikpyn_posts','select=*&order=created_at.desc&limit=20');
+posts=posts.filter(function(p){return p.video_url&&p.status!=='hidden';});
+if(posts.length)renderFeed(posts.concat(SAMPLE));}catch(e){}}
+async function likePost(id,e){flareRain(e);gate('Like',async function(){
+var rows=await G('tikpyn_posts','id=eq.'+id+'&select=likes'),likes=Number(rows[0].likes||0)+1;
+await PA('tikpyn_posts','id=eq.'+id,{likes:likes});var el=$('likes'+id);if(el)el.textContent=likes;});}
+function openComments(id){gate('Chat',function(){commentId=id;$('commentModal').style.display='flex';loadComments();});}
+function closeComments(){$('commentModal').style.display='none';}
+async function loadComments(){var d=await G('tikpyn_comments','post_id=eq.'+commentId+'&select=*');
+$('commentList').innerHTML=d.map(function(c){return'<b>'+c.from_name+':</b> '+c.msg+'<br>';}).join('');}
+async function sendComment(){await P('tikpyn_comments',{post_id:commentId,from_pin:myPin,from_name:cur.name,msg:$('commentInput').value});loadComments();}
+function handles(ag,prov){return{wa:num((ag&&(ag.whatsapp||ag.wa))||(prov&&(prov.whatsapp||prov.wa))||''),cell:num((ag&&ag.cellular)||(prov&&prov.cellular)||''),
+tg:handle((ag&&ag.telegram)||(prov&&prov.telegram)||''),snap:handle((ag&&ag.snapchat)||(prov&&prov.snapchat)||''),
+ig:handle((ag&&ag.instagram)||(prov&&prov.instagram)||''),msg:handle((ag&&ag.messenger)||(prov&&prov.messenger)||'')};}
+function callButtons(pin,ag,prov){
+var h=handles(ag,prov),st=effectiveStatus(ag,prov);
+var blocked=(st==='busy'||st==='unavailable'||st==='full')&&pin!==myPin;
+var dis=blocked?'disabled':'';
+var s='<div class="method">';
+s+='<button class="g" '+dis+' onclick="callVia(\''+pin+'\',\'private_room\')">🔐 Private</button>';
+s+='<button class="y" '+dis+' onclick="callVia(\''+pin+'\',\'text\')">💬 Text</button>';
+s+='<button class="g" '+(st==='full'||st==='unavailable'?'disabled':'')+' onclick="callVia(\''+pin+'\',\'live\')">🔴 Live</button>';
+if(h.wa)s+='<button class="wa" '+dis+' onclick="callVia(\''+pin+'\',\'whatsapp\')">WhatsApp</button>';
+if(h.tg)s+='<button class="tg" '+dis+' onclick="callVia(\''+pin+'\',\'telegram\')">Telegram</button>';
+if(h.snap)s+='<button class="snap" '+dis+' onclick="callVia(\''+pin+'\',\'snapchat\')">Snapchat</button>';
+if(h.ig)s+='<button class="ig" '+dis+' onclick="callVia(\''+pin+'\',\'instagram\')">Instagram</button>';
+if(h.msg)s+='<button class="msg" '+dis+' onclick="callVia(\''+pin+'\',\'messenger\')">Messenger</button>';
+if(h.cell||h.wa)s+='<button class="cell" '+dis+' onclick="callVia(\''+pin+'\',\'cellular\')">📞 Cellular</button>';
+return s+'<button class="k" onclick="openTip(\''+pin+'\')">🎁 Tip</button><button class="k" onclick="showAgentQR(\''+pin+'\')">QR</button></div>'+
+(blocked?'<p class="small">Agent '+st+', try later or tip</p>':'');
+}
+async function callVia(pin,method){soundOn(null);gate('Call',async function(){
+var ag=await getAgent(pin),prov=await getPin(pin);if(!ag&&!prov)return alert('Not registered');
+var st=effectiveStatus(ag,prov),name=ag?(ag.display_name||ag.name):prov.name,h=handles(ag,prov);
+if(pin!==myPin&&(st==='busy'||st==='unavailable'||st==='full')&&method!=='live')
+return alert(name+' is '+st+'. Capacity/status reached.');
+if(method==='live'){
+var d=await G('tikpyn_live','host_pin=eq.'+pin+'&is_live=eq.true&select=*&limit=1');
+if(d.length)watchLive(d[0].id,pin,name);
+else{var r=await createCall(pin,name,'live');if(r.accepted)alert(name+' accepted, ask GO LIVE');}
+return;}
+var result=await createCall(pin,name,method);if(!result.accepted)return;
+startBilling(pin,method);
+if(method==='whatsapp')window.open('https://wa.me/'+h.wa,'_blank');
+else if(method==='telegram')window.open('https://t.me/'+h.tg,'_blank');
+else if(method==='snapchat')window.open('https://www.snapchat.com/add/'+h.snap,'_blank');
+else if(method==='instagram')window.open('https://www.instagram.com/'+h.ig,'_blank');
+else if(method==='messenger')window.open('https://m.me/'+h.msg,'_blank');
+else if(method==='cellular')location.href='tel:+'+(h.cell||h.wa);
+else if(method==='text'){chatToPin=pin;$('chatTitle').textContent='Text '+name;sec('chat');}
+else startPrivateCall(result.id,pin,name,true);
+});}
+async function quickConnect(){await unlockOnly();
+if(cur&&cur.assigned_agent_pin)callVia(cur.assigned_agent_pin,'private_room');}
+async function loadAgents(){var d=await G('agents','select=*&order=id.desc');
+d=d.filter(function(a){return a.active!==false;});
+$('agentCount').textContent='Agents '+d.length+' — each own capacity/status';
+var html='';
+for(var i=0;i<d.length;i++){var a=d[i],prov=await getPin(a.pin11),photo=a.photo||(prov&&prov.photo)||'';
+html+='<div class="agentRow">'+(photo?'<img src="'+photo+'">':'👤')+'<div style="flex:1"><b>'+(a.display_name||a.name)+'</b><br>'+statusHTML(a,prov)+callButtons(a.pin11,a,prov)+'</div></div>';}
+$('agentList').innerHTML=html;}
+async function loadAgentDropdown(id){var d=await G('agents','select=*');
+$(id).innerHTML='<option value="">Agent</option>'+d.map(function(a){return'<option value="'+a.pin11+'">'+(a.display_name||a.name)+'</option>';}).join('');}
+async function signal(id,to,type,payload,from){
+await P('tikpyn_signals',{live_id:id,from_pin:from,to_pin:to,type:type,payload:JSON.stringify(payload)});}
+async function startPrivateCall(callId,otherPin,otherName,isCaller){
+soundOn(null);$('privateRoom').style.display='block';$('privateTitle').textContent='Private '+otherName;
+$('privateTiles').innerHTML='';
+try{await ensureMedia();}catch(e){$('privateStatus').textContent=e.message;return;}
+var tile=document.createElement('div');tile.className='tile';tile.innerHTML='<video autoplay playsinline muted></video><div>You</div>';
+$('privateTiles').appendChild(tile);var sv=tile.querySelector('video');sv.srcObject=localStream;sv.muted=true;sv.play().catch(function(){});
+privatePeer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+localStream.getTracks().forEach(function(t){privatePeer.addTrack(t,localStream);});
+privatePeer.ontrack=function(e){var v=$('privateRemote');v.srcObject=e.streams[0];v.muted=!speakerEnabled;v.play().catch(function(){});
+$('privateStatus').textContent='Connected';};
+privatePeer.onicecandidate=function(e){if(e.candidate)signal(callId,otherPin,'ice_private',e.candidate,myPin);};
+if(isCaller){var offer=await privatePeer.createOffer();await privatePeer.setLocalDescription(offer);
+await signal(callId,otherPin,'offer_private',offer,myPin);}
+var seen={};if(privatePoll)clearInterval(privatePoll);
+privatePoll=setInterval(async function(){try{
+var rows=await G('tikpyn_signals','live_id=eq.'+callId+'&to_pin=eq.'+myPin+'&select=*&order=id.asc');
+for(var i=0;i<rows.length;i++){var s=rows[i];if(seen[s.id])continue;seen[s.id]=1;var p=JSON.parse(s.payload);
+if(s.type==='offer_private'&&!isCaller){await privatePeer.setRemoteDescription(new RTCSessionDescription(p));
+var ans=await privatePeer.createAnswer();await privatePeer.setLocalDescription(ans);
+await signal(callId,otherPin,'answer_private',ans,myPin);}
+if(s.type==='answer_private'&&isCaller)await privatePeer.setRemoteDescription(new RTCSessionDescription(p));
+if(s.type==='ice_private'){try{await privatePeer.addIceCandidate(new RTCIceCandidate(p));}catch(e){}}}
+}catch(e){}},1200);
+}
+async function endPrivate(){
+$('privateRoom').style.display='none';stopBilling();
+if(privatePeer)privatePeer.close();if(privatePoll)clearInterval(privatePoll);
+try{await PA('agents','pin11=eq.'+myPin,{status:'available',current_count:0});}catch(e){}
+sec('feed');}
+function showGoLive(){$('goLiveBox').classList.remove('hidden');startCameraPreview();}
+async function startCameraPreview(){try{await ensureMedia();await loadMyStatus();
+var pv=$('hostPreview');pv.srcObject=localStream;pv.muted=true;await pv.play();showMicStatus();
+$('liveMsg').textContent='Your capacity '+myCapacity+' participants';
+}catch(e){$('liveMsg').textContent=e.message;}}
+function addTile(id,stream,label){var old=$('tile'+id);if(old)old.remove();
+var div=document.createElement('div');div.className='tile';div.id='tile'+id;
+div.innerHTML='<video autoplay playsinline></video><div>'+label+'</div>';$('tiles').appendChild(div);
+var v=div.querySelector('video');v.srcObject=stream;v.muted=(stream===localStream);v.play().catch(function(){});}
+async function announceJoin(){try{await P('tikpyn_live_chat',{live_id:watchId,from_pin:myPin,from_name:cur.name,msg:'__JOIN__'});}catch(e){}}
+async function liveCount(id){
+try{var d=await G('tikpyn_live_chat','live_id=eq.'+id+'&msg=eq.__JOIN__&select=from_pin');
+var set={};d.forEach(function(x){set[x.from_pin]=true;});return Object.keys(set).length;
+}catch(e){return 0;}
+}
+async function goLive(){soundOn(null);await loadMyStatus();await startCameraPreview();if(!localStream)return;
+var r;
+try{r=await P('tikpyn_live',{host_pin:myPin,provider_pin:myPin,host_name:cur.name,title:$('liveTitle').value,is_live:true,viewers:0,capacity:myCapacity,viewer_count:1});}
+catch(e){r=await P('tikpyn_live',{host_pin:myPin,provider_pin:myPin,host_name:cur.name,title:$('liveTitle').value,is_live:true,viewers:0});}
+myLiveId=r[0].id;watchId=myLiveId;watchPin=myPin;isHost=true;
+try{await PA('agents','pin11=eq.'+myPin,{status:'live',current_count:1,capacity:myCapacity});}catch(e){}
+$('liveRoom').style.display='block';$('roomHost').textContent=cur.name+' • capacity '+myCapacity;
+$('tiles').innerHTML='';addTile('me',localStream,'You host');
+var v=$('roomVid');v.srcObject=localStream;v.muted=true;v.play().catch(function(){});
+startSignal();startChatPoll();announceJoin();}
+async function endLive(){
+if(myLiveId)await PA('tikpyn_live','id=eq.'+myLiveId,{is_live:false,viewer_count:0});
+try{await PA('agents','pin11=eq.'+myPin,{status:'available',current_count:0});}catch(e){}
+myLiveId=null;closeLiveRoom();loadLive();}
+async function loadLive(){
+var d=await G('tikpyn_live','is_live=eq.true&select=*&order=created_at.desc');
+var html='';
+for(var i=0;i<d.length;i++){var l=d[i],count=await liveCount(l.id),cap=Number(l.capacity||10);
+var full=count>=cap;
+html+='<div class="liveCard"><span class="liveBadge">LIVE</span><h3>'+l.host_name+'</h3>'+
+'<span class="statusPill '+(full?'st-full':'st-live')+'">'+(full?'🟠 FULL':'🔴 LIVE')+'</span>'+
+'<p>'+count+' / '+cap+' participants<br>'+Math.max(0,cap-count)+' spots left</p>'+
+'<button class="g wide" '+(full?'disabled style="opacity:.4"':'')+' onclick="watchLive('+l.id+',\''+l.host_pin+'\',\''+String(l.host_name).replace(/'/g,'')+'\')">'+(full?'FULL':'Join')+'</button></div>';}
+$('liveGrid').innerHTML=html||'No one live';
+}
+async function watchLive(id,pin,name){soundOn(null);gate('Live',async function(){
+var rows=await G('tikpyn_live','id=eq.'+id+'&select=*'),live=rows[0];
+var cap=Number((live&&live.capacity)||10),count=await liveCount(id);
+var isMe=pin===myPin;
+if(!isMe&&count>=cap){
+try{await P('tikpyn_live_chat',{live_id:id,from_pin:myPin,from_name:cur.name,msg:'__WAIT__'});}catch(e){}
+alert(name+' is FULL '+count+'/'+cap+'. You are on waitlist.');
+return;
+}
+watchId=id;watchPin=pin;isHost=(isMe&&id===myLiveId);
+$('liveRoom').style.display='block';$('roomHost').textContent=name+' • '+(count+1)+'/'+cap;
+$('tiles').innerHTML='';
+try{await ensureMedia();addTile('me',localStream,'You');}catch(e){}
+startChatPoll();announceJoin();
+if(!isHost){
+try{await P('tikpyn_calls',{from_pin:myPin,from_name:cur.name,to_pin:pin,to_name:name,method:'live',status:'ringing',billing_type:'per_minute',rate_per_min:1,rate_per_use:10,monthly_flat:50});}catch(e){}
+startBilling(pin,'live');
+}
+if(isHost)startSignal();else joinViewer(id,pin);
+});}
+function closeLiveRoom(){$('liveRoom').style.display='none';stopBilling();if(chatPoll)clearInterval(chatPoll);if(viewerPeer)viewerPeer.close();}
+async function joinViewer(id,host){
+viewerPeer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+if(localStream)localStream.getTracks().forEach(function(t){viewerPeer.addTrack(t,localStream);});
+viewerPeer.ontrack=function(e){var v=$('roomVid');v.srcObject=e.streams[0];v.muted=!speakerEnabled;v.play().catch(function(){});};
+viewerPeer.onicecandidate=function(e){if(e.candidate)signal(id,host,'ice_viewer',e.candidate,myPin);};
+await signal(id,host,'join',{name:cur.name},myPin);
+var seen={};if(signalPoll)clearInterval(signalPoll);
+signalPoll=setInterval(async function(){try{
+var rows=await G('tikpyn_signals','live_id=eq.'+id+'&to_pin=eq.'+myPin+'&select=*&order=id.asc');
+for(var i=0;i<rows.length;i++){var s=rows[i];if(seen[s.id])continue;seen[s.id]=1;var p=JSON.parse(s.payload);
+if(s.type==='offer'){await viewerPeer.setRemoteDescription(new RTCSessionDescription(p));
+var a=await viewerPeer.createAnswer();await viewerPeer.setLocalDescription(a);await signal(id,host,'answer',a,myPin);}
+if(s.type==='ice_host'){try{await viewerPeer.addIceCandidate(new RTCIceCandidate(p));}catch(e){}}}
+}catch(e){}},1200);
+}
+function startSignal(){var seen={};if(signalPoll)clearInterval(signalPoll);
+signalPoll=setInterval(async function(){try{
+var rows=await G('tikpyn_signals','live_id=eq.'+myLiveId+'&to_pin=eq.'+myPin+'&select=*&order=id.asc');
+for(var i=0;i<rows.length;i++){var s=rows[i];if(seen[s.id])continue;seen[s.id]=1;var p=JSON.parse(s.payload);
+if(s.type==='join'){
+var count=await liveCount(myLiveId);
+if(count>myCapacity){$('roomStatus').textContent='Capacity full, extra join blocked';continue;}
+var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});hostPeers[s.from_pin]=pc;
+localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+pc.ontrack=function(e){addTile(s.from_pin,e.streams[0],p.name||'Participant');};
+pc.onicecandidate=function(e){if(e.candidate)signal(myLiveId,s.from_pin,'ice_host',e.candidate,myPin);};
+var o=await pc.createOffer();await pc.setLocalDescription(o);await signal(myLiveId,s.from_pin,'offer',o,myPin);
+try{await PA('agents','pin11=eq.'+myPin,{current_count:count,status:count>=myCapacity?'full':'live'});}catch(e){}
+try{await PA('tikpyn_live','id=eq.'+myLiveId,{viewer_count:count});}catch(e){}
+$('roomStatus').textContent=count+' / '+myCapacity+' participants';
+}
+if(s.type==='answer'&&hostPeers[s.from_pin])await hostPeers[s.from_pin].setRemoteDescription(new RTCSessionDescription(p));
+if(s.type==='ice_viewer'&&hostPeers[s.from_pin]){try{await hostPeers[s.from_pin].addIceCandidate(new RTCIceCandidate(p));}catch(e){}}}
+}catch(e){}},1200);}
+function startChatPoll(){loadRoomChat();if(chatPoll)clearInterval(chatPoll);chatPoll=setInterval(loadRoomChat,2000);}
+async function loadRoomChat(){try{var d=await G('tikpyn_live_chat','live_id=eq.'+watchId+'&select=*&order=id.asc&limit=200');
+var people={},comments=[];
+d.forEach(function(c){if(c.msg==='__JOIN__'){people[c.from_name]=true;comments.push({from_name:c.from_name,msg:'joined'});}
+else if(c.msg==='__WAIT__')comments.push({from_name:c.from_name,msg:'waitlist'});
+else comments.push(c);});
+$('participants').innerHTML=Object.keys(people).map(function(n){return'<span class="participant">👤 '+n+'</span>';}).join('');
+$('roomChat').innerHTML=comments.slice(-6).map(function(c){return'<div><b>'+c.from_name+':</b> '+c.msg+'</div>';}).join('');
+}catch(e){}}
+async function sendRoomComment(){gate('Comment',async function(){
+await P('tikpyn_live_chat',{live_id:watchId,from_pin:myPin,from_name:cur.name,msg:$('roomComment').value});
+$('roomComment').value='';loadRoomChat();});}
+function collect(p){return{whatsapp:num($(p+'WA').value),wa:num($(p+'WA').value),cellular:num($(p+'Cell').value),telegram:handle($(p+'TG').value),snapchat:handle($(p+'Snap').value),instagram:handle($(p+'IG').value),messenger:handle($(p+'MSG').value)};}
+async function easyRegister(){var p=mk11(),p4=mk4(),h=collect('reg'),cap=Number($('regCapacity').value||10);
+var data={pin11:p,pin4:p4,name:$('regName').value,photo:store.regPhoto||$('regPhotoURL').value,account_type:$('regType').value,status:'active',status_text:'available',capacity:cap,assigned_agent_pin:$('regAgentSelect').value||null,bal:0,escrow:0,mins:0,expires_at:exp12()};
+for(var k in h)data[k]=h[k];await P('pins',data);
+if($('regType').value==='provider'){var a={name:data.name,display_name:data.name,pin11:p,photo:data.photo,active:true,status:'available',capacity:cap,current_count:0};
+for(var k2 in h)a[k2]=h[k2];await P('agents',a);}
+$('regOut').textContent='PIN '+p+' PAY '+p4+' Capacity '+cap+' QR '+permalink(p);}
+async function assignProvider(){var pin=mk11(),h=collect('as'),cap=Number($('asCapacity').value||10);
+var data={pin11:pin,pin4:mk4(),name:$('asName').value,photo:store.assignPhoto||$('asPhotoURL').value,account_type:'provider',status:'active',status_text:'available',capacity:cap,bal:0,escrow:0,mins:20000,expires_at:exp12()};
+for(var k in h)data[k]=h[k];await P('pins',data);
+var a={name:data.name,display_name:data.name,pin11:pin,photo:data.photo,active:true,status:'available',capacity:cap,current_count:0,preferred_method:$('asMethod').value};
+for(var k2 in h)a[k2]=h[k2];await P('agents',a);
+$('assignOut').textContent='Agent PIN '+pin+' Capacity '+cap+' QR '+permalink(pin);}
+async function sendChat(){await P('tikpyn_chat',{from_pin:myPin,to_pin:chatToPin,from_name:cur.name,msg:$('chatMsg').value});$('chatMsg').value='';loadChat();}
+async function loadChat(){var d=await G('tikpyn_chat','select=*&order=created_at.asc');
+d=d.filter(function(c){return(c.from_pin===myPin&&c.to_pin===chatToPin)||(c.from_pin===chatToPin&&c.to_pin===myPin);});
+$('chatFeed').innerHTML=d.map(function(c){return'<b>'+c.from_name+':</b> '+c.msg+'<br>';}).join('');}
+function openTip(pin){gate('Gift',function(){tipToPin=pin;sec('tip');});}
+async function tipFromPin(){
+var me=await getPin(myPin),mins=Number($('tipMins').value),cash=mins*.05;
+if(!admin&&String(me.pin4)!==$('tip4').value)return alert('Wrong PAY');
+if(!admin&&Number(me.bal||0)<cash)return alert('Not enough balance');
+if(!admin)await PA('pins','pin11=eq.'+myPin,{bal:Number(me.bal)-cash,mins:Math.max(0,Number(me.mins||0)-mins)});
+var recv=await getPin(tipToPin);if(recv)await PA('pins','pin11=eq.'+tipToPin,{bal:Number(recv.bal||0)+cash});
+$('tipMsg').textContent='Tip sent';flareRain(null);loadWallet();}
+window.onload=function(){setUnlocked();renderFeed(SAMPLE);loadFeed();checkAgentLink();};
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkIncoming(false);heartbeat();}});
+</script></body></html>
