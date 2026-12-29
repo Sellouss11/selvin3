@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;padding:14px}
+h1{color:#ffd700;text-align:center;margin:4px}
+#clock{text-align:center;font-size:24px;color:#0f0;font-weight:bold}
+.hero{background:#222;border:2px solid #ffd700;border-radius:16px;padding:16px;text-align:center}
+button{width:100%;padding:18px;margin-top:10px;border:0;border-radius:16px;font-weight:bold;font-size:19px}
+input,select{width:100%;padding:15px;margin-top:8px;font-size:17px;border-radius:12px;box-sizing:border-box}
+.gold{background:#ffd700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}
+.black{background:#000;color:#fff;border:2px solid #fff}.blue{background:#229ED9;color:#fff}
+.yellow{background:#FFFC00}.wa{background:#25D366}
+.box{background:#000;color:#0f0;padding:13px;border-radius:12px;margin-top:12px;font-size:16px;word-break:break-all;white-space:pre-wrap}
+.screen{display:none}
+#incoming{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:99;padding:24px 16px;text-align:center;overflow:auto}
+#endBar{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:98}
+#card{background:#fff;color:#000;border-radius:16px;padding:20px;text-align:center;margin-top:14px}
+#card img{width:220px;height:220px}
+@media print{body>*{display:none}#agentScreen{display:block!important}
+#agentScreen>*{display:none}#card{display:block!important}}
+</style></head><body>
+<div id="clock"></div><h1>📞 Call Bridge</h1>
+<div class="box" id="msg">Loading</div>
+<audio id="remoteAudio" autoplay></audio>
+
+<div id="home">
+<div class="hero"><h2>Your Time Is Valuable. Charge For It.</h2>
+<p>Operate your own Prepaid PIN Pay Service. Sell PINs, set your rate from $0.01 per minute, and get paid in advance for calls, bookings, advice, and consultations.</p>
+<p>No more free calls. Callers buy minutes first, then connect to you.</p></div>
+<button class="green" onclick="show('callerScreen')">📞 CALL ME NOW</button>
+<button class="wa" onclick="openLink('whatsapp')">WhatsApp Me</button>
+<button class="black" onclick="openLink('tiktok')">TikTok Live</button>
+<button class
