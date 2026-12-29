@@ -1,0 +1,220 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<style>
+body{margin:0;font-family:Arial;color:#fff;background:#1a0d00;padding:14px}
+button{border:0;border-radius:14px;font-weight:bold;width:100%;padding:15px;margin-top:10px}
+.gold{background:#c99700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}
+label{display:block;margin-top:12px;color:#ffd700;font-weight:bold}
+input,select{width:100%;padding:14px;margin-top:6px;border:2px solid #ffd700;border-radius:14px;background:#1d1000;color:#fff;font-size:16px;box-sizing:border-box}
+h1{color:#ffd700;text-align:center}
+.box{background:#000;border:1px solid #ffd700;border-radius:12px;padding:12px;margin-top:10px;word-break:break-all;white-space:pre-wrap}
+#log{color:#0f0}.hidden{display:none}
+section{background:#2b1600;border:2px solid #c99700;border-radius:18px;padding:14px;margin-top:12px}
+h2{color:#ffd700}
+#incoming{display:none;position:fixed;inset:0;background:#2b1600;z-index:99;padding:30px;text-align:center}
+</style></head><body>
+<h1>Call Bridge</h1>
+<div class="box" id="ownerBox">Loading</div>
+<button class="red" onclick="testDB()">TEST DATABASE</button>
+<div class="box" id="log">JS WORKING</div>
+
+<section><h2>Admin</h2>
+<label>Username</label><input id="adminUser">
+<label>Password</label><input id="adminPass" type="password">
+<label>PIN</label><input id="adminPin4" maxlength="4">
+<label>Word</label><input id="adminWord">
+<button class="gold" onclick="adminLogin()">ADMIN LOGIN</button>
+<div id="adminTools" class="hidden">
+<label>PIN To Fund</label><input id="fundPin" maxlength="11">
+<label>Amount</label><input id="fundAmt" type="number" value="100">
+<button class="green" onclick="adminFund()">ADD BALANCE</button></div></section>
+
+<section><h2>Owner</h2>
+<label>Owner PIN</label><input id="ownerPin" maxlength="11">
+<label>Name</label><input id="ownerName" placeholder="Francis">
+<label>Cellular</label><input id="ownerCell">
+<label>Rate</label><input id="rateLocal" type="number" step="0.01" value="0.12">
+<button class="green" onclick="setupOwner()">SET OWNER</button>
+<div class="box" id="listenBox">Not listening</div>
+<button class="gold" onclick="copyLink()">COPY MY LINK</button></section>
+
+<section><h2>Generate PIN</h2>
+<label>Value</label><select id="genDenom"><option>5</option><option selected>10</option><option>20</option></select>
+<label>Quantity</label><input id="genQty" type="number" value="1">
+<label>Owner PAY</label><input id="genPayerPay" maxlength="4">
+<button class="green" onclick="generatePINs()">GENERATE</button>
+<div class="box" id="genOut"></div></section>
+
+<section><h2>Caller</h2>
+<label>PIN</label><input id="callerPin" maxlength="11">
+<label>Cellular</label><input id="callerCell">
+<button class="gold" onclick="checkMins()">CHECK MINUTES</button>
+<div class="box" id="minsBox"></div>
+<button class="green" onclick="requestCall()">REQUEST CALLBACK</button>
+<button class="red" onclick="endCall()">END CALL</button>
+<div class="box" id="callStatus"></div>
+<div class="box" id="timerBox">00:00</div></section>
+
+<div id="incoming"><h1>PAID CALL</h1><h2 id="incFrom"></h2>
+<button class="green" onclick="acceptCall()">ACCEPT</button>
+<button class="red" onclick="declineCall()">DECLINE</button></div>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var ownerPin='',owner=null,isAdmin=false,ringing=null,active=null,seconds=0;
+var timerInt=null,outInt=null,ringInt=null;
+function el(id){return document.getElementById(id);}
+function log(m){el('log').textContent=el('log').textContent+'\n'+m;}
+function headers(){return{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=representation'};}
+function req(method,path,body,ok,fail){
+var x=new XMLHttpRequest();
+x.open(method,U+'/rest/v1/'+path,true);
+var h=headers();for(var k in h)x.setRequestHeader(k,h[k]);
+x.onreadystatechange=function(){
+if(x.readyState==4){
+if(x.status>=200&&x.status<300){var d=[];try{d=JSON.parse(x.responseText);}catch(e){}ok(d);}
+else fail(x.status+' '+x.responseText);}};
+x.send(body?JSON.stringify(body):null);}
+function getPin(pin,ok,fail){
+req('GET','pins?pin11=eq.'+pin+'&select=*',null,function(r){ok(r.length?r[0]:null);},fail);}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');if(d.length==10)d='1876'+d;return d;}
+function link(){return location.origin+location.pathname+'?agent='+ownerPin;}
+function copyLink(){log(link());}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p;}
+function mk4(){return String(Math.floor(1000+Math.random()*9000));}
+function rate(){return Math.max(0.01,Number(el('rateLocal').value||0.12));}
+function belongs(p,pin){return pin==ownerPin||(p&&p.owner_pin==ownerPin);}
+
+function testDB(){
+log('Testing pins');
+req('GET','pins?select=*&limit=1',null,function(r){
+log('pins READ OK');
+var tp=mk11();
+req('POST','pins',{pin11:tp,pin4:'1234',name:'TEST',owner_pin:tp,account_type:'test',status:'active',bal:1,escrow:0,mins:1,rate_per_min:0.12},
+function(){log('pins INSERT OK '+tp);},
+function(e){log('INSERT ERR '+e);});
+},function(e){log('READ ERR '+e);});}
+
+function adminLogin(){
+var u=el('adminUser').value.trim(),p=el('adminPass').value.trim();
+var pin=el('adminPin4').value.trim(),w=el('adminWord').value.trim();
+if(u==='Admin'&&p==='admin'&&pin==='1958'&&w==='Sylvester'){
+isAdmin=true;el('adminTools').className='';log('ADMIN OPEN');}
+else log('ADMIN WRONG');}
+
+function adminFund(){
+getPin(el('fundPin').value.trim(),function(p){
+if(!p){log('PIN not found');return;}
+req('PATCH','pins?pin11=eq.'+p.pin11,{bal:Number(p.bal||0)+Number(el('fundAmt').value)},
+function(){log('FUNDED '+p.name);},function(e){log(e);});
+},function(e){log(e);});}
+
+function setupOwner(){
+var pin=el('ownerPin').value.trim(),name=el('ownerName').value.trim(),cell=num(el('ownerCell').value);
+if(pin.length!=11){log('PIN must 11');return;}
+getPin(pin,function(p){
+if(!p){
+var pay=mk4();
+req('POST','pins',{pin11:pin,pin4:pay,name:name,cellular:cell,owner_pin:pin,account_type:'provider',status:'active',bal:0,escrow:0,mins:0,rate_per_min:rate()},
+function(){alert('Owner PAY '+pay);location.href=location.pathname+'?agent='+pin;},
+function(e){log('CREATE ERR '+e);});
+}else{
+req('PATCH','pins?pin11=eq.'+pin,{name:name||p.name,cellular:cell||p.cellular,owner_pin:pin,rate_per_min:rate()},
+function(){location.href=location.pathname+'?agent='+pin;},
+function(e){log('UPDATE ERR '+e);});}
+},function(e){log(e);});}
+
+function showOwner(){
+el('ownerPin').value=ownerPin;el('ownerName').value=owner.name;
+el('ownerCell').value=owner.cellular||'';el('rateLocal').value=owner.rate_per_min||0.12;
+el('ownerBox').textContent='Owner: '+owner.name+' '+link();
+el('listenBox').textContent='LISTENING '+owner.name;
+clearInterval(ringInt);ringInt=setInterval(checkIncoming,3000);checkIncoming();}
+
+function generatePINs(){
+if(!owner){log('Set owner first');return;}
+var denom=Number(el('genDenom').value),qty=Number(el('genQty').value),done=0,out='';
+function makeOne(){
+if(done>=qty){el('genOut').textContent=out;log('GENERATED');return;}
+var p=mk11(),p4=mk4();
+req('POST','pins',{pin11:p,pin4:p4,name:owner.name+' CUSTOMER',owner_pin:ownerPin,account_type:'customer',status:'active',bal:denom,escrow:0,mins:Math.floor(denom/rate()),rate_per_min:rate()},
+function(){out+=p+' PAY '+p4+'\n';done++;makeOne();},
+function(e){log('GEN ERR '+e);});}
+if(isAdmin){makeOne();return;}
+getPin(ownerPin,function(payer){
+if(String(payer.pin4)!=el('genPayerPay').value.trim()){log('Wrong PAY');return;}
+if(payer.bal<denom*qty){log('Balance low');return;}
+req('PATCH','pins?pin11=eq.'+ownerPin,{bal:payer.bal-denom*qty},
+function(){makeOne();},function(e){log(e);});
+},function(e){log(e);});}
+
+function checkMins(){
+var pin=el('callerPin').value.trim();
+getPin(pin,function(p){
+if(!p||!belongs(p,pin)){el('minsBox').textContent='PIN blocked';return;}
+el('minsBox').textContent=Math.floor(p.bal/rate())+' minutes $'+p.bal;
+},function(e){log(e);});}
+
+function requestCall(){
+var pin=el('callerPin').value.trim(),cell=num(el('callerCell').value);
+getPin(pin,function(c){
+if(!c||!belongs(c,pin)){log('PIN blocked');return;}
+req('PATCH','pins?pin11=eq.'+pin,{cellular:cell},function(){
+req('POST','tikpyn_calls',{from_pin:pin,from_name:c.name,to_pin:ownerPin,to_name:owner.name,method:'callback',status:'ringing',rate_per_min:rate(),rate_per_use:c.bal,billing_type:'per_minute',monthly_flat:50},
+function(r){
+active={id:r[0].id,callerPin:pin,agentPin:ownerPin,rate:rate(),maxSeconds:Math.floor(c.bal/rate())*60};
+log('CALL SENT '+active.id);
+outInt=setInterval(function(){
+req('GET','tikpyn_calls?id=eq.'+active.id+'&select=*',null,function(d){
+el('callStatus').textContent=d[0].status;
+if(d[0].status=='accepted'){clearInterval(outInt);startTimer();}
+},function(e){log(e);});},3000);
+},function(e){log('CALL ERR '+e);});
+},function(e){log(e);});
+},function(e){log(e);});}
+
+function checkIncoming(){
+if(!ownerPin||ringing||active)return;
+req('GET','tikpyn_calls?to_pin=eq.'+ownerPin+'&status=eq.ringing&select=*&order=id.desc&limit=1',null,
+function(r){if(r.length){ringing=r[0];el('incFrom').textContent=ringing.from_name;
+el('incoming').style.display='block';log('INCOMING');}},
+function(e){log('INCOMING ERR '+e);clearInterval(ringInt);});}
+
+function acceptCall(){
+var c=ringing;ringing=null;el('incoming').style.display='none';
+req('PATCH','tikpyn_calls?id=eq.'+c.id,{status:'accepted'},function(){
+getPin(c.from_pin,function(caller){
+active={id:c.id,callerPin:c.from_pin,agentPin:ownerPin,rate:c.rate_per_min,maxSeconds:Math.floor(caller.bal/c.rate_per_min)*60};
+startTimer();location.href='tel:+'+num(caller.cellular);
+},function(e){log(e);});},function(e){log(e);});}
+
+function declineCall(){
+req('PATCH','tikpyn_calls?id=eq.'+ringing.id,{status:'declined'},function(){},function(e){log(e);});
+ringing=null;el('incoming').style.display='none';}
+
+function startTimer(){seconds=0;clearInterval(timerInt);
+timerInt=setInterval(function(){seconds++;el('timerBox').textContent=seconds+' sec';
+if(seconds-45>=active.maxSeconds)endCall();},1000);}
+
+function endCall(){
+clearInterval(timerInt);clearInterval(outInt);if(!active)return;
+var cost=Math.max(0,seconds-45)/60*active.rate,a=active;active=null;
+getPin(a.callerPin,function(caller){
+getPin(a.agentPin,function(agent){
+req('PATCH','pins?pin11=eq.'+a.callerPin,{bal:Math.max(0,caller.bal-cost)},function(){},function(e){log(e);});
+req('PATCH','pins?pin11=eq.'+a.agentPin,{bal:Number(agent.bal||0)+cost},function(){},function(e){log(e);});
+req('PATCH','tikpyn_calls?id=eq.'+a.id,{status:'ended'},function(){},function(e){log(e);});
+el('timerBox').textContent='Ended charged $'+cost.toFixed(2);
+},function(e){log(e);});},function(e){log(e);});}
+
+window.onload=function(){
+var q=location.search,pin='';
+if(q.indexOf('agent=')>-1)pin=q.split('agent=')[1].split('&')[0];
+if(!pin){el('ownerBox').textContent='No agent in link. Set owner below.';return;}
+el('ownerPin').value=pin;
+getPin(pin,function(p){
+if(p){owner=p;ownerPin=pin;showOwner();log('OWNER LOADED');}
+else el('ownerBox').textContent='Agent not in database. Fill name and SET OWNER.';
+},function(e){el('ownerBox').textContent=e;log(e);});};
+</script></body></html>
