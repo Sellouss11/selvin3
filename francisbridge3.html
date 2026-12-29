@@ -1,0 +1,178 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;padding:14px}
+h1{color:#ffd700;text-align:center}h2{color:#ffd700}
+section{background:#222;border:2px solid #ffd700;border-radius:16px;padding:14px;margin-top:12px}
+label{display:block;margin-top:10px;color:#ffd700;font-weight:bold}
+input,select{width:100%;padding:14px;margin-top:5px;font-size:17px;border-radius:12px;box-sizing:border-box}
+button{width:100%;padding:16px;margin-top:10px;border:0;border-radius:14px;font-weight:bold;font-size:17px}
+.gold{background:#ffd700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}.blue{background:#25D366}
+.box{background:#000;color:#0f0;padding:12px;border-radius:12px;margin-top:10px;word-break:break-all;white-space:pre-wrap}
+.hidden{display:none}.req{background:#000;border:1px solid #ffd700;padding:12px;border-radius:12px;margin-top:10px}
+</style></head><body>
+<h1>📞 Call Bridge</h1>
+<div class="box" id="top">Create owner below</div>
+<div class="box" id="log">Ready</div>
+
+<section><h2>OWNER INBOX - Please Call Me</h2>
+<div id="inbox">No requests</div>
+<button class="red" onclick="endCall()">END CALL - STOP CHARGES</button>
+<div class="box" id="status"></div></section>
+
+<section><h2>CALLER - Reverse Charge</h2>
+<label>Your 11-digit PIN</label><input id="callerPin" maxlength="11">
+<label>Your Name</label><input id="callerName" placeholder="John">
+<label>Your Cellular - call me on this</label><input id="callerCell">
+<label>Time to call me</label>
+<select id="callTime"><option>Now</option><option>In 15 minutes</option>
+<option>In 1 hour</option><option>Tonight</option><option>Tomorrow morning</option></select>
+<label>Message</label><input id="callMsg" placeholder="Please call me about...">
+<button class="gold" onclick="checkMins()">CHECK MINUTES</button>
+<div class="box" id="mins"></div>
+<button class="green" onclick="pleaseCallMe()">📩 PLEASE CALL ME</button>
+<button class="blue" onclick="directCall()">📞 CALL OWNER DIRECT</button>
+<button class="gold" onclick="smsOwner()">SMS PLEASE CALL ME TO OWNER</button>
+<button class="blue" onclick="whatsappOwner()">WHATSAPP PLEASE CALL ME</button></section>
+
+<section><h2>1. Create Owner</h2>
+<label>Name</label><input id="ownerName" placeholder="Francis">
+<label>Cellular</label><input id="ownerCell">
+<label>Rate/min US$</label><input id="rate" type="number" step="0.01" value="0.12">
+<button class="green" onclick="createOwner()">CREATE MY OWNER PIN</button>
+<div class="box" id="ownerInfo">No owner yet</div></section>
+
+<section><h2>2. Admin</h2>
+<input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Password">
+<input id="apin" placeholder="PIN" maxlength="4"><input id="aw" placeholder="Word">
+<button class="gold" onclick="adminLogin()">ADMIN LOGIN</button>
+<div id="adminTools" class="hidden">
+<button class="green" onclick="fundOwner()">FUND THIS OWNER $100</button></div></section>
+
+<section><h2>3. Generate Customer PIN</h2>
+<select id="denom"><option>5</option><option selected>10</option><option>20</option></select>
+<input id="ownerPay" placeholder="Owner PAY, blank if Admin" maxlength="4">
+<button class="green" onclick="sellPIN()">GENERATE CUSTOMER PIN</button>
+<div class="box" id="genOut"></div></section>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var ownerPin='',owner=null,isAdmin=false,active=null,seconds=0,timer=null,poll=null;
+function el(i){return document.getElementById(i)}
+function log(m){el('log').textContent=m}
+function link(){return location.origin+location.pathname+'?agent='+ownerPin}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');return d.length==10?'1876'+d:d}
+function rate(){return Math.max(0.01,Number(el('rate').value||0.12))}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}
+function mk4(){return String(Math.floor(1000+Math.random()*9000))}
+function req(m,path,body,ok,fail){var x=new XMLHttpRequest();
+x.open(m,U+'/rest/v1/'+path,true);
+x.setRequestHeader('apikey',K);x.setRequestHeader('Authorization','Bearer '+K);
+x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=representation');
+x.onreadystatechange=function(){if(x.readyState==4){
+if(x.status>=200&&x.status<300){var d=[];try{d=JSON.parse(x.responseText)}catch(e){}ok(d)}
+else fail(x.status+' '+x.responseText)}};x.send(body?JSON.stringify(body):null)}
+function getPin(pin,ok){req('GET','pins?pin11=eq.'+pin+'&select=*',null,
+function(r){ok(r.length?r[0]:null)},function(e){log(e)})}
+function patchPin(pin,data,ok){req('PATCH','pins?pin11=eq.'+pin,data,ok||function(){},function(e){log(e)})}
+function isCust(p){return p&&p.name&&p.name.indexOf('CB:'+ownerPin+':')==0}
+function clean(s){return String(s||'').replace(/[|]/g,' ').substring(0,40)}
+
+function createOwner(){
+var name=el('ownerName').value.trim(),cell=num(el('ownerCell').value);
+if(!name||!cell){log('Name and cellular');return}
+if(ownerPin){patchPin(ownerPin,{name:name,cellular:cell,rate_per_min:rate()},
+function(){location.href=location.pathname+'?agent='+ownerPin});return}
+var pin=mk11(),pay=mk4();
+req('POST','pins',{pin11:pin,pin4:pay,name:name,cellular:cell,account_type:'provider',status:'active',bal:0,escrow:0,mins:0,rate_per_min:rate()},
+function(){alert('OWNER PIN '+pin+' PAY '+pay);location.href=location.pathname+'?agent='+pin},
+function(e){log(e)})}
+function showOwner(){
+el('ownerName').value=owner.name;el('ownerCell').value=owner.cellular||'';
+el('rate').value=owner.rate_per_min||0.12;
+el('top').textContent='Owner '+owner.name+' $'+Number(owner.bal||0).toFixed(2)+' '+owner.cellular;
+el('ownerInfo').textContent='OWNER PIN '+ownerPin+' PAY '+owner.pin4+'\n'+link();
+loadInbox();setInterval(loadInbox,4000)}
+function adminLogin(){
+if(el('au').value.trim()=='Admin'&&el('ap').value.trim()=='admin'&&el('apin').value.trim()=='1958'&&el('aw').value.trim()=='Sylvester'){
+isAdmin=true;el('adminTools').className='';log('ADMIN OPEN')}else log('ADMIN WRONG')}
+function fundOwner(){if(!ownerPin){log('Create owner');return}
+getPin(ownerPin,function(p){patchPin(ownerPin,{bal:Number(p.bal||0)+100},
+function(){log('Funded');getPin(ownerPin,function(n){owner=n;showOwner()})})})}
+function sellPIN(){if(!owner){log('Create owner');return}
+var denom=Number(el('denom').value);
+function make(){var p=mk11(),pay=mk4();
+req('POST','pins',{pin11:p,pin4:pay,name:'CB:'+ownerPin+':Customer',account_type:'customer',status:'active',bal:denom,escrow:0,mins:Math.floor(denom/rate()),rate_per_min:rate()},
+function(){el('genOut').textContent='PIN '+p+' PAY '+pay;el('callerPin').value=p},
+function(e){log(e)})}
+if(isAdmin){make();return}
+getPin(ownerPin,function(p){
+if(String(p.pin4)!=el('ownerPay').value.trim()){log('Wrong PAY');return}
+if(p.bal<denom){log('Balance low');return}
+patchPin(ownerPin,{bal:p.bal-denom},make)})}
+
+function validCaller(ok){
+var pin=el('callerPin').value.trim();
+getPin(pin,function(p){
+if(!p||(pin!=ownerPin&&!isCust(p))){log('PIN blocked');return}
+if(p.bal<rate()){log('No minutes');return}ok(p)})}
+function checkMins(){validCaller(function(p){
+el('mins').textContent='$'+Number(p.bal).toFixed(2)+' = '+Math.floor(p.bal/rate())+' min'})}
+function pleaseCallMe(){
+var cell=num(el('callerCell').value);
+if(!cell){log('Enter your cellular');return}
+validCaller(function(p){
+var info='CB:'+ownerPin+':'+clean(el('callerName').value||'Caller')+'|'+cell+'|'+
+el('callTime').value+'|'+clean(el('callMsg').value);
+patchPin(p.pin11,{name:info,cellular:cell,status:'ringing'},function(){
+el('status').textContent='Please Call Me sent to '+owner.name;
+active={callerPin:p.pin11,maxSeconds:Math.floor(p.bal/rate())*60};
+clearInterval(poll);poll=setInterval(function(){getPin(p.pin11,function(c){
+el('status').textContent='Owner: '+c.status;
+if(c.status=='accepted'){clearInterval(poll);startTimer()}
+if(c.status=='declined'){clearInterval(poll);active=null}})},3000)})})}
+function directCall(){validCaller(function(p){
+active={callerPin:p.pin11,maxSeconds:Math.floor(p.bal/rate())*60};
+patchPin(p.pin11,{status:'accepted'},function(){startTimer();
+location.href='tel:+'+num(owner.cellular)})})}
+function msgText(){return 'Please call me '+el('callerName').value+' '+
+el('callerCell').value+' '+el('callTime').value+' '+el('callMsg').value+' PIN '+el('callerPin').value}
+function smsOwner(){location.href='sms:+'+num(owner.cellular)+'?body='+encodeURIComponent(msgText())}
+function whatsappOwner(){location.href='https://wa.me/'+num(owner.cellular)+'?text='+encodeURIComponent(msgText())}
+
+function loadInbox(){
+if(!ownerPin||active)return;
+req('GET','pins?name=like.CB:'+ownerPin+':*&status=eq.ringing&select=*',null,
+function(r){
+if(!r.length){el('inbox').innerHTML='No requests - listening';return}
+var h='';
+for(var i=0;i<r.length;i++){var p=r[i],parts=p.name.split(':')[2].split('|');
+h+='<div class="req"><b>PLEASE CALL ME</b><br>'+parts[0]+'<br>Number: '+(parts[1]||p.cellular)+
+'<br>Time: '+(parts[2]||'Now')+'<br>'+(parts[3]||'')+'<br>PIN '+p.pin11+' $'+p.bal+
+'<button class="green" onclick="callCaller(\''+p.pin11+'\')">CALL HIM NOW</button>'+
+'<button class="red" onclick="decline(\''+p.pin11+'\')">DECLINE</button></div>'}
+el('inbox').innerHTML=h;
+if(navigator.vibrate)navigator.vibrate([300,100,300])},
+function(e){log(e)})}
+function callCaller(pin){getPin(pin,function(c){
+patchPin(pin,{status:'accepted'},function(){
+active={callerPin:pin,maxSeconds:Math.floor(c.bal/rate())*60};
+startTimer();location.href='tel:+'+num(c.cellular)})})}
+function decline(pin){patchPin(pin,{status:'declined'},loadInbox)}
+function startTimer(){seconds=0;clearInterval(timer);
+timer=setInterval(function(){seconds++;
+el('status').textContent='Call '+seconds+'s '+(seconds<45?'grace':'billing');
+if(seconds-45>=active.maxSeconds)endCall()},1000)}
+function endCall(){clearInterval(timer);clearInterval(poll);
+if(!active){el('status').textContent='Disconnected';return}
+var cost=Math.max(0,seconds-45)/60*rate(),a=active;active=null;
+getPin(a.callerPin,function(c){getPin(ownerPin,function(o){
+patchPin(a.callerPin,{bal:Math.max(0,c.bal-cost),status:'ended'});
+patchPin(ownerPin,{bal:Number(o.bal||0)+cost});
+el('status').textContent='Ended charged $'+cost.toFixed(2)})})}
+window.onload=function(){var pin='';
+if(location.search.indexOf('agent=')>-1)pin=location.search.split('agent=')[1].split('&')[0];
+if(!pin)return;getPin(pin,function(p){
+if(p){owner=p;ownerPin=pin;showOwner()}else el('top').textContent='Create owner'})};
+</script></body></html>
