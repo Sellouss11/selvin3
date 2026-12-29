@@ -1,0 +1,37 @@
+alter table pins add column if not exists owner_pin text;
+alter table pins add column if not exists brand text;
+alter table pins add column if not exists photo text;
+alter table pins add column if not exists show_direct_number boolean default false;
+alter table pins add column if not exists status_text text;
+alter table pins add column if not exists whatsapp text;
+alter table pins add column if not exists wa text;
+
+alter table agents add column if not exists display_name text;
+alter table agents add column if not exists photo text;
+alter table agents add column if not exists show_direct_number boolean default false;
+alter table agents add column if not exists last_seen timestamptz;
+alter table agents add column if not exists capacity int default 10;
+alter table agents add column if not exists current_count int default 0;
+
+alter table tikpyn_vouchers add column if not exists owner_pin text;
+alter table tikpyn_vouchers add column if not exists denomination numeric;
+alter table tikpyn_vouchers add column if not exists resale_price numeric;
+alter table tikpyn_vouchers add column if not exists brand text;
+alter table tikpyn_vouchers add column if not exists redeemed_by_pin text;
+alter table tikpyn_vouchers add column if not exists dollar_value numeric;
+
+alter table tikpyn_calls add column if not exists from_name text;
+alter table tikpyn_calls add column if not exists to_name text;
+alter table tikpyn_calls add column if not exists method text;
+alter table tikpyn_calls add column if not exists rate_per_min numeric;
+alter table tikpyn_calls add column if not exists rate_per_use numeric;
+alter table tikpyn_calls add column if not exists billing_type text;
+alter table tikpyn_calls add column if not exists monthly_flat numeric;
+
+alter table pins disable row level security;
+alter table agents disable row level security;
+alter table tikpyn_calls disable row level security;
+alter table tikpyn_vouchers disable row level security;
+alter table tikpyn_signals disable row level security;
+
+notify pgrst, 'reload schema';
