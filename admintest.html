@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call Bridge Admin Test</title>
+<style>body{font-family:Arial;background:#1a0d00;color:#fff;padding:16px}
+input,button{width:100%;padding:16px;margin:8px 0;font-size:18px;border-radius:12px;box-sizing:border-box}
+button{background:#c99700;font-weight:bold}#msg{background:#000;color:#0f0;padding:16px;font-size:20px}</style>
+</head><body>
+<h1 style="color:#ffd700">Call Bridge Admin Test</h1>
+<div id="msg">Page loaded. JS working if you see this.</div>
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<input id="pin" placeholder="PIN" maxlength="4">
+<input id="w" placeholder="Word">
+<button onclick="login()">ADMIN LOGIN</button>
+<script>
+document.getElementById('msg').textContent='JS WORKING - enter admin';
+function login(){
+var u=document.getElementById('u').value.trim();
+var p=document.getElementById('p').value.trim();
+var pin=document.getElementById('pin').value.trim();
+var w=document.getElementById('w').value.trim();
+var ok=(u==='Admin'&&p==='admin'&&pin==='1958'&&w==='Sylvester');
+document.getElementById('msg').textContent=ok?'✅ ADMIN OPEN':'❌ WRONG: ['+u+'] ['+pin+'] ['+w+'] password length '+p.length;
+}
+</script></body></html>
