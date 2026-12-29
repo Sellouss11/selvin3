@@ -1,0 +1,158 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;padding:14px}
+h1{color:#ffd700;text-align:center}
+button{width:100%;padding:20px;margin-top:12px;border:0;border-radius:16px;font-weight:bold;font-size:20px}
+input,select{width:100%;padding:16px;margin-top:8px;font-size:18px;border-radius:12px;box-sizing:border-box}
+.gold{background:#ffd700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}
+.box{background:#000;color:#0f0;padding:14px;border-radius:12px;margin-top:12px;font-size:18px;word-break:break-all;white-space:pre-wrap}
+.screen{display:none}.req{background:#222;border:2px solid #ffd700;padding:14px;border-radius:14px;margin-top:12px}
+</style></head><body>
+<h1>📞 Call Bridge</h1>
+<div class="box" id="msg">Loading Agent...</div>
+
+<div id="home">
+<button class="green" onclick="show('callerScreen')">I AM CALLER</button>
+<button class="gold" onclick="show('agentScreen')">I AM AGENT</button>
+<button class="red" onclick="show('adminScreen')">ADMIN</button>
+</div>
+
+<div id="callerScreen" class="screen">
+<button onclick="show('home')">← BACK</button><h2>Caller</h2>
+<input id="callerPin" placeholder="Enter 11-digit PIN" maxlength="11">
+<input id="callerName" placeholder="Your name">
+<input id="callerCell" placeholder="Call me on 1876...">
+<select id="callTime"><option>Now</option><option>In 15 minutes</option><option>In 1 hour</option><option>Tonight</option></select>
+<button class="gold" onclick="checkMins()">CHECK MINUTES</button>
+<button class="green" onclick="pleaseCallMe()">📩 PLEASE CALL ME</button>
+<button class="green" onclick="directCall()">📞 CALL AGENT DIRECT</button>
+<button class="red" onclick="endCall()">END CALL</button>
+</div>
+
+<div id="agentScreen" class="screen">
+<button onclick="show('home')">← BACK</button><h2>Agent</h2>
+<input id="agentName" placeholder="Agent name">
+<input id="agentCell" placeholder="Agent cellular 1876...">
+<button class="green" onclick="createAgent()">CREATE AGENT</button>
+<div class="box" id="agentInfo">No Agent yet</div>
+<h2>Please Call Me Inbox</h2><div id="inbox">No requests</div>
+<button class="gold" onclick="sellPIN()">GENERATE CUSTOMER PIN $10</button>
+<div class="box" id="genOut"></div>
+<button class="red" onclick="endCall()">END CALL</button>
+</div>
+
+<div id="adminScreen" class="screen">
+<button onclick="show('home')">← BACK</button><h2>Admin</h2>
+<input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Password">
+<input id="apin" placeholder="PIN" maxlength="4"><input id="aw" placeholder="Word">
+<button class="gold" onclick="adminLogin()">ADMIN LOGIN</button>
+<button class="green" onclick="fundAgent()">FUND AGENT $100</button>
+<button class="gold" onclick="sellPIN()">GENERATE CUSTOMER PIN $10</button>
+</div>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var agentPin='',agent=null,isAdmin=false,active=null,seconds=0,timer=null,poll=null;
+function el(i){return document.getElementById(i)}
+function msg(m){el('msg').textContent=m;window.scrollTo(0,0)}
+function show(id){var s=document.querySelectorAll('.screen');
+for(var i=0;i<s.length;i++)s[i].style.display='none';
+el('home').style.display=id=='home'?'block':'none';
+if(id!='home')el(id).style.display='block'}
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');return d.length==10?'1876'+d:d}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}
+function mk4(){return String(Math.floor(1000+Math.random()*9000))}
+function req(m,path,body,ok){var x=new XMLHttpRequest();
+x.open(m,U+'/rest/v1/'+path,true);
+x.setRequestHeader('apikey',K);x.setRequestHeader('Authorization','Bearer '+K);
+x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=representation');
+x.onreadystatechange=function(){if(x.readyState==4){
+if(x.status>=200&&x.status<300){var d=[];try{d=JSON.parse(x.responseText)}catch(e){}ok(d)}
+else msg('ERROR '+x.status+' '+x.responseText)}};
+x.send(body?JSON.stringify(body):null)}
+function getPin(pin,ok){req('GET','pins?pin11=eq.'+pin+'&select=*',null,
+function(r){ok(r.length?r[0]:null)})}
+function patchPin(pin,data,ok){req('PATCH','pins?pin11=eq.'+pin,data,ok||function(){})}
+
+function createAgent(){
+var name=el('agentName').value.trim(),cell=num(el('agentCell').value);
+if(!name||!cell){msg('Enter Agent name and cellular');return}
+if(agentPin){patchPin(agentPin,{name:name,cellular:cell},function(){msg('Agent saved')});return}
+var pin=mk11(),pay=mk4();
+req('POST','pins',{pin11:pin,pin4:pay,name:name,cellular:cell,account_type:'provider',status:'active',bal:0,escrow:0,mins:0,rate_per_min:0.12},
+function(){msg('Agent created');loadAgent()})}
+function loadAgent(){
+req('GET','pins?account_type=eq.provider&select=*&order=pin11.desc&limit=1',null,function(r){
+if(!r.length){msg('No Agent yet. Tap I AM AGENT, create Agent');return}
+agent=r[0];agentPin=agent.pin11;
+el('agentName').value=agent.name;el('agentCell').value=agent.cellular||'';
+el('agentInfo').textContent='AGENT '+agent.name+'\nPIN '+agentPin+' PAY '+agent.pin4+
+'\nCellular '+agent.cellular+'\nBalance $'+Number(agent.bal||0).toFixed(2);
+msg('Agent: '+agent.name+' - Caller tap I AM CALLER, enter PIN');
+loadInbox();setInterval(loadInbox,4000)})}
+function adminLogin(){
+if(el('au').value.trim()=='Admin'&&el('ap').value.trim()=='admin'&&el('apin').value.trim()=='1958'&&el('aw').value.trim()=='Sylvester'){
+isAdmin=true;msg('ADMIN OPEN')}else msg('ADMIN WRONG')}
+function fundAgent(){
+if(!isAdmin){msg('Admin login first');return}
+if(!agentPin){msg('Create Agent first');return}
+getPin(agentPin,function(p){patchPin(agentPin,{bal:Number(p.bal||0)+100},
+function(){msg('Agent funded $100');loadAgent()})})}
+function sellPIN(){
+var p=mk11(),pay=mk4();
+req('POST','pins',{pin11:p,pin4:pay,name:'Customer',account_type:'customer',status:'active',bal:10,escrow:0,mins:83,rate_per_min:0.12},
+function(){el('genOut').textContent='CUSTOMER PIN '+p+' PAY '+pay;
+el('callerPin').value=p;msg('Customer PIN '+p)})}
+function validCaller(ok){
+var pin=el('callerPin').value.trim();
+if(pin.length!=11){msg('Enter 11-digit PIN');return}
+getPin(pin,function(p){
+if(!p){msg('PIN not found');return}
+if(p.bal<=0){msg('PIN has no minutes');return}
+ok(p)})}
+function checkMins(){validCaller(function(p){
+msg('$'+Number(p.bal).toFixed(2)+' = '+Math.floor(p.bal/0.12)+' minutes')})}
+function pleaseCallMe(){
+if(!agent){msg('No Agent yet');return}
+var cell=num(el('callerCell').value);
+if(!cell){msg('Enter your cellular');return}
+validCaller(function(p){
+patchPin(p.pin11,{name:(el('callerName').value||'Caller')+' '+el('callTime').value,
+cellular:cell,status:'ringing',account_type:'customer'},function(){
+msg('Please Call Me sent to Agent '+agent.name);
+active={callerPin:p.pin11,max:Math.floor(p.bal/0.12)*60};
+clearInterval(poll);poll=setInterval(function(){getPin(p.pin11,function(c){
+msg('Agent '+c.status);
+if(c.status=='accepted'){clearInterval(poll);startTimer()}})},3000)})})}
+function directCall(){
+if(!agent){msg('No Agent yet');return}
+validCaller(function(p){
+active={callerPin:p.pin11,max:Math.floor(p.bal/0.12)*60};
+patchPin(p.pin11,{status:'accepted'},function(){startTimer();
+location.href='tel:+'+num(agent.cellular)})})}
+function loadInbox(){
+if(active)return;
+req('GET','pins?status=eq.ringing&select=*',null,function(r){
+if(!r.length){el('inbox').innerHTML='No requests';return}
+var h='';
+for(var i=0;i<r.length;i++){var p=r[i];
+h+='<div class="req">PLEASE CALL ME<br>'+p.name+'<br>'+p.cellular+'<br>PIN '+p.pin11+
+'<button class="green" onclick="callCaller(\''+p.pin11+'\')">CALL CALLER NOW</button></div>'}
+el('inbox').innerHTML=h})}
+function callCaller(pin){getPin(pin,function(c){
+patchPin(pin,{status:'accepted'},function(){
+active={callerPin:pin,max:Math.floor(c.bal/0.12)*60};
+startTimer();location.href='tel:+'+num(c.cellular)})})}
+function startTimer(){seconds=0;clearInterval(timer);
+timer=setInterval(function(){seconds++;msg('Call '+seconds+'s');
+if(seconds-45>=active.max)endCall()},1000)}
+function endCall(){clearInterval(timer);clearInterval(poll);
+if(!active){msg('Disconnected');return}
+var cost=Math.max(0,seconds-45)/60*0.12,a=active;active=null;
+getPin(a.callerPin,function(c){
+patchPin(a.callerPin,{bal:Math.max(0,c.bal-cost),status:'ended'});
+msg('Ended charged $'+cost.toFixed(2))})}
+window.onload=loadAgent;
+</script></body></html>
