@@ -1,0 +1,215 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;padding:14px;padding-bottom:90px}
+h1{color:#ffd700;text-align:center}#clock{text-align:center;color:#0f0;font-weight:bold}
+button{width:100%;padding:17px;margin-top:9px;border:0;border-radius:15px;font-weight:bold;font-size:18px}
+input,select,textarea{width:100%;padding:14px;margin-top:7px;font-size:17px;border-radius:11px;box-sizing:border-box}
+.gold{background:#ffd700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}
+.black{background:#000;color:#fff;border:2px solid #fff}.blue{background:#229ED9;color:#fff}
+.yellow{background:#FFFC00}.wa{background:#25D366}
+.box{background:#000;color:#0f0;padding:12px;border-radius:11px;margin-top:11px;white-space:pre-wrap;word-break:break-all}
+.screen{display:none}.hero{background:#222;border:2px solid #ffd700;border-radius:16px;padding:16px;text-align:center}
+#incoming{display:none;position:fixed;inset:0;background:#000;z-index:99;padding:22px;text-align:center;overflow:auto}
+#endBar{display:none;position:fixed;left:10px;right:10px;bottom:80px;z-index:98}
+#card{background:#fff;color:#000;border-radius:15px;padding:18px;text-align:center;margin-top:12px}
+#card img{width:210px;height:210px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:8px;z-index:97}
+footer div{display:flex;gap:6px}footer button{padding:12px 4px;font-size:14px;margin:0}
+</style></head><body>
+<div id="clock"></div><h1>📞 Call Bridge</h1><div class="box" id="msg">Ready</div>
+<div id="home"><div class="hero"><h2>Your Time Is Valuable. Charge For It.</h2>
+<p>Operate your own Prepaid PIN Pay Service. Sell PINs, set rate from $0.01/min, get paid in advance for calls, bookings, advice and consultations.</p>
+<p>No free calls. Callers buy minutes, enter PIN, place paid call.</p></div>
+<button class="green" onclick="show('callerScreen')">📞 I AM CALLER</button>
+<button class="gold" onclick="show('agentScreen')">💰 I AM AGENT</button>
+<button class="wa" onclick="show('walletScreen')">💳 PIN / TRANSFER</button>
+<button class="red" onclick="show('adminScreen')">ADMIN</button></div>
+
+<div id="walletScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<input id="balPin" placeholder="11-digit PIN" maxlength="11">
+<button class="gold" onclick="checkBalance()">CHECK BALANCE</button><div class="box" id="balOut"></div>
+<input id="fromPin" placeholder="From PIN" maxlength="11"><input id="fromPay" placeholder="PAY" maxlength="4">
+<input id="toPin" placeholder="To PIN" maxlength="11"><input id="transferAmt" type="number" step="0.01" placeholder="Amount">
+<button class="green" onclick="transfer()">SEND CREDIT</button></div>
+
+<div id="callerScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<h2>Caller</h2><input id="callerPin" placeholder="11-digit PIN" maxlength="11" oninput="savePin()">
+<input id="callerName" placeholder="Your name"><input id="callerCell" placeholder="Your number 876...">
+<button class="gold" onclick="checkMins()">CHECK MINUTES</button>
+<textarea id="textMsg" placeholder="Text Agent"></textarea>
+<button class="blue" onclick="sendText()">✉ SEND TEXT</button>
+<button class="wa" onclick="placeCall('whatsapp')">PLACE WHATSAPP CALL</button>
+<button class="black" onclick="placeCall('tiktok')">PLACE TIKTOK CALL</button>
+<button class="blue" onclick="placeCall('telegram')">PLACE TELEGRAM CALL</button>
+<button class="yellow" onclick="placeCall('snapchat')">PLACE SNAPCHAT CALL</button>
+<button class="gold" onclick="placeCall('cellular')">PLACE CELLULAR CALL</button>
+<input id="bookWhen" type="datetime-local">
+<select id="bookMins"><option>15</option><option>30</option><option selected>60</option><option>120</option></select>
+<button class="green" onclick="book()">BOOK AND PAY</button></div>
+
+<div id="agentScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<h2>Agent - Receive Live</h2><button class="green" onclick="alwaysOn()">🟢 ALWAYS ON / RING</button>
+<input id="agentName" value="Francis"><input id="agentCell" type="password" placeholder="Cellular hidden">
+<input id="agentRate" type="number" step="0.01" min="0.01" value="0.12">
+<button class="green" onclick="createAgent()">SAVE AGENT / RATE</button>
+<div class="box" id="agentInfo"></div><div class="box" id="inbox">Waiting live...</div>
+<input id="denom" type="number" step="0.01" value="10"><input id="qty" type="number" value="1">
+<button class="gold" onclick="sellPIN()">GENERATE PIN(S)</button><div class="box" id="genOut"></div>
+<button class="green" onclick="makeCard()">PERMALINK / QR</button>
+<div id="card"><h2>Call Bridge</h2><h3 id="cardAgent"></h3><img id="qr">
+<div id="permalink" style="word-break:break-all"></div><p>Scan, buy PIN, place paid call.</p></div>
+<button class="gold" onclick="window.print()">PRINT CARD</button></div>
+
+<div id="adminScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Password">
+<input id="apin" placeholder="PIN" maxlength="4"><input id="aw" placeholder="Word">
+<button class="gold" onclick="adminLogin()">ADMIN LOGIN</button>
+<button class="green" onclick="fundAgent()">FUND AGENT $100</button>
+<input id="adminDenom" type="number" value="10"><input id="adminQty" type="number" value="1">
+<button class="gold" onclick="sellPIN(true)">GENERATE PIN(S)</button><div class="box" id="adminOut"></div></div>
+
+<div id="incoming"><h1>📞 INCOMING</h1><div class="box" id="incInfo"></div>
+<button class="green" onclick="acceptStay()">1 ACCEPT - STAY HERE</button>
+<button class="gold" onclick="callbackCellular()">CALL BACK CELLULAR</button>
+<button class="wa" onclick="callbackWhatsApp()">CALL BACK WHATSAPP</button>
+<button class="red" onclick="rejectIncoming()">2 REJECT / CLOSE</button></div>
+<div id="endBar"><button class="red" onclick="endCall()">END CALL</button></div>
+<footer><div>
+<button class="wa" onclick="shareApp('whatsapp')">Share WhatsApp</button>
+<button class="black" onclick="shareApp('tiktok')">TikTok</button>
+<button class="blue" onclick="shareApp('telegram')">Telegram</button>
+<button class="yellow" onclick="shareApp('snapchat')">Snapchat</button>
+<button class="gold" onclick="shareApp('copy')">Copy Link</button></div></footer>
+
+<script>
+var DEEP={whatsapp:'whatsapp://send?phone=18768845561&text=Paid%20call',tiktok:'tiktok://user?username=sellous1',telegram:'tg://resolve?domain=sellous1',snapchat:'snapchat://add/sellous1'};
+var WEB={whatsapp:'https://wa.me/18768845561',tiktok:'https://www.tiktok.com/@sellous1',telegram:'https://t.me/sellous1',snapchat:'https://www.snapchat.com/add/sellous1'};
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var agentPin='',agent=null,isAdmin=false,active=null,seconds=0,timer=null,ringing=null,ringInt=null,audio=null,lastSeen='';
+function el(i){return document.getElementById(i)}function msg(m){el('msg').textContent=m}
+setInterval(function(){el('clock').textContent=new Date().toLocaleString()},1000);
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');
+while(d.indexOf('18761876')==0)d=d.slice(4);
+if(d.length==10&&d.indexOf('876')==0)d='1'+d;else if(d.length==7)d='1876'+d;
+else if(d.length>11)d=d.slice(-11);return d}
+function fmt(n){var d=num(n);return d.length==11?d[0]+'-'+d.slice(1,4)+'-'+d.slice(4,7)+'-'+d.slice(7):d}
+function shareApp(t){var link=location.href.split('#')[0];
+var text=encodeURIComponent('Call Bridge paid PIN calls: '+link);
+if(t=='whatsapp')location.href='whatsapp://send?text='+text;
+else if(t=='telegram')location.href='tg://msg?text='+text;
+else if(t=='tiktok')location.href='tiktok://';
+else if(t=='snapchat')location.href='snapchat://';
+else if(navigator.share)navigator.share({title:'Call Bridge',url:link});else prompt('Copy',link)}
+function savePin(){var p=el('callerPin').value.trim();if(p.length==11)history.replaceState(null,'','#pin='+p)}
+function restorePin(){var m=location.hash.match(/pin=([0-9]{11})/);if(m)el('callerPin').value=m[1]}
+function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].style.display='none';
+el('home').style.display=id=='home'?'block':'none';if(id!='home')el(id).style.display='block';
+if(id=='agentScreen'||id=='callerScreen')loadAgent();loadInbox()}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}
+function mk4(){return String(Math.floor(1000+Math.random()*9000))}
+function rate(){return Math.max(.01,agent?Number(agent.rate_per_min||.12):.12)}
+function req(m,path,body,ok){
+var url=U+'/rest/v1/'+path;
+if(m=='GET')url+=(path.indexOf('?')>-1?'&':'?')+'_='+Date.now();
+var x=new XMLHttpRequest();x.open(m,url,true);x.timeout=8000;
+x.setRequestHeader('apikey',K);x.setRequestHeader('Authorization','Bearer '+K);
+x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=representation');
+x.onerror=x.ontimeout=function(){msg('Connection error')};
+x.onreadystatechange=function(){if(x.readyState==4){
+if(x.status>=200&&x.status<300){var d=[];try{d=JSON.parse(x.responseText)}catch(e){}ok(d)}
+else msg('Error '+x.status+' '+x.responseText)}};
+x.send(body?JSON.stringify(body):null)}
+function getPin(p,ok){req('GET','pins?pin11=eq.'+p+'&select=*',null,function(r){ok(r[0]||null)})}
+function patchPin(p,d,ok){req('PATCH','pins?pin11=eq.'+p,d,ok||function(){})}
+async function alwaysOn(){try{await navigator.wakeLock.request('screen')}catch(e){}
+if(window.Notification)Notification.requestPermission();
+if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();msg('ALWAYS ON LIVE');loadInbox()}
+function makeCard(){var n=el('agentName').value||'Francis';
+var link=location.href.split('?')[0].split('#')[0]+'?agent='+encodeURIComponent(n);
+el('cardAgent').textContent=n;el('permalink').textContent=link;
+el('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data='+encodeURIComponent(link)}
+function checkBalance(){getPin(el('balPin').value.trim(),function(p){
+el('balOut').textContent=p?'$'+Number(p.bal).toFixed(2)+' '+Math.floor(p.bal/rate())+' min\n'+p.name:'Not found'})}
+function transfer(){var amt=Number(el('transferAmt').value);
+getPin(el('fromPin').value.trim(),function(a){
+if(!a||String(a.pin4)!=el('fromPay').value.trim()||a.bal<amt)return msg('Check PIN/PAY/balance');
+getPin(el('toPin').value.trim(),function(b){if(!b)return msg('To PIN not found');
+patchPin(a.pin11,{bal:a.bal-amt},function(){patchPin(b.pin11,{bal:+b.bal+amt},function(){msg('Transferred')})})})})}
+function validCaller(ok){savePin();el('callerCell').value=fmt(el('callerCell').value);
+if(num(el('callerCell').value).length!=11)return msg('Enter correct number');
+var p=el('callerPin').value.trim();if(p.length!=11)return msg('11-digit PIN');
+getPin(p,function(x){if(!x)msg('PIN not found');else if(x.bal<=0)msg('Balance finished');else ok(x)})}
+function checkMins(){getPin(el('callerPin').value.trim(),function(x){
+msg(x?'$'+(+x.bal).toFixed(2)+' = '+Math.floor(x.bal/rate())+' min':'PIN not found')})}
+function placeCall(t){validCaller(function(p){
+active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};
+patchPin(p.pin11,{status:'ringing',cellular:num(el('callerCell').value),
+name:t.toUpperCase()+' CALL from '+(el('callerName').value||'Caller')+' '+Date.now()},function(){
+startTimer();if(t=='cellular'){location.href='tel:+'+num(agent.cellular);return}
+location.href=DEEP[t];
+setTimeout(function(){if(document.visibilityState=='visible')location.href=WEB[t]},1500)})})}
+function sendText(){if(!el('textMsg').value.trim())return msg('Type text first');
+validCaller(function(p){
+patchPin(p.pin11,{status:'texting',cellular:num(el('callerCell').value),
+name:'TEXT '+(el('callerName').value||'Caller')+' '+new Date().toLocaleTimeString()+': '+el('textMsg').value},
+function(r){msg(r.length?'Text sent live':'Text failed')})})}
+function beep(){if(!audio)return;var o=audio.createOscillator();o.frequency.value=880;
+o.connect(audio.destination);o.start();o.stop(audio.currentTime+.5)}
+function startRinging(p){ringing=p;
+el('incInfo').textContent=p.name+'\nCaller: '+fmt(p.cellular)+'\nBalance $'+Number(p.bal).toFixed(2);
+el('incoming').style.display='block';beep();
+try{speechSynthesis.speak(new SpeechSynthesisUtterance('Incoming Call Bridge'))}catch(e){}
+clearInterval(ringInt);ringInt=setInterval(beep,2000)}
+function stopRinging(){clearInterval(ringInt);ringing=null;lastSeen='';el('incoming').style.display='none'}
+function acceptStay(){var p=ringing;stopRinging();
+patchPin(p.pin11,{status:'accepted'},function(){
+active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};startTimer();msg('Accepted '+fmt(p.cellular))})}
+function callbackCellular(){var n=ringing.cellular;acceptStay();
+setTimeout(function(){location.href='tel:+'+num(n)},400)}
+function callbackWhatsApp(){var n=ringing.cellular;acceptStay();
+setTimeout(function(){location.href='whatsapp://call?phone='+num(n)},400)}
+function rejectIncoming(){var p=ringing;stopRinging();patchPin(p.pin11,{status:'active'})}
+function createAgent(){var d={name:el('agentName').value||'Francis',
+rate_per_min:Math.max(.01,Number(el('agentRate').value||.12))};
+if(el('agentCell').value)d.cellular=num(el('agentCell').value);
+if(agentPin)return patchPin(agentPin,d,loadAgent);
+d.pin11=mk11();d.pin4=mk4();d.account_type='provider';d.status='active';d.bal=0;d.escrow=0;d.mins=0;
+req('POST','pins',d,loadAgent)}
+function loadAgent(){req('GET','pins?account_type=eq.provider&select=*&order=pin11.desc&limit=1',null,function(r){
+if(!r.length)return;agent=r[0];agentPin=agent.pin11;el('agentName').value=agent.name;
+el('agentRate').value=rate();el('agentInfo').textContent='AGENT '+agent.name+' $'+rate()+'/min'})}
+function adminLogin(){isAdmin=el('au').value=='Admin'&&el('ap').value=='admin'&&el('apin').value=='1958'&&el('aw').value=='Sylvester';
+msg(isAdmin?'ADMIN OPEN':'ADMIN WRONG')}
+function fundAgent(){if(isAdmin&&agentPin)getPin(agentPin,function(p){patchPin(agentPin,{bal:+p.bal+100},function(){msg('Funded')})})}
+function sellPIN(admin){var amt=Number(admin?el('adminDenom').value:el('denom').value);
+var qty=Math.min(100,Math.max(1,Number(admin?el('adminQty').value:el('qty').value)||1));
+var rows=[],out='',now=new Date(),exp=new Date(now);exp.setFullYear(exp.getFullYear()+1);
+for(var i=0;i<qty;i++){var p=mk11(),pay=mk4();
+var label='Agent '+(agent?agent.name:'Francis')+' Serial CB'+now.getTime()+'-'+(i+1)+' '+now.toLocaleString()+' Expires '+exp.toLocaleDateString();
+rows.push({pin11:p,pin4:pay,name:label,account_type:'customer',status:'active',bal:amt,escrow:0,mins:Math.floor(amt/rate()),rate_per_min:rate(),expires_at:exp.toISOString()});
+out+='PIN '+p+' PAY '+pay+' $'+amt.toFixed(2)+'\n'+label+'\n\n'}
+req('POST','pins',rows,function(){el('genOut').textContent=out;el('adminOut').textContent=out;
+el('callerPin').value=rows[0].pin11;savePin();msg(qty+' PIN(s) generated')})}
+function book(){var cost=+el('bookMins').value*rate();
+validCaller(function(p){if(p.bal<cost)return msg('Need $'+cost);
+patchPin(p.pin11,{bal:p.bal-cost,escrow:+p.escrow+cost,status:'booked',cellular:num(el('callerCell').value),
+name:'BOOKED '+(el('callerName').value||'Caller')+' '+el('bookWhen').value},
+function(){msg('Booked paid')})})}
+function loadInbox(){
+req('GET','pins?status=in.(ringing,texting,booked)&select=*',null,function(r){
+el('inbox').textContent=r.length?r.map(function(p){return p.name+'\n'+fmt(p.cellular)}).join('\n\n')
+:'Waiting live '+new Date().toLocaleTimeString();
+if(r.length){var key=r[0].pin11+r[0].name;
+if(key!=lastSeen){lastSeen=key;startRinging(r[0])}}})}
+function startTimer(){if(timer)return;seconds=0;el('endBar').style.display='block';
+timer=setInterval(function(){seconds++;msg('BILLING '+seconds+'s');
+if(active&&seconds-45>=active.max)endCall()},1000)}
+function endCall(){clearInterval(timer);timer=null;el('endBar').style.display='none';
+if(!active)return msg('Disconnected');
+var cost=Math.max(0,seconds-45)/60*rate(),a=active;active=null;lastSeen='';
+getPin(a.callerPin,function(c){patchPin(a.callerPin,{bal:Math.max(0,c.bal-cost),status:'active'});
+msg('Ended $'+cost.toFixed(2))})}
+restorePin();loadInbox();setInterval(loadInbox,2000);
+document.addEventListener('visibilitychange',loadInbox);
+</script></body></html>
