@@ -1,0 +1,234 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEAR</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.wrap{max-width:430px;margin:auto;padding:14px}
+.flag{height:70px;border:3px solid gold;border-radius:16px;
+background:linear-gradient(35deg,#009b3a 0 35%,gold 35% 42%,#000 42% 58%,gold 58% 65%,#009b3a 65%)}
+h1{text-align:center;font-size:40px}
+.slogan{background:gold;color:#000;text-align:center;font-weight:bold;padding:13px;border-radius:16px}
+.card{background:#111;border:2px solid gold;border-radius:18px;padding:15px;margin-top:13px}
+button{width:100%;padding:17px;margin-top:10px;border:0;border-radius:14px;font-size:18px;font-weight:bold}
+input,select,textarea{width:100%;padding:15px;margin-top:10px;border-radius:12px;font-size:18px;box-sizing:border-box}
+.gold{background:gold}.red{background:#d40000;color:#fff}.green{background:#00994d;color:#fff}
+.black{background:#222;color:#fff}.wa{background:#25D366}.cash{background:#00d632}
+.big{font-size:24px;font-weight:bold;word-break:break-word}
+#app{display:none}video{width:100%;background:#222}
+</style></head><body><div class="wrap">
+<div class="flag"></div><h1>👂 IEAR</h1>
+<div class="slogan">🌟 NEVER BE IN THE DARK 🌟</div>
+
+<div id="gate" class="card">
+<input id="pin" value="19544168458" maxlength="11">
+<input id="cell" value="18768845561">
+<button class="gold" onclick="openApp()">🔓 OPEN APP</button>
+<div id="msg" class="big"></div>
+<button class="wa" onclick="location.href='https://wa.me/18768845561?text=IEAR'">WHATSAPP</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">CASH APP $Sellous1</button>
+</div>
+
+<div id="app">
+<div class="card">
+<div id="pinInfo" class="big"></div>
+<button class="red" onclick="activate()">⚡ ACTIVATE RECORD + LISTEN</button>
+<button class="black" onclick="stopAll()">⏹ STOP</button>
+<div id="status" class="big">Ready standby</div>
+<button class="green" onclick="testMic()">🎙 TEST MIC</button>
+<button class="gold" onclick="speak('IEAR speaker test')">🔊 TEST SPEAKER</button>
+<audio id="player" controls style="display:none;width:100%"></audio>
+</div>
+
+<div class="card">
+<select id="lang"><option value="en-JM">Patois English</option>
+<option value="zh-CN">Mandarin</option><option value="yue-Hant-HK">Cantonese</option>
+<option value="es-ES">Spanish</option></select>
+<div>HEARD</div><div id="heard" class="big">—</div>
+<div>ENGLISH</div><div id="english" class="big">—</div>
+<textarea id="manual" placeholder="Type here"></textarea>
+<button class="gold" onclick="translateText(document.getElementById('manual').value)">TRANSLATE + SPEAK</button>
+</div>
+
+<div class="card">
+<button class="red" onclick="saveRec()">💾 SAVE RECORDING</button>
+<button class="green" onclick="startCam()">📷 CAMERA</button>
+<video id="cam" autoplay playsinline muted></video>
+<button class="gold" onclick="photo()">📸 PHOTO</button>
+<div id="evidence"></div>
+</div>
+
+<div class="card">
+<h3>ADMIN BULK PINs</h3>
+<input id="adminPass" type="password" placeholder="Password">
+<input id="adminPin" placeholder="Admin PIN">
+<input id="adminWord" placeholder="Admin word">
+<input id="qty" type="number" value="100" max="1000">
+<input id="amt" type="number" value="5">
+<button class="gold" onclick="generatePins()">GENERATE PINs</button>
+<button class="green" onclick="downloadPins()">DOWNLOAD PINs</button>
+<div id="genOut" style="white-space:pre-wrap;color:#0f0"></div>
+</div>
+</div>
+<p style="text-align:center;color:gold">App made using AI by Concerned Jamaican</p>
+</div>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var myPin=null,stream=null,boost=null,rec=null,listening=false;
+var session=false,mediaRec=null,chunks=[],camStream=null,lastPins='';
+function el(i){return document.getElementById(i)}
+function openApp(){
+var p=el('pin').value.trim(),cell=el('cell').value.trim();
+if(p.length!=11){el('msg').textContent='Enter 11 digit PIN';return}
+myPin={pin11:p,bal:p=='19544168458'?5000000:5};
+el('gate').style.display='none';
+el('app').style.display='block';
+el('pinInfo').textContent=p+' • '+cell+' • OPEN';
+speak('IEAR open');
+if(p!='19544168458')checkPin(p,cell);
+}
+function checkPin(p,cell){
+fetch(U+'/rest/v1/pins?pin11=eq.'+p+'&select=*',
+{headers:{apikey:K,Authorization:'Bearer '+K}})
+.then(function(r){return r.json()})
+.then(function(rows){
+if(!rows[0]){el('status').textContent='PIN not found';return}
+myPin=rows[0];
+el('pinInfo').textContent=p+' $'+myPin.bal;
+}).catch(function(){el('status').textContent='Offline mode'});
+}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);
+u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+function getMic(done){
+if(stream){done(true);return}
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+stream=s;
+var ctx=new(window.AudioContext||window.webkitAudioContext)();
+var src=ctx.createMediaStreamSource(s);
+var gain=ctx.createGain();gain.gain.value=3;
+var dest=ctx.createMediaStreamDestination();
+src.connect(gain);gain.connect(dest);boost=dest.stream;
+done(true);
+}).catch(function(e){
+el('status').textContent='Mic blocked '+e.message;done(false)});
+}
+function activate(){
+session=true;speak('Activated');
+getMic(function(ok){if(!ok)return;
+chunks=[];mediaRec=new MediaRecorder(boost);
+mediaRec.ondataavailable=function(e){chunks.push(e.data)};
+mediaRec.start(2000);
+el('status').textContent='🔴 Recording + listening';
+listen();
+});
+}
+function listen(){
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){el('status').textContent='Recording, Chrome needed for words';return}
+if(listening||!session)return;
+rec=new SR();rec.lang=el('lang').value;rec.interimResults=true;
+rec.onstart=function(){listening=true};
+rec.onerror=function(e){el('status').textContent='Hearing '+e.error};
+rec.onend=function(){listening=false;if(session)setTimeout(listen,1000)};
+rec.onresult=function(e){
+var t='',fin=false,i;
+for(i=0;i<e.results.length;i++){
+t+=e.results[i][0].transcript;
+if(e.results[i].isFinal)fin=true;
+}
+el('heard').textContent=t;
+if(fin)translateText(t);
+};
+try{rec.start()}catch(e){}
+}
+function stopAll(){
+session=false;
+if(mediaRec&&mediaRec.state=='recording')mediaRec.stop();
+if(rec&&listening)rec.stop();
+if(stream)stream.getTracks().forEach(function(t){t.stop()});
+stream=null;el('status').textContent='Standby';
+}
+function testMic(){
+getMic(function(ok){if(!ok)return;
+el('status').textContent='TEST 5 SEC SPEAK';
+var c=[],mr=new MediaRecorder(boost);
+mr.ondataavailable=function(e){c.push(e.data)};
+mr.onstop=function(){
+var b=new Blob(c,{type:'audio/webm'});
+el('player').src=URL.createObjectURL(b);
+el('player').style.display='block';el('player').play();
+};
+mr.start();setTimeout(function(){mr.stop()},5000);
+});
+}
+function saveRec(){
+if(!chunks.length){alert('Activate first');return}
+var b=new Blob(chunks,{type:'audio/webm'});
+var a=document.createElement('a');
+a.href=URL.createObjectURL(b);a.download='iear.webm';a.click();
+}
+function translateText(t){
+if(!t)return;el('heard').textContent=t;
+var en=t;
+if(t.indexOf('谢谢')>=0)en='thank you';
+if(t.indexOf('黑鬼')>=0)en='nigger slur';
+el('english').textContent=en;speak(en);
+if(navigator.onLine&&/[\u4e00-\u9fff]/.test(t)){
+fetch('https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(t)+'&langpair=zh-CN|en-US')
+.then(function(r){return r.json()})
+.then(function(j){el('english').textContent=j.responseData.translatedText;
+speak(j.responseData.translatedText)}).catch(function(){});
+}
+}
+function startCam(){
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true})
+.then(function(s){camStream=s;el('cam').srcObject=s})
+.catch(function(){alert('Camera blocked')});
+}
+function photo(){
+if(!camStream){startCam();return}
+var v=el('cam'),c=document.createElement('canvas');
+c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+x.fillStyle='#000';x.fillRect(0,c.height-40,c.width,40);
+x.fillStyle='#0f0';x.font='bold 20px Arial';
+x.fillText(new Date().toLocaleString(),8,c.height-14);
+c.toBlob(function(b){
+var img=document.createElement('img');
+img.src=URL.createObjectURL(b);img.style.width='100%';
+el('evidence').appendChild(img);
+},'image/jpeg',0.85);
+}
+function generatePins(){
+if(el('adminPass').value!='admin'||el('adminPin').value!='1958'||
+el('adminWord').value!='Sylvester'){
+el('genOut').textContent='Admin login wrong';return}
+var qty=Math.min(1000,+el('qty').value||1),amt=+el('amt').value||5;
+var rows=[],i,j;lastPins='';
+for(i=0;i<qty;i++){
+var p='1';for(j=0;j<10;j++)p+=Math.floor(Math.random()*10);
+var pay=String(Math.floor(1000+Math.random()*9000));
+rows.push({pin11:p,pin4:pay,name:'IEAR resale',account_type:'iear',
+status:'active',bal:amt,escrow:0,mins:amt*100,rate_per_min:0.01,
+expires_at:new Date(Date.now()+365*86400000).toISOString()});
+lastPins+=p+' PAY '+pay+' $'+amt+'\n';
+}
+function batch(n){
+if(n>=rows.length){el('genOut').textContent='Generated '+qty+'\n'+lastPins;return}
+el('genOut').textContent='Generating '+(n+100)+'/'+qty;
+fetch(U+'/rest/v1/pins',{method:'POST',
+headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},
+body:JSON.stringify(rows.slice(n,n+100))})
+.then(function(){batch(n+100)})
+.catch(function(e){el('genOut').textContent=e.message});
+}
+batch(0);
+}
+function downloadPins(){
+var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([lastPins],{type:'text/plain'}));
+a.download='iear-pins.txt';a.click();
+}
+</script></body></html>
