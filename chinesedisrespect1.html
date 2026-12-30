@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>华语辱骂曝光翻译 Chinese Disrespect</title>
+<meta name="theme-color" content="#000">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#fff;min-height:100vh;
+background:linear-gradient(160deg,#000 0%,#8b0000 38%,#006400 72%,#ffd700 130%);padding:14px;padding-bottom:40px}
+h1{text-align:center;margin:6px 0;font-size:34px;text-shadow:3px 3px #000}
+.sub{text-align:center;font-weight:bold;color:#ffd700}
+.card{background:rgba(0,0,0,.78);border:2px solid #ffd700;border-radius:22px;padding:16px;margin-top:14px;
+box-shadow:0 10px 30px rgba(0,0,0,.6)}
+button{width:100%;padding:18px;margin-top:10px;border:0;border-radius:16px;font-weight:bold;font-size:19px}
+.red{background:#e60012;color:#fff}.gold{background:#ffd700;color:#000}.green{background:#00a651;color:#fff}
+.black{background:#000;color:#fff;border:2px solid #fff}.blue{background:#229ED9;color:#fff}.wa{background:#25D366;color:#000}
+textarea,input,select{width:100%;padding:15px;margin-top:8px;border-radius:14px;font-size:18px;border:0}
+.big{font-size:28px;font-weight:bold;line-height:1.35;word-break:break-word}
+.label{color:#ffd700;font-weight:bold;letter-spacing:1px}
+#alertBox{display:none;background:#e60012;border:4px solid #fff;border-radius:20px;padding:18px;margin-top:14px;
+font-size:22px;font-weight:bold;animation:flash 1s infinite alternate}
+@keyframes flash{from{transform:scale(1)}to{transform:scale(1.02);background:#8b0000}}
+.toggle{display:flex;gap:8px}.toggle button{font-size:17px;padding:15px 6px}
+.on{outline:4px solid #fff}
+.wave{display:none;text-align:center;font-size:34px;letter-spacing:6px;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{opacity:.3;transform:scale(.95)}to{opacity:1;transform:scale(1.08)}}
+#log{white-space:pre-wrap;word-break:break-word;background:#000;color:#0f0;border-radius:14px;
+padding:12px;max-height:340px;overflow:auto;margin-top:10px}
+audio{width:100%;margin-top:10px}
+.flags{text-align:center;font-size:42px}
+small{color:#ddd}
+</style></head><body>
+<div class="flags">🇨🇳 🚨 🇯🇲</div>
+<h1>华语辱骂曝光翻译</h1>
+<div class="sub">CHINESE DISRESPECT INTERPRETER<br>听懂他们说什么 • Hear what dem really a seh</div>
+
+<div class="card">
+<div class="label">方向 DIRECTION / TOGGLE</div>
+<div class="toggle">
+<button id="btnZh" class="red on" onclick="setDir('zh')">🇨🇳 中文 → 🇯🇲 English/Patois</button>
+<button id="btnEn" class="green" onclick="setDir('en')">🇯🇲 English/Patois → 🇨🇳 中文</button>
+</div>
+<select id="dialect">
+<option value="zh-CN">普通话 Mandarin (Mainland)</option>
+<option value="zh-TW">國語 Mandarin (Taiwan)</option>
+<option value="yue-Hant-HK">粵語 Cantonese (Hong Kong)</option>
+<option value="zh-HK">中文 Chinese (Hong Kong)</option>
+</select>
+<div class="wave" id="wave">🎙 ● ● ● ● ●</div>
+<button class="red" id="recBtn" onclick="toggleListen()">🎙 开始录音 RECORD / LISTEN</button>
+<button class="black" onclick="toggleAudio()">📼 RECORD AUDIO EVIDENCE</button>
+<audio id="player" controls style="display:none"></audio>
+<button class="gold" id="dlBtn" style="display:none" onclick="downloadAudio()">⬇ DOWNLOAD RECORDING</button>
+</div>
+
+<div id="alertBox"></div>
+
+<div class="card">
+<div class="label">原文 ORIGINAL / WAH DEM SEH</div>
+<div class="big" id="original">等待录音… Waiting…</div>
+<textarea id="manual" placeholder="或打字输入 / Or type here: 中文 or English/Patois"></textarea>
+<button class="gold" onclick="translateText(el('manual').value)">翻译 TRANSLATE TEXT</button>
+</div>
+
+<div class="card">
+<div class="label">🇬🇧 PLAIN ENGLISH</div><div class="big" id="english">—</div>
+<div class="label" style="margin-top:14px">🇯🇲 JAMAICAN PATOIS</div><div class="big" id="patois">—</div>
+<div class="label" style="margin-top:14px">🇨🇳 中文 CHINESE</div><div class="big" id="chinese">—</div>
+<button class="green" onclick="speakAll()">🔊 SPEAK TRANSLATION ALOUD</button>
+<button class="blue" onclick="speakChinese()">🔊 用中文说 SPEAK CHINESE</button>
+<button class="wa" onclick="shareWhats()">📲 SHARE EVIDENCE TO WHATSAPP</button>
+</div>
+
+<div class="card">
+<div class="label">🚨 辱骂词库 SLUR / CURSE WORD CHECK</div>
+<p><small>Tap a word to hear it and see meaning. App auto-alerts if heard in recording.</small></p>
+<div id="wordList"></div>
+</div>
+
+<div class="card">
+<div class="label">📜 记录 LOG / EVIDENCE</div>
+<div id="log">Log ready.</div>
+<button class="black" onclick="copyLog()">COPY LOG</button>
+<button class="red" onclick="clearLog()">CLEAR LOG</button>
+<p><small>Use lawfully. Recording laws vary. Best in public shop / workplace dispute. Speech recognition works best in Chrome, close to speaker, quiet area. Dialects other than Mandarin/Cantonese may transcribe imperfectly, audio evidence still saves.</small></p>
+</div>
+
+<script>
+function el(i){return document.getElementById(i)}
+var dir='zh',rec=null,listening=false,mediaRec=null,chunks=[],audioBlob=null,last={orig:'',en:'',pat:'',zh:''};
+var BAD=[
+['黑鬼','hēi guǐ','Black devil / n-word slur','Black devil, racial slur gainst Black people'],
+['黑人','hēi rén','Black person (context may be racial)','Black person, watch di tone'],
+['猴子','hóu zi','Monkey (racial insult)','Monkey, dem a call yu animal'],
+['奴隶','nú lì','Slave','Slave'],
+['穷鬼','qióng guǐ','Poor devil / broke trash','Poor wretch, dem a mock yu fi no money'],
+['没钱','méi qián','No money','Yu nuh have nuh money'],
+['滚','gǔn','Get out / scram','Gweh, get out'],
+['滚开','gǔn kāi','Get away','Move from yah, gweh'],
+['傻瓜','shǎ guā','Fool / idiot','Idiot, fool'],
+['白痴','bái chī','Idiot / moron','Idiot'],
+['笨蛋','bèn dàn','Stupid egg / dummy','Dummy, stupid'],
+['垃圾','lā jī','Garbage / trash person','Trash, worthless'],
+['贱人','jiàn rén','Bitch / cheap person','Worthless bitch'],
+['操你妈','cāo nǐ mā','F*** your mother','Curse bout yu madda'],
+['他妈的','tā mā de','Damn / f***ing','Damn cursing'],
+['妈的','mā de','Damn it','Cursing'],
+['小偷','xiǎo tōu','Thief','Tief'],
+['懒鬼','lǎn guǐ','Lazy devil','Lazy wretch'],
+['懒','lǎn','Lazy','Lazy'],
+['不要脸','bù yào liǎn','Shameless','No shame'],
+['闭嘴','bì zuǐ','Shut up','Shut yu mouth'],
+['神经病','shén jīng bìng','Crazy / mental case','Mad person'],
+['死','sǐ','Die / dead (curse context)','Dead / die'],
+['去死','qù sǐ','Go die','Go dead'],
+['狗','gǒu','Dog (insult)','Dog'],
+['猪','zhū','Pig (insult)','Pig'],
+['废物','fèi wù','Useless trash','Useless'],
+['讨厌','tǎo yàn','Disgusting / annoying','Mi cyaan stand yu'],
+['烦死了','fán sǐ le','Annoying to death','Yu a annoy mi bad'],
+['不退','bù tuì','No refund / no return','No refund, no return'],
+['不换','bù huàn','No exchange','No exchange'],
+['坏了','huài le','Broken / defective','It spoil / defective'],
+['你们牙买加人','nǐ men yá mǎi jiā rén','You Jamaicans (watch tone)','Unu Jamaican dem'],
+['牙买加人','yá mǎi jiā rén','Jamaican person/people','Jamaican people']
+];
+el('wordList').innerHTML=BAD.map(function(w,i){
+return '<button class="black" onclick="showWord('+i+')">'+w[0]+' '+w[1]+' — '+w[2]+'</button>'}).join('');
+function showWord(i){var w=BAD[i];speak(w[0],'zh-CN');
+showAlert([w]);el('original').textContent=w[0]+' ('+w[1]+')';
+el('english').textContent=w[2];el('patois').textContent=w[3];el('chinese').textContent=w[0]}
+function setDir(d){dir=d;el('btnZh').classList.toggle('on',d=='zh');
+el('btnEn').classList.toggle('on',d=='en');
+el('recBtn').textContent=d=='zh'?'🎙 录中文 RECORD CHINESE':'🎙 RECORD ENGLISH / PATOIS'}
+function log(t){el('log').textContent=new Date().toLocaleString()+'\n'+t+'\n\n'+el('log').textContent}
+function clearLog(){el('log').textContent='Log cleared.'}
+function copyLog(){navigator.clipboard&&navigator.clipboard.writeText(el('log').textContent);alert('Log copied')}
+function speak(t,lang){if(!t||t=='—')return;speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.85;speechSynthesis.speak(u)}
+function speakChinese(){speak(last.zh||el('chinese').textContent,'zh-CN')}
+function speakAll(){if(dir=='zh'){speak(last.en+'. In patois: '+last.pat,'en-US')}
+else speakChinese()}
+function toPatois(en){var s=' '+en+' ';
+var map=[[/\byou are\b/gi,'yu a'],[/\byou\b/gi,'yu'],[/\byour\b/gi,'yu'],[/\bI am\b/gi,'mi a'],
+[/\bI\b/g,'mi'],[/\bmy\b/gi,'mi'],[/\bthey\b/gi,'dem'],[/\bthem\b/gi,'dem'],
+[/\bpeople\b/gi,'people dem'],[/\bno money\b/gi,'nuh money'],[/\bget out\b/gi,'gweh'],
+[/\bshut up\b/gi,'shut yu mouth'],[/\bstupid\b/gi,'stupid'],[/\blazy\b/gi,'lazy'],
+[/\bthief\b/gi,'tief'],[/\bgarbage\b/gi,'rubbish'],[/\btrash\b/gi,'rubbish'],
+[/\bno refund\b/gi,'no refund'],[/\bbroken\b/gi,'spoil'],[/\bdefective\b/gi,'defective'],
+[/\bdo not\b/gi,'nuh'],[/\bdon't\b/gi,'nuh'],[/\bcannot\b/gi,'cyaan'],[/\bcan't\b/gi,'cyaan'],
+[/\bwhat\b/gi,'wah'],[/\bthis\b/gi,'dis'],[/\bthat\b/gi,'dat'],[/\bhere\b/gi,'yah'],
+[/\bgo away\b/gi,'gweh'],[/\bvery\b/gi,'bad']];
+map.forEach(function(m){s=s.replace(m[0],m[1])});return s.trim()}
+function checkBad(text){return BAD.filter(function(w){return text.indexOf(w[0])>=0})}
+function showAlert(found){if(!found.length){el('alertBox').style.display='none';return}
+el('alertBox').style.display='block';
+el('alertBox').innerHTML='🚨 警告 DISRESPECT DETECTED!<br><br>'+found.map(function(w){
+return w[0]+' ('+w[1]+')<br>🇬🇧 '+w[2]+'<br>🇯🇲 '+w[3]}).join('<br><br>');
+if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+speak('Warning. Disrespect detected. '+found.map(function(w){return w[2]}).join('. '),'en-US')}
+async function translateAPI(text,from,to){
+try{var r=await fetch('https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(text)+'&langpair='+from+'|'+to);
+var j=await r.json();return j.responseData.translatedText||text}catch(e){return text}}
+async function translateText(text){text=(text||'').trim();if(!text)return;
+el('original').textContent=text;el('manual').value=text;
+var isZh=/[\u4e00-\u9fff]/.test(text);
+if(isZh||dir=='zh'){showAlert(checkBad(text));
+var en=await translateAPI(text,'zh-CN','en');
+var pat=toPatois(en);
+last={orig:text,en:en,pat:pat,zh:text};
+el('english').textContent=en;el('patois').textContent=pat;el('chinese').textContent=text;
+log('🇨🇳 '+text+'\n🇬🇧 '+en+'\n🇯🇲 '+pat);
+speak(en,'en-US');
+}else{var zh=await translateAPI(text,'en','zh-CN');
+last={orig:text,en:text,pat:toPatois(text),zh:zh};
+el('english').textContent=text;el('patois').textContent=last.pat;el('chinese').textContent=zh;
+showAlert(checkBad(zh));
+log('🇯🇲 '+text+'\n🇨🇳 '+zh);
+speak(zh,'zh-CN')}}
+function toggleListen(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('Speech recognition needs Chrome on Android. Type text or record audio evidence.');return}
+if(listening){rec.stop();return}
+rec=new SR();rec.lang=dir=='zh'?el('dialect').value:'en-JM';
+rec.interimResults=true;rec.continuous=false;
+rec.onstart=function(){listening=true;el('wave').style.display='block';
+el('recBtn').textContent='⏹ STOP LISTENING'};
+rec.onend=function(){listening=false;el('wave').style.display='none';setDir(dir)};
+rec.onerror=function(e){log('Mic error: '+e.error)};
+rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+el('original').textContent=t;
+if(e.results[e.results.length-1].isFinal)translateText(t)};
+rec.start()}
+async function toggleAudio(){if(mediaRec&&mediaRec.state=='recording'){mediaRec.stop();return}
+try{var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+chunks=[];mediaRec=new MediaRecorder(stream);
+mediaRec.ondataavailable=function(e){chunks.push(e.data)};
+mediaRec.onstop=function(){audioBlob=new Blob(chunks,{type:'audio/webm'});
+el('player').src=URL.createObjectURL(audioBlob);el('player').style.display='block';
+el('dlBtn').style.display='block';log('📼 Audio evidence recorded '+new Date().toLocaleString());
+stream.getTracks().forEach(function(t){t.stop()})};
+mediaRec.start();log('📼 Audio evidence recording started');alert('Recording evidence… tap again to stop');
+}catch(e){alert('Microphone permission needed')}}
+function downloadAudio(){if(!audioBlob)return;var a=document.createElement('a');
+a.href=URL.createObjectURL(audioBlob);
+a.download='chinese-disrespect-evidence-'+Date.now()+'.webm';a.click()}
+function shareWhats(){var t='🚨 华语辱骂曝光翻译\n'+el('log').textContent;
+location.href='https://wa.me/?text='+encodeURIComponent(t)}
+log('Ready. Select direction, tap RECORD.');
+</script></body></html>
