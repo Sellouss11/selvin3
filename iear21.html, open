@@ -1,0 +1,413 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEAR - Never Be In The Dark</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.wrap{max-width:430px;margin:auto;padding:12px 12px 90px}
+.flag{height:76px;border:3px solid gold;border-radius:16px;
+background:linear-gradient(35deg,#009b3a 0 35%,gold 35% 42%,#000 42% 58%,gold 58% 65%,#009b3a 65%)}
+h1{text-align:center;font-size:38px;margin:8px}
+.slogan{background:linear-gradient(90deg,gold,#fff,#00e676);color:#000;text-align:center;font-weight:bold;padding:12px;border-radius:16px}
+.card{background:#111;border:2px solid gold;border-radius:18px;padding:14px;margin-top:12px}
+button{width:100%;padding:15px;margin-top:9px;border:0;border-radius:14px;font-size:16px;font-weight:bold}
+input,select,textarea{width:100%;padding:14px;margin-top:9px;border-radius:12px;font-size:16px;box-sizing:border-box}
+.gold{background:gold}.red{background:#d40000;color:#fff}.green{background:#00994d;color:#fff}
+.black{background:#222;color:#fff;border:1px solid #fff}.wa{background:#25D366}.cash{background:#00d632}
+.blue{background:#229ED9;color:#fff}
+.big{font-size:23px;font-weight:bold;word-break:break-word}
+.label{color:gold;font-weight:bold;margin-top:10px}
+.row{display:flex;gap:8px}.row button{font-size:14px}
+#app,#admin{display:none}.screen{display:none}.screen.active{display:block}
+video{width:100%;background:#222;border-radius:12px}
+#meterWrap{height:18px;background:#333;border-radius:10px;overflow:hidden}
+#meter{height:100%;width:0;background:#0f0}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#000;border-top:2px solid gold}
+#nav button{margin:0;border-radius:0;background:#000;color:#fff;font-size:11px;padding:12px 1px}
+#log,#genOut,#walletOut,#aiOut{white-space:pre-wrap;background:#000;color:#0f0;padding:10px;border-radius:10px;max-height:300px;overflow:auto}
+.evidence{border:1px solid gold;border-radius:12px;padding:10px;margin-top:10px}
+.evidence img,.evidence video{width:100%}
+</style></head><body><div class="wrap">
+<div class="flag"></div><h1>👂 IEAR</h1>
+<div class="slogan">🌟 NEVER BE IN THE DARK 🌟<br>One PIN, one device. Low battery. Offline ready.</div>
+
+<div id="gate" class="card">
+<input id="pin" value="19544168458" maxlength="11" placeholder="11 digit PIN">
+<input id="cell" value="18768845561" placeholder="Cellular">
+<label class="big"><input type="checkbox" id="lock" checked style="width:26px"> Lock PIN to this device</label>
+<button class="gold" onclick="openApp()">🔓 OPEN APP</button>
+<div id="msg" class="big"></div>
+<button class="wa" onclick="location.href='https://wa.me/18768845561?text=Buy%20IEAR%20PIN'">🛒 BUY PIN / TOP-UP</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">💵 CASH APP $Sellous1</button>
+
+<div id="admin">
+<h3>👑 ADMIN / AGENT / RESELLER</h3>
+<input id="adminPass" type="password" placeholder="Password">
+<input id="adminPin" placeholder="Admin PIN">
+<input id="adminWord" placeholder="Admin word">
+<select id="genType"><option value="iear">PIN 12 months</option>
+<option value="iear-voucher">Voucher 90 days</option>
+<option value="iear-monthly">Monthly 12 months</option></select>
+<input id="genAmt" type="number" value="5">
+<input id="genQty" type="number" value="100" max="1000">
+<button class="gold" onclick="generatePins()">🎟 GENERATE UP TO 1000</button>
+<button class="green" onclick="downloadPins()">⬇ DOWNLOAD PINs</button>
+<button class="blue" onclick="listPins()">📋 LIST PINs</button>
+<input id="resetPin" placeholder="Reset device PIN" maxlength="11">
+<button class="red" onclick="resetDevice()">RESET DEVICE BINDING</button>
+<div id="genOut"></div></div>
+</div>
+
+<div id="app">
+<div class="card">
+<div id="pinInfo" class="big"></div>
+<div id="status" class="big">🟢 Ready standby. No charge until ACTIVATE.</div>
+<button class="red" onclick="activate()">⚡ ACTIVATE RECORD + LISTEN</button>
+<button class="black" onclick="stopAll()">⏹ STOP STANDBY</button>
+<div id="meterWrap"><div id="meter"></div></div>
+<div class="row"><button class="green" onclick="testMic()">🎙 TEST MIC</button>
+<button class="gold" onclick="speak('IEAR speaker test','en-US')">🔊 SPEAKER</button></div>
+<audio id="player" controls style="display:none;width:100%"></audio>
+<div class="row"><button class="red" onclick="saveRec(600)">💾 SAVE 10 MIN</button>
+<button class="gold" onclick="saveRec(60)">💾 SAVE 1 MIN</button></div>
+<button class="black" onclick="forget()">FORGET PIN</button>
+</div>
+
+<section id="s-main" class="screen active">
+<div class="card">
+<select id="lang"><option value="auto">🤖 AUTO</option>
+<option value="en-JM">🇯🇲 Patois</option><option value="zh-CN">Mandarin</option>
+<option value="yue-Hant-HK">Cantonese</option><option value="es-ES">Spanish</option>
+<option value="fr-FR">French</option><option value="de-DE">German</option>
+<option value="en-US">English</option></select>
+<select id="outLang"><option value="en-US">Speak English</option>
+<option value="zh-CN">Speak Mandarin</option><option value="es-ES">Speak Spanish</option>
+<option value="fr-FR">Speak French</option><option value="de-DE">Speak German</option></select>
+<div class="label">HEARD</div><div id="heard" class="big">—</div>
+<div class="label">ENGLISH</div><div id="english" class="big">—</div>
+<div class="label">PATOIS</div><div id="patois" class="big">—</div>
+<div class="label">中文</div><div id="chinese" class="big">—</div>
+<textarea id="manual" placeholder="Type any language"></textarea>
+<button class="gold" onclick="translateText(el('manual').value)">TRANSLATE + SPEAK</button>
+</div>
+
+<div class="card"><h3>📷 CAMERA EVIDENCE</h3>
+<button class="green" onclick="startCam()">CAMERA ON</button>
+<video id="cam" autoplay playsinline muted></video>
+<div class="row"><button class="gold" onclick="photo()">📸 PHOTO</button>
+<button class="red" onclick="videoRec()">🎥 VIDEO</button>
+<button class="black" onclick="stopCam()">OFF</button></div>
+</div></section>
+
+<section id="s-ai" class="screen"><div class="card">
+<h3>🤖 IEAR AI</h3>
+<input id="aiQ" placeholder="What is dog in Chinese?">
+<button class="gold" onclick="askAI()">ASK + SPEAK</button>
+<div id="aiOut"></div></div></section>
+
+<section id="s-wallet" class="screen"><div class="card">
+<h3>💳 TOP-UP</h3><div id="walletPin" class="big"></div>
+<input id="voucher" placeholder="Voucher PIN" maxlength="11">
+<input id="voucherPay" placeholder="Voucher PAY" maxlength="4">
+<button class="green" onclick="topupVoucher()">TOP-UP VOUCHER</button>
+<input id="fromPin" placeholder="From PIN" maxlength="11">
+<input id="fromPay" placeholder="From PAY" maxlength="4">
+<input id="amt" type="number" placeholder="Amount">
+<button class="green" onclick="topupPin()">TOP-UP FROM PIN</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">CASH APP $Sellous1</button>
+<button class="wa" onclick="location.href='https://wa.me/18768845561?text=IEAR%20Cash%20App%20top-up'">SEND CONFIRMATION</button>
+<h3>CHANGE PIN</h3>
+<input id="changePay" placeholder="Current PAY" maxlength="4">
+<input id="newPin" placeholder="New PIN blank auto" maxlength="11">
+<input id="newPay" placeholder="New PAY blank auto" maxlength="4">
+<button class="gold" onclick="changePin()">CHANGE PIN</button>
+<div id="walletOut"></div></div></section>
+
+<section id="s-shop" class="screen"><div class="card">
+<h3>🛒 SHOP PHRASES</h3><div id="phrases"></div>
+<h3>🚨 SLUR LIST</h3><div id="words"></div></div></section>
+
+<section id="s-log" class="screen"><div class="card">
+<h3>📜 EVIDENCE</h3><div id="evidence"></div>
+<button class="black" onclick="el('evidence').innerHTML=''">DELETE ALL</button>
+<div id="log"></div>
+<button class="wa" onclick="shareWhats()">WHATSAPP LOG</button>
+</div></section>
+</div>
+
+<p style="text-align:center;color:gold">App made using AI by Concerned Jamaican<br>
+<a style="color:#25D366" href="https://wa.me/18768845561?text=IEAR">WhatsApp Concerned Jamaican</a></p>
+</div>
+
+<nav id="nav">
+<button onclick="tab('main')">🏠 Main</button>
+<button onclick="tab('ai')">🤖 AI</button>
+<button onclick="tab('wallet')">💳 Top-Up</button>
+<button onclick="tab('shop')">🛒 Shop</button>
+<button onclick="tab('log')">📜 Evidence</button>
+</nav>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var MASTER='19544168458',myPin=null,myCell='',stream=null,boost=null;
+var rec=null,listening=false,session=false,mediaRec=null,chunks=[];
+var camStream=null,vidRec=null,vidChunks=[],lastPins='',sec=0,charged=0,autoIdx=0;
+var DEVICE='D1';
+try{DEVICE=localStorage.getItem('iear_device_id')||'';
+if(!DEVICE){DEVICE='D'+Date.now()+Math.random().toString(36).slice(2,10);
+localStorage.setItem('iear_device_id',DEVICE)}
+var sp=localStorage.getItem('iear_locked_pin'),sc=localStorage.getItem('iear_locked_cell');
+if(sp)document.getElementById('pin').value=sp;
+if(sc)document.getElementById('cell').value=sc;
+}catch(e){}
+if(location.search.indexOf('admin=1')>=0)document.getElementById('admin').style.display='block';
+function el(i){return document.getElementById(i)}
+function log(t){el('log').textContent=new Date().toLocaleString()+' '+t+'\n'+el('log').textContent}
+function tab(n){var s=document.querySelectorAll('.screen'),i;
+for(i=0;i<s.length;i++)s[i].classList.remove('active');
+el('s-'+n).classList.add('active');window.scrollTo(0,0)}
+function api(path,method,body){
+return fetch(U+'/rest/v1/'+path,{method:method||'GET',
+headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',
+Prefer:'return=representation'},
+body:body?JSON.stringify(body):undefined}).then(function(r){
+if(!r.ok)throw new Error('Server '+r.status);return r.json()})}
+function bound(p,k){var m=String(p.name||'').match(new RegExp(k+'=([^ ]+)'));return m?m[1]:''}
+function showApp(pin,cell){myPin=pin;myCell=cell;
+try{if(el('lock').checked){localStorage.setItem('iear_locked_pin',pin.pin11);
+localStorage.setItem('iear_locked_cell',cell)}
+localStorage.setItem('iear_cached_pin',JSON.stringify(pin))}catch(e){}
+el('gate').style.display='none';el('app').style.display='block';
+el('pinInfo').textContent=pin.pin11+' • $'+(+pin.bal).toFixed(2)+' • '+
+Math.floor(pin.bal/0.01)+' min • this device';
+el('walletPin').textContent=pin.pin11+' PAY '+(pin.pin4||'');
+log('Opened standby')}
+function openApp(){
+var p=el('pin').value.trim(),cell=el('cell').value.replace(/[^0-9]/g,'');
+if(p.length!=11||cell.length<7){el('msg').textContent='Enter PIN + cellular';return}
+el('msg').textContent='Opening…';
+if(p==MASTER){
+showApp({pin11:MASTER,pin4:'1958',bal:5000000,account_type:'iear',
+name:'MASTER boundCell='+cell+' boundDevice='+DEVICE},cell);
+speak('IEAR open','en-US');
+api('pins?pin11=eq.'+MASTER+'&select=*').then(function(r){
+if(r[0])showApp(r[0],cell);
+else return api('pins','POST',{pin11:MASTER,pin4:'1958',
+name:'MASTER boundCell='+cell+' boundDevice='+DEVICE,
+account_type:'iear',status:'active',bal:5000000,escrow:0,mins:500000000,
+rate_per_min:0.01,cellular:cell,
+expires_at:new Date(Date.now()+365*86400000).toISOString()});
+}).catch(function(){log('Master sync later')});
+return}
+api('pins?pin11=eq.'+p+'&select=*').then(function(r){
+var x=r[0];
+if(!x||(x.account_type!='iear'&&x.account_type!='iear-monthly')){
+el('msg').textContent='Invalid PIN';return}
+var bd=bound(x,'boundDevice'),bc=bound(x,'boundCell');
+if(bd&&bd!=DEVICE){el('msg').textContent='PIN locked to another device';return}
+if(bc&&bc!=cell){el('msg').textContent='PIN tied to another cellular';return}
+var name=String(x.name||'IEAR');
+if(!bc)name+=' boundCell='+cell;
+if(!bd)name+=' boundDevice='+DEVICE;
+x.name=name;showApp(x,cell);
+api('pins?pin11=eq.'+p,'PATCH',{name:name,cellular:cell,status:'active'}).catch(function(){});
+}).catch(function(){
+var c=null;
+try{c=JSON.parse(localStorage.getItem('iear_cached_pin')||'null')}catch(e){}
+if(c&&c.pin11==p&&bound(c,'boundDevice')==DEVICE)showApp(c,cell);
+else el('msg').textContent='Connection failed, try again';
+});
+}
+function forget(){try{localStorage.removeItem('iear_locked_pin');
+localStorage.removeItem('iear_cached_pin')}catch(e){}location.reload()}
+function speak(t,lang){try{speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-US';
+speechSynthesis.speak(u)}catch(e){}}
+function getMic(done){if(stream){done(true);return}
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+stream=s;var ctx=new(window.AudioContext||window.webkitAudioContext)();
+var src=ctx.createMediaStreamSource(s),gain=ctx.createGain(),an=ctx.createAnalyser();
+gain.gain.value=3;var dest=ctx.createMediaStreamDestination();
+src.connect(gain);gain.connect(dest);gain.connect(an);boost=dest.stream;
+var data=new Uint8Array(an.frequencyBinCount);
+setInterval(function(){if(!stream)return;an.getByteTimeDomainData(data);
+var peak=0,i;for(i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]-128));
+el('meter').style.width=Math.min(100,peak*2)+'%'},250);
+done(true)}).catch(function(e){
+el('status').textContent='Mic blocked '+e.message;done(false)})}
+function activate(){if(!myPin||myPin.bal<0.01){el('status').textContent='Top-up needed';tab('wallet');return}
+session=true;sec=0;charged=0;speak('Activated','en-US');
+getMic(function(ok){if(!ok)return;
+chunks=[];mediaRec=new MediaRecorder(boost,{audioBitsPerSecond:32000});
+mediaRec.ondataavailable=function(e){chunks.push({t:Date.now(),d:e.data});
+var cut=Date.now()-605000;
+while(chunks.length>2&&chunks[0].t<cut)chunks.shift()};
+mediaRec.start(2000);el('status').textContent='🔴 Recording + listening';listen()})}
+function listen(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){el('status').textContent='Recording only';return}
+if(listening||!session)return;
+var langs=['en-JM','zh-CN','yue-Hant-HK','es-ES'];
+var lang=el('lang').value=='auto'?langs[autoIdx%langs.length]:el('lang').value;
+rec=new SR();rec.lang=lang;rec.interimResults=true;
+rec.onstart=function(){listening=true;el('status').textContent='Listening '+lang};
+rec.onerror=function(e){el('status').textContent='Hearing '+e.error+' '+lang};
+rec.onend=function(){listening=false;if(session){autoIdx++;setTimeout(listen,1000)}};
+rec.onresult=function(e){var t='',fin=false,i;
+for(i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;
+if(e.results[i].isFinal)fin=true}
+el('heard').textContent=t;if(fin)translateText(t)};
+try{rec.start()}catch(e){}}
+function stopAll(){session=false;
+if(mediaRec&&mediaRec.state=='recording')mediaRec.stop();
+if(rec&&listening)rec.stop();
+if(stream)stream.getTracks().forEach(function(t){t.stop()});
+stream=null;el('status').textContent='Standby no charge'}
+setInterval(function(){if(!session||!myPin)return;sec++;
+if(sec%60==0){myPin.bal=Math.max(0,myPin.bal-0.01);charged+=0.01;
+el('pinInfo').textContent=myPin.pin11+' charged $'+charged.toFixed(2);
+api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal}).catch(function(){});
+if(myPin.bal<0.01)stopAll()}},1000);
+function testMic(){getMic(function(ok){if(!ok)return;
+el('status').textContent='TEST 5 SEC SPEAK';
+var c=[],mr=new MediaRecorder(boost);
+mr.ondataavailable=function(e){c.push(e.data)};
+mr.onstop=function(){var b=new Blob(c,{type:'audio/webm'});
+el('player').src=URL.createObjectURL(b);el('player').style.display='block';
+el('player').play();addEvidence('audio',b)};
+mr.start();setTimeout(function(){mr.stop()},5000)})}
+function saveRec(seconds){if(!chunks.length){alert('Activate first');return}
+var cut=Date.now()-seconds*1000,parts=[];
+chunks.forEach(function(c,i){if(i==0||c.t>=cut)parts.push(c.d)});
+addEvidence('audio',new Blob(parts,{type:'audio/webm'}));tab('log')}
+function addEvidence(type,blob){
+var div=document.createElement('div');div.className='evidence';
+div.innerHTML='<b>'+type+'</b> '+new Date().toLocaleString();
+var url=URL.createObjectURL(blob),m;
+if(type=='photo'){m=document.createElement('img')}
+else if(type=='video'){m=document.createElement('video');m.controls=true}
+else{m=document.createElement('audio');m.controls=true}
+m.src=url;m.style.width='100%';div.appendChild(m);
+var save=document.createElement('button');save.textContent='SAVE';save.className='green';
+save.onclick=function(){var a=document.createElement('a');a.href=url;
+a.download='iear-'+Date.now();a.click()};
+var del=document.createElement('button');del.textContent='DELETE';del.className='red';
+del.onclick=function(){div.remove()};
+div.appendChild(save);div.appendChild(del);
+el('evidence').prepend(div)}
+var DICT={'狗':'dog','猫':'cat','谢谢':'thank you','你好':'hello','钱':'money',
+'退款':'refund','黑鬼':'nigger slur','滚':'get out','垃圾':'trash','小偷':'thief'};
+var WORDS=[['黑鬼','nigger slur'],['猴子','monkey'],['丑','ugly'],['傻瓜','stupid'],
+['奴隶','slave'],['没钱','no money'],['滚','get out'],['垃圾','trash'],
+['小偷','thief'],['闭嘴','shut up'],['不退','no refund']];
+var PHRASES=[['我要退款。','Refund'],['请说英语。','Speak English'],
+['你刚才说什么？','What did you just say?'],['我要见经理。','Manager'],
+['请不要用中文骂我。','Do not curse me'],['请尊重牙买加人。','Respect Jamaicans']];
+el('phrases').innerHTML=PHRASES.map(function(p,i){
+return '<button class="gold" onclick="sayPhrase('+i+')">'+p[0]+'<br>'+p[1]+'</button>'}).join('');
+el('words').innerHTML=WORDS.map(function(w){
+return '<button class="black" onclick="speak(\''+w[0]+'\',\'zh-CN\')">'+w[0]+' '+w[1]+'</button>'}).join('');
+function sayPhrase(i){speak(PHRASES[i][0],'zh-CN');el('english').textContent=PHRASES[i][1]}
+function translateText(t){if(!t)return;el('heard').textContent=t;
+var en=/[\u4e00-\u9fff]/.test(t)?(DICT[t]||''):t;
+el('english').textContent=en||'Translating…';
+el('patois').textContent=en;el('chinese').textContent=t;
+if(en)speak(en,el('outLang').value);
+log(t+' = '+en);
+if(navigator.onLine&&/[\u4e00-\u9fff]/.test(t)){
+fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+
+'&langpair=zh-CN|en-US').then(function(r){return r.json()})
+.then(function(j){el('english').textContent=j.responseData.translatedText;
+el('patois').textContent=j.responseData.translatedText;
+speak(j.responseData.translatedText,el('outLang').value)}).catch(function(){})}}
+function askAI(){var q=el('aiQ').value.toLowerCase();
+var ans='I do not know offline.';
+if(q.indexOf('dog')>=0)ans='狗 gou';
+if(q.indexOf('cat')>=0)ans='猫 mao';
+if(q.indexOf('thank')>=0)ans='谢谢 xiexie';
+if(q.indexOf('hello')>=0)ans='你好 ni hao';
+el('aiOut').textContent=ans;speak(ans,'zh-CN')}
+function startCam(){navigator.mediaDevices.getUserMedia(
+{video:{facingMode:'environment',width:{ideal:640}},audio:true})
+.then(function(s){camStream=s;el('cam').srcObject=s})
+.catch(function(){alert('Camera blocked')})}
+function stopCam(){if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
+camStream=null;el('cam').srcObject=null}
+function photo(){if(!camStream){startCam();return}
+var v=el('cam'),c=document.createElement('canvas');
+c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+x.fillStyle='#000';x.fillRect(0,c.height-40,c.width,40);
+x.fillStyle='#0f0';x.font='bold 20px Arial';
+x.fillText(new Date().toLocaleString(),8,c.height-14);
+c.toBlob(function(b){addEvidence('photo',b);tab('log')},'image/jpeg',0.85)}
+function videoRec(){if(vidRec&&vidRec.state=='recording'){vidRec.stop();return}
+if(!camStream){startCam();return}
+vidChunks=[];vidRec=new MediaRecorder(camStream);
+vidRec.ondataavailable=function(e){vidChunks.push(e.data)};
+vidRec.onstop=function(){addEvidence('video',new Blob(vidChunks,{type:'video/webm'}));tab('log')};
+vidRec.start();el('status').textContent='Video recording, tap VIDEO to stop'}
+function topupVoucher(){
+api('pins?pin11=eq.'+el('voucher').value+'&select=*').then(function(r){
+var v=r[0];if(!v||String(v.pin4)!=el('voucherPay').value){
+el('walletOut').textContent='Invalid voucher';return}
+return api('pins?pin11=eq.'+v.pin11,'PATCH',{bal:0,status:'used'}).then(function(){
+myPin.bal+=v.bal;
+return api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal,status:'active'})})
+.then(function(){el('walletOut').textContent='Top-up $'+v.bal;showApp(myPin,myCell)});
+}).catch(function(e){el('walletOut').textContent=e.message})}
+function topupPin(){var amt=+el('amt').value;
+api('pins?pin11=eq.'+el('fromPin').value+'&select=*').then(function(r){
+var a=r[0];if(!a||String(a.pin4)!=el('fromPay').value||a.bal<amt){
+el('walletOut').textContent='Invalid';return}
+return api('pins?pin11=eq.'+a.pin11,'PATCH',{bal:a.bal-amt}).then(function(){
+myPin.bal+=amt;
+return api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal,status:'active'})})
+.then(function(){el('walletOut').textContent='Top-up $'+amt;showApp(myPin,myCell)});
+}).catch(function(e){el('walletOut').textContent=e.message})}
+function changePin(){
+if(String(myPin.pin4)!=el('changePay').value){
+el('walletOut').textContent='PAY wrong';return}
+var np=el('newPin').value||('1'+Math.floor(Math.random()*10000000000));
+np=(np+'00000000000').slice(0,11);
+var npay=el('newPay').value||String(Math.floor(1000+Math.random()*9000));
+api('pins','POST',{pin11:np,pin4:npay,
+name:'IEAR boundCell='+myCell+' boundDevice='+DEVICE,
+account_type:myPin.account_type||'iear',status:'active',bal:myPin.bal,escrow:0,
+mins:Math.floor(myPin.bal/0.01),rate_per_min:0.01,cellular:myCell,
+expires_at:new Date(Date.now()+365*86400000).toISOString()})
+.then(function(r){return api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:0,status:'changed'})
+.then(function(){showApp(r[0],myCell);
+el('walletOut').textContent='New PIN '+np+' PAY '+npay})})
+.catch(function(e){el('walletOut').textContent=e.message})}
+function adminOk(){return el('adminPass').value=='admin'&&
+el('adminPin').value=='1958'&&el('adminWord').value=='Sylvester'}
+function generatePins(){if(!adminOk()){el('genOut').textContent='Admin login wrong';return}
+var qty=Math.min(1000,+el('genQty').value||1),amt=+el('genAmt').value||5;
+var type=el('genType').value,rows=[],i,j;lastPins='';
+for(i=0;i<qty;i++){var p='1';for(j=0;j<10;j++)p+=Math.floor(Math.random()*10);
+var pay=String(Math.floor(1000+Math.random()*9000));
+rows.push({pin11:p,pin4:pay,name:'IEAR resale $'+amt,account_type:type,
+status:'active',bal:type=='iear-monthly'?432:amt,escrow:0,mins:amt*100,
+rate_per_min:0.01,
+expires_at:new Date(Date.now()+(type=='iear-voucher'?90:365)*86400000).toISOString()});
+lastPins+=p+' PAY '+pay+' $'+amt+'\n'}
+function batch(n){if(n>=rows.length){
+el('genOut').textContent='Generated '+qty+'\n'+lastPins;return}
+el('genOut').textContent='Generating '+(n+100)+'/'+qty;
+api('pins','POST',rows.slice(n,n+100)).then(function(){batch(n+100)})
+.catch(function(e){el('genOut').textContent=e.message})}
+batch(0)}
+function downloadPins(){var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([lastPins],{type:'text/plain'}));
+a.download='iear-pins.txt';a.click()}
+function listPins(){api('pins?select=*&limit=1000').then(function(r){
+lastPins=r.map(function(p){return p.pin11+' PAY '+p.pin4+' $'+p.bal}).join('\n');
+el('genOut').textContent=lastPins})}
+function resetDevice(){if(!adminOk())return;
+api('pins?pin11=eq.'+el('resetPin').value+'&select=*').then(function(r){
+if(!r[0])return;
+var n=String(r[0].name||'').replace(/ boundCell=[^ ]+/g,'').replace(/ boundDevice=[^ ]+/g,'');
+return api('pins?pin11=eq.'+r[0].pin11,'PATCH',{name:n,cellular:null})})
+.then(function(){el('genOut').textContent='Reset done'})}
+function shareWhats(){location.href='https://wa.me/?text='+encodeURIComponent(el('log').textContent)}
+</script></body></html>
