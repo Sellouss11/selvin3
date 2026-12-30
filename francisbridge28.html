@@ -1,0 +1,420 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Call Bridge</title>
+<meta name="theme-color" content="#000"><meta name="mobile-web-app-capable" content="yes">
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;padding:14px;padding-bottom:90px}
+h1{color:#ffd700;text-align:center}#clock{text-align:center;color:#0f0;font-weight:bold}
+button{width:100%;padding:17px;margin-top:9px;border:0;border-radius:15px;font-weight:bold;font-size:18px}
+input,select,textarea{width:100%;padding:14px;margin-top:7px;font-size:17px;border-radius:11px;box-sizing:border-box}
+.gold{background:#ffd700}.green{background:#00D632}.red{background:#FE2C55;color:#fff}
+.black{background:#000;color:#fff;border:2px solid #fff}.blue{background:#229ED9;color:#fff}
+.yellow{background:#FFFC00}.wa{background:#25D366}
+.box{background:#000;color:#0f0;padding:12px;border-radius:11px;margin-top:11px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+.screen{display:none}.hero{background:#222;border:2px solid #ffd700;border-radius:16px;padding:16px;text-align:center}
+#incoming{display:none;position:fixed;inset:0;background:#000;z-index:99;padding:22px;text-align:center;overflow:auto}
+#endBar{display:none;position:fixed;left:10px;right:10px;bottom:80px;z-index:98}
+#card{background:#fff;color:#000;border-radius:15px;padding:18px;text-align:center;margin-top:12px}
+#card img{width:210px;height:210px}
+#videoBox{display:none;background:#000;border:2px solid #ffd700;border-radius:15px;padding:8px;margin-top:10px;text-align:center}
+#remoteVideo{width:100%;max-height:55vh;background:#222;border-radius:12px}
+#localVideo{width:38%;background:#333;border-radius:12px;margin-top:6px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#000;padding:8px;z-index:97}
+footer div{display:flex;gap:6px}footer button{padding:12px 4px;font-size:14px;margin:0}
+</style></head><body>
+<div id="clock"></div><h1 id="brandTitle">📞 Call Bridge</h1><div class="box" id="msg">Ready</div>
+<button class="gold" id="installBtn" onclick="installApp()">⬇ INSTALL APP</button>
+<button class="green" onclick="lockOn()">🔒 STAY AWAKE / LOCK ON</button>
+<div id="videoBox"><h3>🎥 LIVE VIDEO CALL</h3>
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay playsinline muted></video>
+<button class="blue" onclick="toggleMute()">🎤 MUTE / UNMUTE</button>
+<button class="yellow" onclick="toggleCam()">📷 CAMERA ON/OFF</button>
+<button class="red" onclick="endCall()">END VIDEO CALL</button></div>
+<div id="home">
+<div class="hero" id="homeHero"></div>
+<div class="hero"><h3>🔐 How To Get Your 11-Digit PIN</h3>
+<p>1. In app: Join / Buy Minutes / contact Agent<br>
+2. In stores: ask for Call Bridge PIN<br>
+3. Via resellers / Agents with QR code<br>
+4. WhatsApp: message us, we send contact/payment link, pay, receive PIN</p>
+<button class="wa" onclick="buyPinWhatsApp()">🛒 BUY PIN ON WHATSAPP</button>
+<button class="blue" onclick="speakIVR()">🔊 PLAY AI IVR</button></div>
+<button class="gold" onclick="show('accountScreen')">🚀 JOIN NOW - CREATE MY AGENT ACCOUNT</button>
+<button class="green" onclick="show('callerScreen')">📞 I HAVE A PIN - CALL / TEXT / VIDEO NOW</button>
+<button class="gold" onclick="show('agentScreen')">💰 I AM AGENT - RECEIVE PAID CALLS</button>
+<button class="blue" onclick="show('accountScreen')">👤 LOGIN / BUY MINUTES / MY QR CODE</button>
+<button class="wa" onclick="show('walletScreen')">💳 CHECK PIN / TRANSFER CREDIT</button>
+<button class="red" onclick="show('adminScreen')">ADMIN</button>
+</div>
+<div id="accountScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<h2>Agent Account</h2>
+<input id="accUser" placeholder="Username (permalink name)">
+<input id="accPass" type="password" placeholder="Password">
+<input id="accBrand" placeholder="Brand name">
+<input id="accCell" placeholder="Cellular 876...">
+<input id="accRate" type="number" step="0.01" min="0.01" value="0.12">
+<h3>Edit My Sales Page</h3>
+<input id="accHeadline" placeholder="Sales headline">
+<textarea id="accPitch" placeholder="Sales pitch"></textarea>
+<input id="accCTA" placeholder="Call to action">
+<input id="accWhats" placeholder="WhatsApp for PIN sales 876...">
+<input id="accPush" type="password" placeholder="My Pushbullet key">
+<button class="blue" onclick="testPush(el('accPush').value)">🔔 TEST MY PUSHBULLET</button>
+<button class="green" onclick="registerAgent()">CREATE ACCOUNT</button>
+<button class="gold" onclick="loginAgent()">LOGIN</button>
+<button class="blue" onclick="saveBrand()">SAVE BRAND / RATE / SALES / PUSHBULLET</button>
+<div class="box" id="accInfo">Not logged in</div>
+<h3>Buy from Admin $0.01/min</h3><input id="buyMins" type="number" value="1000">
+<button class="gold" onclick="buyFrom('bal')">BUY FROM MASTER PIN</button>
+<button class="green" onclick="buyFrom('escrow')">BUY FROM ESCROW</button>
+<button class="wa" onclick="cashAppPay()">PAY CASH APP $Sellous1</button>
+<button class="blue" onclick="cashAppClaim()">I PAID - ALERT ADMIN</button>
+<h3>Escrow</h3><input id="fundAmt" type="number" step="0.01" value="10">
+<button class="gold" onclick="moveFunds(1)">MASTER → ESCROW</button>
+<button class="green" onclick="moveFunds(-1)">ESCROW → MASTER</button>
+<button class="green" onclick="makeCard()">MY PERSONAL PERMALINK / QR</button>
+<div id="card"><h2 id="cardBrand">Call Bridge</h2><h3 id="cardAgent"></h3><img id="qr">
+<div id="permalink" style="word-break:break-all"></div><p>Scan my personal page, buy PIN, call me paid.</p></div>
+<button class="gold" onclick="window.print()">PRINT CARD</button></div>
+<div id="walletScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<input id="balPin" placeholder="11-digit PIN" maxlength="11">
+<button class="gold" onclick="checkBalance()">CHECK BALANCE</button><div class="box" id="balOut"></div>
+<input id="fromPin" placeholder="From PIN" maxlength="11"><input id="fromPay" placeholder="PAY" maxlength="4">
+<input id="toPin" placeholder="To PIN" maxlength="11"><input id="transferAmt" type="number" step="0.01" placeholder="Amount">
+<button class="green" onclick="transfer()">SEND CREDIT</button></div>
+<div id="callerScreen" class="screen">
+<button id="callerBack" onclick="show('home')">← BACK</button>
+<h2 id="callerTitle">Caller</h2>
+<div class="hero" id="personalHero" style="display:none"></div>
+<div class="hero"><h3>🔐 11-Digit PIN Required</h3>
+<p>Get PIN: in app, in stores, via resellers/Agents, or WhatsApp us for payment link.</p>
+<button class="wa" onclick="buyPinWhatsApp()">🛒 BUY PIN ON WHATSAPP</button>
+<button class="blue" onclick="speakIVR()">🔊 PLAY AI IVR</button></div>
+<input id="callerPin" placeholder="11-digit PIN" maxlength="11" oninput="savePin()">
+<input id="callerName" placeholder="Your name"><input id="callerCell" placeholder="Your number 876...">
+<button class="gold" onclick="checkMins()">CHECK MINUTES</button>
+<div class="box" id="thread">Text thread live here</div>
+<textarea id="textMsg" placeholder="Text Agent"></textarea>
+<button class="blue" onclick="sendText()">✉ SEND TEXT PER MINUTE</button>
+<button class="green" onclick="startVoice(true)">🎥 VIDEO CALL - SEE + HEAR</button>
+<button class="green" onclick="startVoice(false)">🎙 VOICE CALL ONLY</button>
+<button class="wa" onclick="placeCall('whatsapp')">WHATSAPP</button>
+<button class="black" onclick="placeCall('tiktok')">TIKTOK</button>
+<button class="blue" onclick="placeCall('telegram')">TELEGRAM</button>
+<button class="yellow" onclick="placeCall('snapchat')">SNAPCHAT</button>
+<button class="gold" onclick="placeCall('cellular')">CELLULAR</button>
+<input id="bookWhen" type="datetime-local">
+<select id="bookMins"><option>15</option><option>30</option><option selected>60</option><option>120</option></select>
+<button class="green" onclick="book()">BOOK AND PAY</button></div>
+<div id="agentScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<h2>Agent Live</h2><button class="green" onclick="lockOn()">🟢 ALWAYS AWAKE / RING</button>
+<input id="agentName" value="Francis"><input id="agentCell" type="password" placeholder="Cellular hidden">
+<input id="agentRate" type="number" step="0.01" min="0.01" value="0.12">
+<button class="green" onclick="createAgent()">SAVE AGENT / RATE</button>
+<div class="box" id="agentInfo"></div><div class="box" id="inbox">Waiting live...</div>
+<textarea id="replyMsg" placeholder="Reply to Caller"></textarea>
+<button class="blue" onclick="replyText()">✉ SEND REPLY</button>
+<button class="red" onclick="agentEnd()">END SESSION</button>
+<input id="denom" type="number" step="0.01" value="10"><input id="qty" type="number" value="1">
+<button class="gold" onclick="sellPIN()">GENERATE PIN(S)</button><div class="box" id="genOut"></div></div>
+<div id="adminScreen" class="screen"><button onclick="show('home')">← BACK</button>
+<input id="au" placeholder="Username"><input id="ap" type="password" placeholder="Password">
+<input id="apin" placeholder="PIN" maxlength="4"><input id="aw" placeholder="Word">
+<button class="gold" onclick="adminLogin()">ADMIN LOGIN</button>
+<button class="blue" onclick="listAccounts()">LIST ACCOUNTS / ALERTS</button>
+<div class="box" id="adminList"></div>
+<h3>Admin Pushbullet / Sales</h3>
+<input id="adminPush" type="password" placeholder="Admin Pushbullet key">
+<button class="blue" onclick="saveAdminPush()">SAVE + TEST ADMIN PUSHBULLET</button>
+<input id="adminHeadline" placeholder="Edit target agent headline">
+<textarea id="adminPitch" placeholder="Edit target agent pitch"></textarea>
+<input id="adminCTA" placeholder="Edit target agent call to action">
+<button class="gold" onclick="adminSaveSales()">ADMIN SAVE TARGET SALES PAGE</button>
+<input id="targetPin" placeholder="Target Master PIN" maxlength="11">
+<input id="creditAmt" type="number" step="0.01" value="10">
+<button class="green" onclick="adminCredit()">ADD CREDITS MASTER</button>
+<button class="gold" onclick="adminCredit(true)">ADD CREDITS ESCROW</button>
+<button class="yellow" onclick="adminStatus('suspended')">SUSPEND</button>
+<button class="red" onclick="adminStatus('blocked')">BLOCK</button>
+<button class="black" onclick="adminStatus('banned')">BAN</button>
+<button class="green" onclick="adminStatus('active')">RESTORE</button>
+<button class="blue" onclick="recoverPass()">RECOVER PASSWORD / MASTER PIN</button>
+<input id="adminDenom" type="number" value="10"><input id="adminQty" type="number" value="1">
+<button class="gold" onclick="sellPIN(true)">GENERATE PIN(S)</button><div class="box" id="adminOut"></div></div>
+<div id="incoming"><h1>📞 INCOMING</h1><div class="box" id="incInfo"></div>
+<button class="green" onclick="acceptStay()">1 ACCEPT VIDEO/VOICE/TEXT</button>
+<button class="gold" onclick="callbackCellular()">CALL BACK CELLULAR</button>
+<button class="wa" onclick="callbackWhatsApp()">CALL BACK WHATSAPP</button>
+<button class="red" onclick="rejectIncoming()">2 REJECT</button></div>
+<div id="endBar"><button class="red" onclick="endCall()">END SESSION</button></div>
+<footer id="foot"><div>
+<button class="wa" onclick="shareApp('whatsapp')">WhatsApp</button>
+<button class="black" onclick="shareApp('tiktok')">TikTok</button>
+<button class="blue" onclick="shareApp('telegram')">Telegram</button>
+<button class="yellow" onclick="shareApp('snapchat')">Snapchat</button>
+<button class="gold" onclick="shareApp('copy')">Copy Link</button></div></footer>
+<script>
+var DEEP={whatsapp:'whatsapp://send?phone=18768845561&text=Paid%20call',tiktok:'tiktok://user?username=sellous1',telegram:'tg://resolve?domain=sellous1',snapchat:'snapchat://add/sellous1'};
+var WEB={whatsapp:'https://wa.me/18768845561',tiktok:'https://www.tiktok.com/@sellous1',telegram:'https://t.me/sellous1',snapchat:'https://www.snapchat.com/add/sellous1'};
+var ADMIN_PUSH_DEFAULT='o.x1L7TF6bYsQ3KLMnaJTgqubaDg3FGu3h';
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var Q=new URLSearchParams(location.search),PERSONAL=Q.get('personal')=='1'||!!Q.get('agent');
+var agentPin='',agent=null,me=null,isAdmin=false,active=null,seconds=0,timer=null,ringing=null,ringInt=null,audio=null,lastSeen='',wake=null,deferred=null,currentPin='',pc=null,localStream=null,keepOsc=null;
+function el(i){return document.getElementById(i)}function msg(m){el('msg').textContent=m}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function salesHTML(pr){return '<h2>'+esc(pr.headline||'💰 YOUR TIME IS VALUABLE. CHARGE FOR IT! 💰')+'</h2><p>'+esc(pr.pitch||'Stop giving away free calls. Turn your phone into your own Prepaid PIN Pay Service. Sell PINs, set your rate from $0.01/min, get paid in advance. Paid voice, video, text and bookings. Your own permalink and QR code.')+'</p><h3>'+esc(pr.cta||'🚀 START EARNING FROM YOUR PHONE TODAY!')+'</h3><p>Callers buy minutes, enter 11-digit PIN, pay to reach you. No PIN? No payment? No call.</p>'}
+el('homeHero').innerHTML=salesHTML({});
+function speakIVR(){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Welcome to Call Bridge paid service. Full access requires an 11 digit PIN. Get your PIN in the app, in stores, via resellers or agents, or WhatsApp us and we send the payment link. Enter your PIN, then text, voice or video call. No PIN, no access.'))}catch(e){}}
+function buyPinWhatsApp(){var pr=agent?profile(agent):{};var n=num(pr.whats||'18768845561');
+location.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hello, I want to buy an 11-digit Call Bridge PIN for '+(pr.brand||pr.user||'Francis'))}
+function adminPushKey(){return localStorage.cb_admin_push||ADMIN_PUSH_DEFAULT}
+function pushBullet(key,title,body){if(!key)return;
+fetch('https://api.pushbullet.com/v2/pushes',{method:'POST',
+headers:{'Access-Token':key,'Content-Type':'application/json'},
+body:JSON.stringify({type:'note',title:title,body:body+'\n'+location.href})}).catch(function(){})}
+function testPush(key){pushBullet(key||adminPushKey(),'Call Bridge Test','Pushbullet working');msg('Pushbullet test sent')}
+function saveAdminPush(){if(el('adminPush').value)localStorage.cb_admin_push=el('adminPush').value;testPush(adminPushKey())}
+function notifyAgent(type){if(agent){var pr=profile(agent);
+pushBullet(pr.push,'📞 Incoming '+type+' for '+(pr.brand||pr.user),'PIN caller waiting. Open Call Bridge and answer now.')}}
+setInterval(function(){el('clock').textContent=new Date().toLocaleString()},1000);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
+function installApp(){if(deferred)deferred.prompt();else alert('Chrome ⋮ > Add to Home screen')}
+async function lockOn(){try{await document.documentElement.requestFullscreen()}catch(e){}
+try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+if(window.Notification)Notification.requestPermission();
+if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+if(audio.state=='suspended')audio.resume();
+if(!keepOsc){keepOsc=audio.createOscillator();var g=audio.createGain();
+g.gain.value=0.0001;keepOsc.frequency.value=20;keepOsc.connect(g);g.connect(audio.destination);keepOsc.start()}
+msg('STAY AWAKE ON - keep plugged in, do not close');loadInbox()}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible')lockOn()});
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');
+while(d.indexOf('18761876')==0)d=d.slice(4);
+if(d.length==10&&d.indexOf('876')==0)d='1'+d;else if(d.length==7)d='1876'+d;
+else if(d.length>11)d=d.slice(-11);return d}
+function fmt(n){var d=num(n);return d.length==11?d[0]+'-'+d.slice(1,4)+'-'+d.slice(4,7)+'-'+d.slice(7):d}
+function shareApp(t){var link=permalink(),text=encodeURIComponent(link);
+if(t=='whatsapp')location.href='whatsapp://send?text='+text;
+else if(t=='telegram')location.href='tg://msg?text='+text;
+else if(t=='tiktok')location.href='tiktok://';else if(t=='snapchat')location.href='snapchat://';
+else if(navigator.share)navigator.share({url:link});else prompt('Copy',link)}
+function savePin(){var p=el('callerPin').value.trim();if(p.length==11)history.replaceState(null,'','#pin='+p)}
+function restorePin(){var m=location.hash.match(/pin=([0-9]{11})/);if(m)el('callerPin').value=m[1]}
+function show(id){if(PERSONAL&&id=='home')id='callerScreen';
+var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].style.display='none';
+el('home').style.display=id=='home'?'block':'none';if(id!='home')el(id).style.display='block';
+loadAgent();loadInbox()}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}
+function mk4(){return String(Math.floor(1000+Math.random()*9000))}
+function rate(){return Math.max(.01,agent?Number(agent.rate_per_min||.12):.12)}
+function req(m,path,body,ok){var x=new XMLHttpRequest();x.open(m,U+'/rest/v1/'+path,true);x.timeout=10000;
+x.setRequestHeader('apikey',K);x.setRequestHeader('Authorization','Bearer '+K);
+x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=representation');
+x.setRequestHeader('Cache-Control','no-cache');x.onerror=x.ontimeout=function(){};
+x.onreadystatechange=function(){if(x.readyState==4){
+if(x.status>=200&&x.status<300){var d=[];try{d=JSON.parse(x.responseText)}catch(e){}ok(d)}
+else msg('Error '+x.status)}};x.send(body?JSON.stringify(body):null)}
+function getPin(p,ok){req('GET','pins?pin11=eq.'+p+'&select=*',null,function(r){ok(r[0]||null)})}
+function patchPin(p,d,ok){req('PATCH','pins?pin11=eq.'+p,d,ok||function(){})}
+function profile(p){try{return JSON.parse(p.name)}catch(e){return{user:p.name,brand:p.name}}}
+function alertAdmin(text){pushBullet(adminPushKey(),'Call Bridge Admin',text);
+req('POST','pins',{pin11:mk11(),pin4:mk4(),
+name:'ALERT '+new Date().toLocaleString()+' '+text,account_type:'alert',status:'alert',bal:0,escrow:0,mins:0},function(){});
+msg(text)}
+function permalink(){var u=me?profile(me).user:(Q.get('agent')||'Francis');
+return location.href.split('?')[0].split('#')[0]+'?agent='+encodeURIComponent(u)+'&personal=1'}
+function makeCard(){var pr=me?profile(me):{user:Q.get('agent')||'Francis',brand:'Call Bridge'};
+el('cardBrand').textContent=pr.brand;el('cardAgent').textContent=pr.user;
+el('permalink').textContent=permalink();
+el('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data='+encodeURIComponent(permalink())}
+function fillSales(pr){el('accHeadline').value=pr.headline||'';el('accPitch').value=pr.pitch||'';
+el('accCTA').value=pr.cta||'';el('accWhats').value=pr.whats||'';el('accPush').value=pr.push||''}
+function showMe(){if(!me)return;var pr=profile(me);fillSales(pr);
+el('accInfo').textContent='User '+pr.user+'\nBrand '+pr.brand+'\nMaster PIN '+me.pin11+
+'\nBalance $'+(+me.bal).toFixed(2)+' Escrow $'+(+me.escrow).toFixed(2)+
+'\nMinutes '+me.mins+' Rate $'+me.rate_per_min+' Status '+me.status+'\n'+permalink();makeCard()}
+function registerAgent(){var u=el('accUser').value.trim(),pw=el('accPass').value;
+if(!u||!pw)return msg('Username + password');
+req('GET','pins?account_type=eq.provider&select=*',null,function(r){
+if(r.some(function(p){return profile(p).user==u}))return msg('Username taken');
+var row={pin11:mk11(),pin4:mk4(),account_type:'provider',status:'active',bal:0,escrow:0,mins:0,
+cellular:num(el('accCell').value),rate_per_min:Math.max(.01,+el('accRate').value||.12),
+name:JSON.stringify({user:u,pass:pw,brand:el('accBrand').value||u,
+headline:el('accHeadline').value,pitch:el('accPitch').value,cta:el('accCTA').value,
+whats:num(el('accWhats').value),push:el('accPush').value})};
+req('POST','pins',row,function(x){me=x[0]||row;agent=me;agentPin=me.pin11;showMe();
+alertAdmin('New Agent '+u+' '+me.pin11)})})}
+function loginAgent(){var u=el('accUser').value.trim(),pw=el('accPass').value;
+req('GET','pins?account_type=eq.provider&select=*',null,function(r){
+me=r.find(function(p){var pr=profile(p);return pr.user==u&&pr.pass==pw})||null;
+if(!me)return msg('Login wrong');if(me.status!='active')return msg('Account '+me.status);
+agent=me;agentPin=me.pin11;el('accBrand').value=profile(me).brand;
+el('accRate').value=me.rate_per_min;showMe();msg('Welcome '+u)})}
+function needMe(){if(!me){msg('Login first');return false}return me.status=='active'||msg('Account '+me.status)}
+function saveBrand(){if(!needMe())return;var pr=profile(me);pr.brand=el('accBrand').value||pr.brand;
+pr.headline=el('accHeadline').value;pr.pitch=el('accPitch').value;pr.cta=el('accCTA').value;
+pr.whats=num(el('accWhats').value);pr.push=el('accPush').value;
+patchPin(me.pin11,{name:JSON.stringify(pr),rate_per_min:Math.max(.01,+el('accRate').value||.12),
+cellular:num(el('accCell').value)||me.cellular},function(x){me=x[0];agent=me;showMe();msg('Sales page saved')})}
+function buyCost(){return Math.max(1,+el('buyMins').value||0)*0.01}
+function buyFrom(src){if(!needMe())return;var c=buyCost(),m=+el('buyMins').value;
+if(me[src]<c)return msg('Low '+src+' need $'+c.toFixed(2));
+var d={mins:+me.mins+m};d[src]=me[src]-c;
+patchPin(me.pin11,d,function(x){me=x[0];showMe();alertAdmin(profile(me).user+' bought '+m+' mins')})}
+function cashAppPay(){location.href='https://cash.app/$Sellous1/'+buyCost().toFixed(2)}
+function cashAppClaim(){if(!needMe())return;alertAdmin('CASHAPP CLAIM '+profile(me).user+' '+me.pin11+' $'+buyCost().toFixed(2))}
+function moveFunds(dir){if(!needMe())return;var a=+el('fundAmt').value;
+var d=dir>0?{bal:me.bal-a,escrow:+me.escrow+a}:{escrow:me.escrow-a,bal:+me.bal+a};
+if((dir>0?me.bal:me.escrow)<a)return msg('Low funds');
+patchPin(me.pin11,d,function(x){me=x[0];showMe();alertAdmin(profile(me).user+' fund move $'+a)})}
+function checkBalance(){getPin(el('balPin').value.trim(),function(p){
+el('balOut').textContent=p?'$'+(+p.bal).toFixed(2)+' Escrow $'+(+p.escrow||0).toFixed(2):'Not found'})}
+function transfer(){var amt=+el('transferAmt').value;
+getPin(el('fromPin').value.trim(),function(a){
+if(!a||String(a.pin4)!=el('fromPay').value.trim()||a.bal<amt)return msg('Check PIN/PAY');
+getPin(el('toPin').value.trim(),function(b){if(!b)return msg('To not found');
+patchPin(a.pin11,{bal:a.bal-amt},function(){patchPin(b.pin11,{bal:+b.bal+amt},function(){
+alertAdmin('Transfer $'+amt)})})})})}
+function validCaller(ok){savePin();el('callerCell').value=fmt(el('callerCell').value);
+if(num(el('callerCell').value).length!=11)return msg('Correct number required');
+var p=el('callerPin').value.trim();if(p.length!=11){speakIVR();return msg('11-digit PIN required. Buy PIN in app, stores, resellers, WhatsApp.')}
+getPin(p,function(x){if(!x)msg('PIN not found');else if(x.bal<=0)msg('Balance finished');
+else if(['suspended','blocked','banned'].includes(x.status))msg(x.status);else ok(x)})}
+function checkMins(){getPin(el('callerPin').value.trim(),function(x){
+msg(x?'$'+(+x.bal).toFixed(2)+' = '+Math.floor(x.bal/rate())+' min':'Not found')})}
+function threadOf(p){return p&&p.name&&p.name.indexOf('THREAD\n')==0?p.name.slice(7):''}
+function sendText(){validCaller(function(p){currentPin=p.pin11;notifyAgent('Text');
+var thread=((p.status=='texting'?threadOf(p)+'\n':''))+'Caller '+new Date().toLocaleTimeString()+': '+el('textMsg').value;
+el('textMsg').value='';el('thread').textContent=thread;
+if(!active){active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};startTimer()}
+patchPin(p.pin11,{status:'texting',cellular:num(el('callerCell').value),name:'THREAD\n'+thread})})}
+function replyText(){getPin(currentPin,function(p){
+var thread=threadOf(p)+'\nAgent '+new Date().toLocaleTimeString()+': '+el('replyMsg').value;
+el('replyMsg').value='';el('inbox').textContent=thread;
+patchPin(currentPin,{status:'texting',name:'THREAD\n'+thread})})}
+function pollCaller(){var p=el('callerPin').value.trim();if(p.length!=11)return;
+getPin(p,function(x){if(!x)return;
+if(x.status=='texting')el('thread').textContent=threadOf(x);
+if(x.status=='voice-answer'&&pc&&!pc.currentRemoteDescription){
+try{pc.setRemoteDescription(JSON.parse(x.name));msg('Connected see+hear')}catch(e){}}})}
+function placeCall(t){validCaller(function(p){notifyAgent(t);
+active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};currentPin=p.pin11;
+patchPin(p.pin11,{status:'ringing',cellular:num(el('callerCell').value),
+name:t.toUpperCase()+' CALL '+(el('callerName').value||'Caller')+' '+Date.now()},function(){
+startTimer();if(t=='cellular'){location.href='tel:+'+num(agent.cellular);return}
+location.href=DEEP[t];setTimeout(function(){if(document.visibilityState=='visible')location.href=WEB[t]},1500)})})}
+async function setupPC(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video});
+el('localVideo').srcObject=localStream;el('videoBox').style.display='block';
+pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream)});
+pc.ontrack=function(e){el('remoteVideo').srcObject=e.streams[0]}}
+async function waitICE(){await new Promise(function(r){
+if(pc.iceGatheringState=='complete')r();
+else pc.onicegatheringstatechange=function(){if(pc.iceGatheringState=='complete')r()}})}
+async function startVoice(video){validCaller(async function(p){notifyAgent(video?'Video':'Voice');
+currentPin=p.pin11;active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};
+try{await setupPC(video);await pc.setLocalDescription(await pc.createOffer());await waitICE();
+patchPin(p.pin11,{status:'voice-offer',cellular:num(el('callerCell').value),
+name:JSON.stringify(pc.localDescription)},function(){startTimer();msg('Ringing video/voice...')});
+}catch(e){msg('Camera/mic permission needed')}})}
+async function acceptVoice(p){try{await setupPC(true);
+await pc.setRemoteDescription(JSON.parse(p.name));
+await pc.setLocalDescription(await pc.createAnswer());await waitICE();
+patchPin(p.pin11,{status:'voice-answer',name:JSON.stringify(pc.localDescription)});
+msg('Connected see+hear')}catch(e){msg('Camera/mic permission needed')}}
+function toggleMute(){if(localStream)localStream.getAudioTracks().forEach(function(t){t.enabled=!t.enabled})}
+function toggleCam(){if(localStream)localStream.getVideoTracks().forEach(function(t){t.enabled=!t.enabled})}
+function beep(){if(!audio)return;var o=audio.createOscillator(),g=audio.createGain();
+o.frequency.value=950;g.gain.value=1;o.connect(g);g.connect(audio.destination);
+o.start();o.stop(audio.currentTime+.6);if(navigator.vibrate)navigator.vibrate([400,200,400])}
+function startRinging(p){ringing=p;currentPin=p.pin11;
+el('incInfo').textContent=(p.status=='texting'?threadOf(p):p.status=='voice-offer'?'VIDEO/VOICE CALL':p.name)
++'\n'+fmt(p.cellular)+'\n$'+(+p.bal).toFixed(2);
+el('incoming').style.display='block';beep();
+if(window.Notification&&Notification.permission=='granted')new Notification('Incoming Call Bridge');
+try{speechSynthesis.speak(new SpeechSynthesisUtterance('Incoming Call Bridge'))}catch(e){}
+clearInterval(ringInt);ringInt=setInterval(beep,2000)}
+function stopRinging(){clearInterval(ringInt);ringing=null;el('incoming').style.display='none';
+if(navigator.vibrate)navigator.vibrate(0)}
+function acceptStay(){var p=ringing;stopRinging();currentPin=p.pin11;lastSeen=p.pin11+p.name;
+if(p.status=='voice-offer'){acceptVoice(p);active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};startTimer();return}
+if(p.status=='texting'){el('inbox').textContent=threadOf(p);show('agentScreen');return}
+patchPin(p.pin11,{status:'accepted'},function(){
+active={callerPin:p.pin11,max:Math.floor(p.bal/rate())*60};startTimer()})}
+function callbackCellular(){var n=ringing.cellular;acceptStay();setTimeout(function(){location.href='tel:+'+num(n)},400)}
+function callbackWhatsApp(){var n=ringing.cellular;acceptStay();setTimeout(function(){location.href='whatsapp://call?phone='+num(n)},400)}
+function rejectIncoming(){var p=ringing;stopRinging();lastSeen='';patchPin(p.pin11,{status:'active'})}
+function agentEnd(){if(currentPin)patchPin(currentPin,{status:'active'});endCall()}
+function createAgent(){if(me)return saveBrand();
+var d={name:el('agentName').value,rate_per_min:Math.max(.01,+el('agentRate').value||.12)};
+if(el('agentCell').value)d.cellular=num(el('agentCell').value);
+if(agentPin)return patchPin(agentPin,d,loadAgent);
+Object.assign(d,{pin11:mk11(),pin4:mk4(),account_type:'provider',status:'active',bal:0,escrow:0,mins:0});
+req('POST','pins',d,loadAgent)}
+function loadAgent(){var wanted=Q.get('agent');
+req('GET','pins?account_type=eq.provider&select=*',null,function(r){
+if(!r.length)return;
+agent=r.find(function(p){return profile(p).user==wanted})||me||r[r.length-1];
+agentPin=agent.pin11;var pr=profile(agent);
+document.title=pr.brand||'Call Bridge';
+el('brandTitle').textContent='📞 '+(pr.brand||pr.user);
+el('homeHero').innerHTML=salesHTML(pr);
+el('agentInfo').textContent='AGENT '+(pr.brand||pr.user)+' $'+rate()+'/min '+agent.status;
+if(PERSONAL){el('home').style.display='none';el('callerBack').style.display='none';
+el('installBtn').style.display='none';el('foot').style.display='none';
+el('personalHero').style.display='block';
+el('personalHero').innerHTML=salesHTML(pr)+'<p>Personal paid page $'+rate()+'/min</p>';
+el('callerTitle').textContent='Call '+(pr.brand||pr.user);show('callerScreen')}})}
+function adminLogin(){isAdmin=el('au').value=='Admin'&&el('ap').value=='admin'&&el('apin').value=='1958'&&el('aw').value=='Sylvester';
+msg(isAdmin?'ADMIN OPEN':'WRONG');if(isAdmin){el('adminPush').value=adminPushKey();listAccounts()}}
+function adminSaveSales(){if(!isAdmin)return msg('Admin login first');
+getPin(el('targetPin').value.trim(),function(x){if(!x)return msg('Target not found');
+var pr=profile(x);pr.headline=el('adminHeadline').value;pr.pitch=el('adminPitch').value;pr.cta=el('adminCTA').value;
+patchPin(x.pin11,{name:JSON.stringify(pr)},function(){msg('Admin sales saved');loadAgent()})})}
+function listAccounts(){if(!isAdmin)return;
+req('GET','pins?select=*&order=pin11.desc&limit=100',null,function(r){
+el('adminList').textContent=r.map(function(p){return p.account_type+' '+p.pin11+' $'+(+p.bal).toFixed(2)+
+' Escrow $'+(+p.escrow||0).toFixed(2)+' '+p.status+'\n'+p.name}).join('\n\n')})}
+function adminCredit(esc){if(!isAdmin)return;var a=+el('creditAmt').value;
+getPin(el('targetPin').value.trim(),function(x){var d=esc?{escrow:+x.escrow+a}:{bal:+x.bal+a,mins:+x.mins+a/0.01};
+patchPin(x.pin11,d,function(){alertAdmin('Admin added $'+a+' to '+x.pin11);listAccounts()})})}
+function adminStatus(s){if(isAdmin)patchPin(el('targetPin').value.trim(),{status:s},listAccounts)}
+function recoverPass(){if(!isAdmin)return;getPin(el('targetPin').value.trim(),function(x){
+var pr=profile(x);el('adminList').textContent='User '+pr.user+'\nPassword '+pr.pass+
+'\nMaster '+x.pin11+' PAY '+x.pin4+'\n'+x.status})}
+function sellPIN(admin){var amt=+(admin?el('adminDenom').value:el('denom').value);
+var qty=Math.min(100,Math.max(1,+(admin?el('adminQty').value:el('qty').value)||1));
+var rows=[],out='',exp=new Date();exp.setFullYear(exp.getFullYear()+1);
+for(var i=0;i<qty;i++){var p=mk11(),pay=mk4();
+var label='Agent '+(agent?profile(agent).brand:'Francis')+' Serial '+Date.now()+'-'+i+' Exp '+exp.toLocaleDateString();
+rows.push({pin11:p,pin4:pay,name:label,account_type:'customer',status:'active',bal:amt,escrow:0,
+mins:Math.floor(amt/rate()),rate_per_min:rate(),expires_at:exp.toISOString()});
+out+='PIN '+p+' PAY '+pay+' $'+amt+'\n'+label+'\n\n'}
+req('POST','pins',rows,function(){el('genOut').textContent=out;el('adminOut').textContent=out;
+el('callerPin').value=rows[0].pin11;savePin();alertAdmin(qty+' PIN generated')})}
+function book(){var cost=+el('bookMins').value*rate();
+validCaller(function(p){notifyAgent('Booking');if(p.bal<cost)return msg('Need $'+cost);
+patchPin(p.pin11,{bal:p.bal-cost,escrow:+p.escrow+cost,status:'booked',
+cellular:num(el('callerCell').value),name:'BOOKED '+el('bookWhen').value},
+function(){alertAdmin('Booked $'+cost)})})}
+function loadInbox(){req('GET','pins?status=in.(ringing,texting,booked,voice-offer)&select=*',null,function(r){
+el('inbox').textContent=r.length?r.map(function(p){
+return (p.status=='texting'?threadOf(p):p.status=='voice-offer'?'VIDEO CALL':p.name)+'\n'+fmt(p.cellular)}).join('\n\n')
+:'Waiting awake '+new Date().toLocaleTimeString();
+if(r.length){currentPin=r[0].pin11;var key=r[0].pin11+r[0].name;
+if(key!=lastSeen&&!ringing){lastSeen=key;startRinging(r[0])}}})}
+function startTimer(){if(timer)return;seconds=0;el('endBar').style.display='block';
+timer=setInterval(function(){seconds++;var left=active?active.max-(seconds-45):0;
+msg('BILLING '+seconds+'s $'+(Math.max(0,seconds-45)/60*rate()).toFixed(2)+
+(left<60&&left>0?' ⚠ LOW BALANCE '+left+'s':''));
+if(active&&seconds-45>=active.max)endCall()},1000)}
+function endCall(){clearInterval(timer);timer=null;el('endBar').style.display='none';
+el('videoBox').style.display='none';
+if(pc){pc.close();pc=null}if(localStream)localStream.getTracks().forEach(function(t){t.stop()});
+if(!active)return;var cost=Math.max(0,seconds-45)/60*rate(),a=active;active=null;lastSeen='';
+getPin(a.callerPin,function(c){patchPin(a.callerPin,{bal:Math.max(0,c.bal-cost),status:'active'});
+alertAdmin('Ended charged $'+cost.toFixed(2))})}
+restorePin();loadAgent();loadInbox();makeCard();
+if(PERSONAL)show('callerScreen');
+setInterval(loadInbox,2000);setInterval(pollCaller,2000);
+</script></body></html>
