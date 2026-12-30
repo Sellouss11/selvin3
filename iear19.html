@@ -1,0 +1,712 @@
+<!-- GitHub: sellouss11/selvin3 | File: iear17.html -->
+<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>IEAR - Never Be In The Dark</title><meta name="theme-color" content="#000">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;color:#fff;background:#000}
+#app{max-width:430px;margin:auto;min-height:100dvh;padding:10px 12px 168px;
+background:linear-gradient(165deg,#000,#3d0000 55%,#003d1e)}
+.jmFlag{width:100%;height:76px;object-fit:cover;border:3px solid #ffd700;border-radius:18px;display:block;margin-bottom:8px}
+h1{font-size:34px;text-align:center;margin:2px 0;letter-spacing:4px}
+.slogan{text-align:center;background:linear-gradient(90deg,#ffd700,#fff,#00e676);color:#000;font-weight:bold;border-radius:16px;padding:10px;margin:8px 0}
+.sub{text-align:center;color:#ffd700;font-size:13px;font-weight:bold}
+#clock{text-align:center;font-size:26px;font-weight:bold;color:#0f0;background:#000;border:2px solid #0f0;border-radius:14px;padding:6px}
+.card{background:rgba(0,0,0,.9);border:2px solid #ffd700;border-radius:20px;padding:13px;margin-top:10px}
+button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:15px;font-weight:bold;font-size:16px}
+.red{background:#c80010;color:#fff}.gold{background:#ffd700;color:#000}
+.green{background:#00994d;color:#fff}.black{background:#111;color:#fff;border:1.5px solid #fff}
+.blue{background:#229ED9;color:#fff}.wa{background:#25D366;color:#000}.cash{background:#00d632;color:#000}
+input,textarea,select{width:100%;padding:12px;margin-top:8px;border-radius:12px;font-size:16px;border:0}
+input[type=range]{padding:0;height:32px}input[type=checkbox]{width:26px;height:26px;vertical-align:middle}
+.big{font-size:23px;font-weight:bold;line-height:1.3;word-break:break-word}.label{color:#ffd700;font-size:13px;font-weight:bold}
+.row{display:flex;gap:8px}.row button{font-size:14px;padding:12px 4px}.on{outline:3px solid #fff}
+#mic{width:104px;height:104px;border-radius:50%;display:block;margin:10px auto;font-size:44px;background:#c80010;color:#fff;border:5px solid #ffd700}
+#meterWrap{height:18px;background:#222;border-radius:10px;overflow:hidden}#meter{height:100%;width:0;background:#0f0}
+#alertBox{display:none;background:#c80010;border:3px solid #fff;border-radius:16px;padding:12px;margin-top:10px;font-weight:bold}
+#lowBox{display:none;background:#ffd700;color:#000;border-radius:16px;padding:12px;margin-top:10px;font-weight:bold;text-align:center}
+#hearBox{background:#001a0d;border:2px solid #00e676;border-radius:16px;padding:12px;margin-top:10px}
+.screen{display:none}.screen.active{display:block}
+.switchWrap{display:flex;align-items:center;justify-content:space-between;background:#000;border:3px solid #f00;border-radius:20px;padding:13px;margin-top:10px}
+.switch{position:relative;width:96px;height:52px;flex:0 0 96px}.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#333;border-radius:40px;cursor:pointer}
+.slider:before{content:"";position:absolute;width:44px;height:44px;left:4px;top:4px;background:#fff;border-radius:50%}
+.switch input:checked+.slider{background:#c80010}
+.switch input:checked+.slider:before{transform:translateX(44px)}
+#recLight{font-size:21px;font-weight:bold}
+#standby{border:3px solid #00e676;background:#001a0d;border-radius:20px;padding:15px;margin-top:10px;text-align:center}
+#camWrap{position:relative;background:#000;border:3px solid #ffd700;border-radius:18px;overflow:hidden;margin-top:10px}
+#cam{width:100%;display:block;min-height:200px;background:#111}
+#camStamp{position:absolute;left:8px;bottom:8px;background:#000c;color:#0f0;font-weight:bold;padding:6px;border-radius:8px}
+.evidence{background:#111;border:1px solid #ffd700;border-radius:14px;padding:10px;margin-top:10px}
+.evidence img,.evidence video{width:100%;border-radius:10px}
+#footer{position:fixed;left:50%;transform:translateX(-50%);bottom:50px;width:100%;max-width:430px;background:#000;z-index:49;padding:6px;border-top:1px solid #ffd700;text-align:center}
+#footer .share{display:flex;gap:5px}#footer button{margin:0;padding:9px 2px;font-size:12px}
+#credit{font-size:11px;color:#ffd700;margin-top:4px}#credit a{color:#25D366;font-weight:bold}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:flex;background:#000;border-top:2px solid #ffd700;z-index:50}
+#nav button{margin:0;border-radius:0;background:#000;color:#fff;font-size:11px;padding:11px 1px}
+#nav button.on{background:#ffd700;color:#000;outline:0}
+#log,#aiOut,#walletOut,#genOut{white-space:pre-wrap;word-break:break-word;background:#000;color:#0f0;border-radius:12px;padding:10px;max-height:300px;overflow:auto}
+#gate{position:fixed;inset:0;z-index:99;overflow:auto;padding:14px 14px 110px;background:linear-gradient(165deg,#000,#3d0000,#003d1e)}
+#gate .inner{max-width:430px;margin:auto}details{margin-top:10px}summary{font-weight:bold;color:#ffd700}
+audio{width:100%;margin-top:8px}.pill{display:inline-block;background:#000;border:1px solid #ffd700;border-radius:20px;padding:6px 9px;margin:3px}
+#adminPanel{display:none}.flags{text-align:center;font-size:28px;letter-spacing:4px}
+</style></head><body>
+
+<div id="gate"><div class="inner">
+<img class="jmFlag" src="https://flagcdn.com/w640/jm.png" alt="Jamaican Flag">
+<div class="flags">🇯🇲 👂 🇨🇳</div>
+<div style="text-align:center;font-size:56px" onclick="logoTap()">👂</div>
+<h1 onclick="logoTap()">IEAR</h1>
+<div class="slogan">🌟 NEVER BE IN THE DARK 🌟<br>One PIN, one device. Low battery. Works offline as much as possible.</div>
+<div class="card">
+<div class="sub" id="netGate"></div>
+<input id="gatePin" placeholder="Your personal 11-digit PIN" maxlength="11" inputmode="numeric">
+<input id="gateCell" placeholder="Your cellular" inputmode="tel">
+<label class="big"><input type="checkbox" id="lockPin" checked> 🔐 Lock PIN to this device</label>
+<button class="gold" onclick="unlock()">🔓 SAVE + READY STANDBY</button>
+<div id="gateMsg" class="big" style="text-align:center"></div>
+<button class="wa" onclick="buyPin()">🛒 BUY PIN / TOP-UP</button>
+<button class="cash" onclick="payCashAppGate()">💵 CASH APP $Sellous1</button>
+<button class="black" onclick="installHelp()">⬇ INSTALL APP</button>
+<div id="adminPanel">
+<div class="label" style="margin-top:16px">👑 ADMIN / AGENT / RESELLER - BULK PINs</div>
+<input id="genUser" value="Admin"><input id="genPass" type="password" placeholder="Password">
+<input id="genPin4" placeholder="Admin PIN" maxlength="4"><input id="genWord" placeholder="Admin word">
+<select id="genType"><option value="iear">IEAR PIN $0.01/min 12 months</option>
+<option value="iear-monthly">Monthly access, PIN 12 months</option>
+<option value="iear-voucher">Top-up voucher 90 days</option></select>
+<input id="genAmt" type="number" step="0.01" value="5" placeholder="Value each $">
+<input id="genQty" type="number" value="100" min="1" max="1000" placeholder="Quantity up to 1000">
+<input id="buyerCell" placeholder="Buyer cellular (optional)">
+<button class="gold" onclick="generatePins()">🎟 GENERATE BULK PINs</button>
+<button class="green" onclick="downloadPins()">⬇ DOWNLOAD PIN LIST</button>
+<button class="blue" onclick="listIearPins()">📋 LIST PINs</button>
+<button class="gold" onclick="createMaster()">👑 MASTER PIN</button>
+<input id="resetPin" placeholder="Reset device PIN" maxlength="11">
+<button class="red" onclick="resetBinding()">RESET DEVICE BINDING</button>
+<div id="genOut"></div></div>
+</div></div></div>
+
+<div id="app">
+<img class="jmFlag" src="https://flagcdn.com/w640/jm.png" alt="Jamaican Flag">
+<div id="clock">--:--:--</div><div class="flags">🇯🇲 🇨🇳 🇪🇸 🇫🇷 🇩🇪 🌍</div>
+<h1>👂 IEAR</h1>
+<div class="slogan">Never be in the dark when Chinese or any language is spoken.</div>
+<div class="sub" id="pinInfo"></div><div class="sub" id="netInfo"></div><div id="lowBox"></div>
+
+<div id="standby">
+<div class="big" id="standbyText">🟢 READY STANDBY<br>No charge until ACTIVATE</div>
+<button class="red" style="font-size:23px;padding:20px" onclick="activateNow()">⚡ ACTIVATE + RECORD</button>
+<div class="row"><button class="gold" onclick="goWallet()">➕ TOP-UP</button>
+<button class="green" id="batteryBtn" onclick="toggleBattery()">🔋 BATTERY SAVER ON</button></div>
+<button class="black" onclick="forgetPin()">🔓 FORGET PIN</button></div>
+
+<div id="hearBox">
+<div class="label">🎙 HEARING</div>
+<div class="big" id="hearStatus">Standby uses almost no battery.</div>
+<div id="meterWrap"><div id="meter"></div></div>
+<div class="row"><button class="green" onclick="testMic()">🎙 TEST MIC</button>
+<button class="blue" onclick="testSpeaker()">🔊 SPEAKER</button></div>
+<audio id="testPlayer" controls style="display:none"></audio>
+<div class="label">LIVE HEARD</div><div class="big" id="liveHeard">—</div>
+<div class="sub" id="recError"></div></div>
+
+<div class="switchWrap">
+<div><div id="recLight">⚪ RECORDING OFF</div><div class="label">Up to 10 minutes</div></div>
+<label class="switch"><input type="checkbox" id="recSwitch" onchange="recSwitchChanged()">
+<span class="slider"></span></label></div>
+<div class="row">
+<button class="red" onclick="saveRecording(600)">💾 SAVE 10 MIN</button>
+<button class="gold" onclick="saveRecording(60)">💾 SAVE 1 MIN</button>
+<button class="black" onclick="deleteBuffer()">🗑 DELETE</button></div>
+
+<div class="card">
+<div class="label">📷 CAMERA - OFF SAVES BATTERY</div>
+<div id="camWrap"><video id="cam" autoplay playsinline muted></video><div id="camStamp"></div></div>
+<canvas id="camCanvas" style="display:none"></canvas>
+<div class="row"><button class="green" onclick="startCamera()">📷 ON</button>
+<button class="gold" onclick="flipCamera()">🔄 FLIP</button>
+<button class="black" onclick="stopCamera()">⏹ OFF</button></div>
+<div class="row"><button class="blue" onclick="capturePhoto()">📸 PHOTO</button>
+<button class="red" id="vidBtn" onclick="toggleVideo()">🎥 VIDEO</button></div>
+<div class="sub" id="camMsg"></div></div>
+
+<div class="card" style="text-align:center">
+<span class="pill" id="sessPill">⏸ STANDBY</span><span class="pill" id="timerPill">00:00</span>
+<span class="pill" id="costPill">$0.00</span><span class="pill" id="micPill">🎙</span>
+<div class="row"><button class="gold" onclick="pauseListen()">⏸ PAUSE</button>
+<button class="green" onclick="resumeListen()">▶ RESUME</button></div>
+<button class="red" onclick="endCall()">⏹ STOP - STANDBY</button>
+<div class="label" style="text-align:left">GAIN <span id="gainVal">3x</span></div>
+<input type="range" id="gain" min="1" max="10" step="0.5" value="3" oninput="setGain()">
+<div class="row"><button id="farBtn" class="gold" onclick="toggleFar()">📡 FAR OFF</button>
+<button class="gold" id="autoBtn" onclick="toggleAuto()">AUTO ON</button></div></div>
+
+<section id="s-listen" class="screen active">
+<div class="card"><div class="row">
+<button id="btnZh" class="red on" onclick="setDir('in')">🌐 Them→Me</button>
+<button id="btnEn" class="green" onclick="setDir('out')">Me→Them</button></div>
+<select id="langSel" onchange="langChanged()">
+<option value="auto-all">🤖 AUTO All</option>
+<option value="en-JM">🇯🇲 Patois / English</option>
+<option value="auto-zh">🤖 AUTO Chinese</option>
+<option value="zh-CN">普通话 Mandarin</option>
+<option value="yue-Hant-HK">粵語 Cantonese</option>
+<option value="zh-TW">國語 Taiwan</option>
+<option value="wuu-Hans-CN">吴语 Wu</option>
+<option value="nan-Hant-TW">閩南語 Hokkien</option>
+<option value="hak-Hant-TW">客家話 Hakka</option>
+<option value="en-US">English</option><option value="es-ES">Spanish</option>
+<option value="fr-FR">French</option><option value="de-DE">German</option>
+<option value="pt-BR">Portuguese</option><option value="it-IT">Italian</option>
+<option value="ru-RU">Russian</option><option value="ar-SA">Arabic</option>
+<option value="hi-IN">Hindi</option><option value="ja-JP">Japanese</option>
+<option value="ko-KR">Korean</option><option value="vi-VN">Vietnamese</option></select>
+<select id="outLang"><option value="en-US">Proper English</option>
+<option value="zh-CN">中文 Mandarin</option><option value="yue-Hant-HK">粵語 Cantonese</option>
+<option value="es-ES">Spanish</option><option value="fr-FR">French</option>
+<option value="de-DE">German</option><option value="pt-BR">Portuguese</option>
+<option value="it-IT">Italian</option><option value="ru-RU">Russian</option>
+<option value="ar-SA">Arabic</option><option value="hi-IN">Hindi</option>
+<option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option>
+<option value="en-JM">Jamaican English</option></select>
+<button id="mic" onclick="activateNow()">👂</button><div class="sub" id="micText">TAP = ACTIVATE</div></div>
+<div id="alertBox"></div>
+<div class="card"><div class="label">ORIGINAL <span id="detected"></span></div>
+<div class="big" id="original">Ready…</div>
+<textarea id="manual" rows="2" placeholder="Type any language - offline dictionary works"></textarea>
+<button class="gold" onclick="translateText(el('manual').value)">TRANSLATE + SPEAK</button></div>
+<div class="card"><div class="label">ENGLISH</div><div class="big" id="english">—</div>
+<div class="label">PATOIS</div><div class="big" id="patois">—</div>
+<div class="label">中文</div><div class="big" id="chinese">—</div>
+<div class="label">🔊 CHOSEN</div><div class="big" id="chosen">—</div>
+<div class="row"><button class="green" onclick="speakAll()">🔊 SPEAK</button>
+<button class="blue" onclick="replayChinese()">🔁 REPLAY</button></div>
+<button class="black" onclick="goMain()">🏠 MAIN</button></div></section>
+
+<section id="s-ai" class="screen"><div class="card">
+<div class="label">🤖 IEAR AI - OFFLINE DICTIONARY</div>
+<input id="aiQ" placeholder="What is dog in Chinese?">
+<button class="gold" onclick="askAI(el('aiQ').value)">🤖 ASK + SPEAK</button>
+<button class="red" onclick="listenAI()">🎙 ASK BY VOICE</button>
+<div id="aiOut"></div><button class="black" onclick="goMain()">🏠 MAIN</button></div></section>
+
+<section id="s-wallet" class="screen"><div class="card">
+<div class="label">🔐 MY PIN - THIS DEVICE</div><div class="big" id="myPinShow">—</div>
+<div class="sub" id="deviceShow"></div>
+<input id="balPin" placeholder="11-digit PIN" maxlength="11">
+<button class="gold" onclick="checkBalance()">💳 BALANCE</button>
+<div class="label" style="margin-top:16px">➕ TOP-UP VOUCHER</div>
+<input id="voucherPin" placeholder="Voucher PIN" maxlength="11">
+<input id="voucherPay" placeholder="Voucher PAY" maxlength="4">
+<button class="green" onclick="redeemVoucher()">🎟 TOP-UP</button>
+<div class="label" style="margin-top:16px">➕ TOP-UP ANOTHER PIN</div>
+<input id="fromPin" placeholder="From PIN" maxlength="11">
+<input id="fromPay" placeholder="From PAY" maxlength="4">
+<input id="toPin" placeholder="To my PIN" maxlength="11">
+<input id="transferAmt" type="number" step="0.01" placeholder="Amount">
+<button class="green" onclick="transfer()">💸 TOP-UP</button>
+<div class="label" style="margin-top:16px">➕ CASH APP</div>
+<input id="cashTag" value="$Sellous1" readonly>
+<input id="cashAmt" type="number" step="0.01" value="5">
+<button class="cash" onclick="payCashApp()">💵 PAY $Sellous1</button>
+<button class="wa" onclick="cashAppConfirm()">📲 CONFIRMATION</button>
+<div class="label" style="margin-top:16px">🔁 CHANGE PIN</div>
+<input id="changePay" placeholder="Current PAY" maxlength="4">
+<input id="newPin" placeholder="New PIN blank auto" maxlength="11">
+<input id="newPay" placeholder="New PAY blank auto" maxlength="4">
+<button class="gold" onclick="changeMyPin()">🔁 CHANGE PIN</button>
+<button class="wa" onclick="buyPin()">🛒 BUY TOP-UP</button>
+<div id="walletOut"></div>
+<button class="black" onclick="goMain()">🏠 MAIN</button></div></section>
+
+<section id="s-shop" class="screen"><div class="card">
+<div class="label">🛒 SHOP PHRASES - OFFLINE</div><div id="phrases"></div>
+<button class="black" onclick="goMain()">🏠 MAIN</button></div>
+<div class="card"><details><summary>🚨 SLUR LIST - OFFLINE</summary><div id="wordList"></div></details></div></section>
+
+<section id="s-log" class="screen"><div class="card">
+<div class="label">📜 EVIDENCE</div><div id="evidenceList"></div>
+<button class="black" onclick="deleteAllEvidence()">🗑 DELETE ALL</button>
+<div id="log"></div>
+<button class="red" onclick="sos()">🆘 SOS</button><button class="wa" onclick="shareWhats()">📲 WHATSAPP</button>
+<button class="black" onclick="copyLog()">COPY LOG</button>
+<button class="black" onclick="goMain()">🏠 MAIN</button>
+<button class="red" onclick="forgetPin()">🔓 FORGET PIN</button></div></section>
+</div>
+
+<div id="footer"><div class="share">
+<button class="wa" onclick="shareApp('whatsapp')">WhatsApp</button>
+<button class="black" onclick="shareApp('tiktok')">TikTok</button>
+<button class="blue" onclick="shareApp('telegram')">Telegram</button>
+<button class="gold" onclick="shareApp('snapchat')">Snapchat</button>
+<button class="green" onclick="downloadLink()">⬇ Link</button></div>
+<div id="credit">App made using AI by Concerned Jamaican •
+<a href="https://wa.me/18768845561?text=IEAR">WhatsApp Concerned Jamaican</a></div></div>
+
+<nav id="nav">
+<button class="on" onclick="tab('listen',this)">🏠<br>Main</button>
+<button onclick="tab('ai',this)">🤖<br>AI</button>
+<button onclick="tab('wallet',this)">💳<br>Top-Up</button>
+<button onclick="tab('shop',this)">🛒<br>Shop</button>
+<button onclick="tab('log',this)">📜<br>Evidence</button></nav>
+
+<script>
+function el(i){return document.getElementById(i)}
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var APP_URL=location.href.split('?')[0].split('#')[0],Q=new URLSearchParams(location.search);
+var MASTER_PIN='19544168458',MASTER_BAL=5000000,taps=0,MAX_REC_SEC=600,CASHAPP_TAG='$Sellous1';
+var batterySaver=true,lastPinsText='';
+function deviceId(){var id='';
+try{id=localStorage.getItem('iear_device_id')||'';
+if(!id){id='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+localStorage.setItem('iear_device_id',id)}}catch(e){id='D1'}return id}
+var DEVICE_ID=deviceId();
+function logoTap(){taps++;if(taps>=5){el('adminPanel').style.display='block';taps=0}}
+if(Q.get('admin')=='1')el('adminPanel').style.display='block';
+var dir='in',rec=null,listening=false,paused=false,mediaRec=null,ringChunks=[],recordingOn=false;
+var evidence=[],camStream=null,camFacing='environment',vidRec=null,vidChunks=[],vidTimer=null,drawTimer=null;
+var last={orig:'',en:'',pat:'',zh:'',chosen:'',lang:'zh-CN',langName:'Mandarin'};
+var myPin=null,myCell='',sessionOn=false,autoListen=true,farMode=false,sec=0,charged=0,autoIdx=0;
+var micStream=null,boostedStream=null,audioCtx=null,analyser=null,gainNode=null,deferred=null,meterTimer=null;
+var LANGNAME={'zh-CN':'Mandarin','zh-TW':'Mandarin Taiwan','yue-Hant-HK':'Cantonese',
+'wuu-Hans-CN':'Wu','nan-Hant-TW':'Hokkien','hak-Hant-TW':'Hakka','en-US':'English','en-JM':'Patois',
+'es-ES':'Spanish','fr-FR':'French','de-DE':'German','pt-BR':'Portuguese','it-IT':'Italian',
+'ru-RU':'Russian','ar-SA':'Arabic','hi-IN':'Hindi','ja-JP':'Japanese','ko-KR':'Korean','vi-VN':'Vietnamese'};
+var LANGWORDS={'chinese':'zh-CN','mandarin':'zh-CN','mandrin':'zh-CN','cantonese':'yue-Hant-HK',
+'spanish':'es-ES','french':'fr-FR','german':'de-DE','english':'en-US','patois':'en-JM',
+'portuguese':'pt-BR','italian':'it-IT','russian':'ru-RU','arabic':'ar-SA','hindi':'hi-IN',
+'japanese':'ja-JP','korean':'ko-KR','vietnamese':'vi-VN'};
+var DICT={'dog':{'zh-CN':'狗 gǒu','es-ES':'perro','fr-FR':'chien','de-DE':'Hund'},
+'cat':{'zh-CN':'猫 māo','es-ES':'gato','fr-FR':'chat'},
+'thank you':{'zh-CN':'谢谢 xièxie','es-ES':'gracias','fr-FR':'merci','de-DE':'danke'},
+'hello':{'zh-CN':'你好 nǐ hǎo','es-ES':'hola','fr-FR':'bonjour'},
+'money':{'zh-CN':'钱 qián'},'refund':{'zh-CN':'退款 tuìkuǎn'},
+'jamaica':{'zh-CN':'牙买加 Yámǎijiā'},'china':{'zh-CN':'中国 Zhōngguó'},
+'black':{'zh-CN':'黑 hēi'},'ugly':{'zh-CN':'丑 chǒu'},'stupid':{'zh-CN':'傻 shǎ'},
+'monkey':{'zh-CN':'猴子 hóuzi'},'friend':{'zh-CN':'朋友 péngyou'},
+'water':{'zh-CN':'水 shuǐ'},'food':{'zh-CN':'食物 shíwù'},'shop':{'zh-CN':'商店 shāngdiàn'},
+'how much':{'zh-CN':'多少钱 duōshao qián'},'help':{'zh-CN':'帮助 bāngzhù'},
+'police':{'zh-CN':'警察 jǐngchá'},'stop':{'zh-CN':'停 tíng'}};
+var OFFLINE_ZH={'狗':'dog','猫':'cat','谢谢':'thank you','你好':'hello','钱':'money',
+'退款':'refund','牙买加':'Jamaica','中国':'China','黑':'black','丑':'ugly','傻':'stupid',
+'猴子':'monkey','朋友':'friend','水':'water','商店':'shop','多少钱':'how much money',
+'黑鬼':'nigger slur','滚':'get out','垃圾':'trash','小偷':'thief','闭嘴':'shut up'};
+var KB=[['what is iear','IEAR means I EAR. Never be in the dark.'],
+['who made','App made using AI by Concerned Jamaican.'],
+['how much','1 cent per minute after ACTIVATE.'],
+['capital of jamaica','Kingston.'],['capital of china','Beijing.']];
+var ZH_CANDS=['zh-CN','yue-Hant-HK','zh-TW','wuu-Hans-CN','nan-Hant-TW','hak-Hant-TW'];
+function stamp(){return new Date().toLocaleString()}
+function netText(){var t=navigator.onLine?'🌐 Online':'📴 Offline mode';
+el('netInfo').textContent=t;el('netGate').textContent=t}
+window.addEventListener('online',function(){netText();syncOffline()});
+window.addEventListener('offline',netText);
+setInterval(function(){el('clock').textContent=new Date().toLocaleTimeString();
+el('camStamp').textContent='IEAR '+stamp()},batterySaver?2000:1000);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
+function num(n){var d=String(n||'').replace(/[^0-9]/g,'');if(d.startsWith('00'))d=d.slice(2);
+if(d.length==10&&d.startsWith('876'))d='1'+d;if(d.length==7)d='1876'+d;return d}
+function goMain(){tab('listen',document.querySelector('#nav button'))}
+function goWallet(){tab('wallet',document.querySelectorAll('#nav button')[2])}
+function shareApp(t){var text=encodeURIComponent('👂 IEAR '+APP_URL);
+if(t=='whatsapp')location.href='whatsapp://send?text='+text;
+else if(t=='telegram')location.href='tg://msg?text='+text;
+else if(t=='tiktok')location.href='tiktok://';else if(t=='snapchat')location.href='snapchat://'}
+function downloadLink(){var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['IEAR\n'+APP_URL],{type:'text/plain'}));
+a.download='IEAR-link.txt';a.click()}
+function installHelp(){deferred?deferred.prompt():alert('Chrome ⋮ > Add to Home screen. Open once online to cache.')}
+function tab(n,b){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+el('s-'+n).classList.add('active');document.querySelectorAll('#nav button').forEach(function(x){x.classList.remove('on')});
+if(b)b.classList.add('on');if(n=='log')renderEvidence()}
+function candidates(){var v=el('langSel').value;
+return v=='auto-zh'?ZH_CANDS:v=='auto-all'?['en-JM','zh-CN','yue-Hant-HK','es-ES','fr-FR','de-DE']:[v]}
+function currentLang(){var c=candidates();return c[autoIdx%c.length]}
+function langChanged(){autoIdx=0;if(listening&&rec)rec.stop()}
+function detectTyped(t){if(/[\u4e00-\u9fff]/.test(t))return'zh-CN';
+if(/[\u3040-\u30ff]/.test(t))return'ja-JP';if(/[\uac00-\ud7af]/.test(t))return'ko-KR';
+if(/[\u0600-\u06ff]/.test(t))return'ar-SA';if(/[\u0900-\u097f]/.test(t))return'hi-IN';
+return el('langSel').value.startsWith('auto')?'en-JM':currentLang()}
+function srcCode(l){return['yue','wuu','nan','hak'].includes(l.split('-')[0])?'zh-CN':l}
+var BAD=[['黑鬼','nigger slur','Nigger slur'],['nigger','nigger slur','Nigger slur'],
+['nigga','nigga slur','Racial slur'],['黑人','Black racial','Black watch tone'],
+['negro','Black Spanish slur','Black slur'],['猴子','monkey insult','Monkey'],
+['monkey','monkey insult','Monkey'],['丑','ugly','Ugly'],['ugly','ugly','Ugly'],
+['傻瓜','stupid fool','Stupid'],['stupid','stupid','Stupid'],['白痴','idiot','Idiot'],
+['奴隶','slave','Slave'],['穷鬼','poor devil','Poor'],['没钱','no money','Nuh money'],
+['滚','get out','Gweh'],['垃圾','trash person','Rubbish'],['贱人','bitch','Bitch'],
+['操你妈','fuck your mother','Curse yu madda'],['他妈的','damn fucking','Cursing'],
+['小偷','thief','Tief'],['懒鬼','lazy devil','Lazy'],['闭嘴','shut up','Shut yu mouth'],
+['去死','go die','Go dead'],['狗','dog insult','Dog'],['猪','pig insult','Pig'],
+['废物','useless','Useless'],['不退','no refund','No refund'],
+['你们牙买加人','you Jamaicans','Unu Jamaican dem'],['脏','dirty','Dirty'],['臭','stinking','Stink']];
+var PHRASES=[['我要退货，这个是坏的。','Return defective'],['我要退款。','Refund'],
+['我要换一个新的。','Exchange new'],['请不要用中文骂我，我听得懂。','Do not curse me'],
+['请说英语。','Speak English'],['你刚才说什么？请重复。','What did you just say?'],
+['我要见经理。','Manager'],['我要投诉。','Complaint'],['请尊重牙买加员工和顾客。','Respect Jamaicans']];
+el('wordList').innerHTML=BAD.map(function(w,i){return '<button class="black" onclick="showWord('+i+')">'+w[0]+' — '+w[1]+'</button>'}).join('');
+el('phrases').innerHTML=PHRASES.map(function(p,i){return '<button class="gold" onclick="sayPhrase('+i+')">'+p[0]+'<br>'+p[1]+'</button>'}).join('');
+function sayPhrase(i){var p=PHRASES[i];last={orig:p[1],en:p[1],pat:toPatois(p[1]),zh:p[0],chosen:p[0],lang:'en-US'};
+el('original').textContent=p[1];el('english').textContent=p[1];
+el('chinese').textContent=p[0];el('chosen').textContent=p[0];speak(p[0],'zh-CN')}
+function req(m,path,body,ok,fail){if(!navigator.onLine){if(fail)fail();return}
+var x=new XMLHttpRequest();x.open(m,U+'/rest/v1/'+path,true);x.timeout=12000;
+x.setRequestHeader('apikey',K);x.setRequestHeader('Authorization','Bearer '+K);
+x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=representation');
+x.onerror=x.ontimeout=function(){if(fail)fail();else el('gateMsg').textContent='Connection problem'};
+x.onreadystatechange=function(){if(x.readyState==4&&x.status>=200&&x.status<300){
+var d=[];try{d=JSON.parse(x.responseText)}catch(e){}ok(d)}
+else if(x.readyState==4){if(fail)fail();else el('gateMsg').textContent='Error '+x.status}};
+x.send(body?JSON.stringify(body):null)}
+function getPin(p,ok,fail){req('GET','pins?pin11=eq.'+p+'&select=*',null,function(r){ok(r[0]||null)},fail)}
+function patchPin(p,d,ok){req('PATCH','pins?pin11=eq.'+p,d,ok||function(){},function(){
+try{localStorage.setItem('iear_pending_patch',JSON.stringify({pin:p,data:d}))}catch(e){}})}
+function syncOffline(){try{var s=localStorage.getItem('iear_pending_patch');if(!s)return;
+var o=JSON.parse(s);req('PATCH','pins?pin11=eq.'+o.pin,o.data,function(){
+localStorage.removeItem('iear_pending_patch')})}catch(e){}}
+function cachePin(){try{localStorage.setItem('iear_cached_pin',JSON.stringify(myPin));
+localStorage.setItem('iear_cached_cell',myCell)}catch(e){}}
+function cachedPin(){try{return JSON.parse(localStorage.getItem('iear_cached_pin')||'null')}catch(e){return null}}
+function mk11(){var p='1';for(var i=0;i<10;i++)p+=Math.floor(Math.random()*10);return p}
+function mk4(){return String(Math.floor(1000+Math.random()*9000))}
+function expired(p){return p.expires_at&&new Date(p.expires_at)<new Date()}
+function addMonths(m){var d=new Date();d.setMonth(d.getMonth()+m);return d}
+function isIear(p){return p&&['iear','iear-monthly'].includes(p.account_type)}
+function isVoucher(p){return p&&p.account_type=='iear-voucher'}
+function boundVal(p,k){var m=String(p.name||'').match(new RegExp(k+'=([^ ]+)'));return m?m[1]:''}
+function monthlyUntil(p){return +boundVal(p,'accessUntil')||0}
+function isMonthlyActive(p){return p.account_type=='iear-monthly'&&monthlyUntil(p)>Date.now()}
+function profile(p){try{return JSON.parse(p.name)}catch(e){return{user:p.name}}}
+function checkDeviceCell(x,cell){var bc=boundVal(x,'boundCell'),bd=boundVal(x,'boundDevice');
+if(bd&&bd!=DEVICE_ID)return '⛔ PIN locked to another device.';
+if(bc&&bc!=cell)return '⛔ PIN tied to another cellular.';return ''}
+function bindName(x,cell){var n=String(x.name||'IEAR PIN');
+if(!boundVal(x,'boundCell'))n+=' boundCell='+cell;
+if(!boundVal(x,'boundDevice'))n+=' boundDevice='+DEVICE_ID;return n}
+function masterRow(cell){return{pin11:MASTER_PIN,pin4:'1958',
+name:'IEAR MASTER boundCell='+cell+' boundDevice='+DEVICE_ID,
+account_type:'iear',status:'active',bal:MASTER_BAL,escrow:0,mins:500000000,rate_per_min:0.01,
+cellular:cell,expires_at:addMonths(12).toISOString()}}
+function ensureMaster(cell,ok){getPin(MASTER_PIN,function(x){
+if(!x)return req('POST','pins',masterRow(cell),function(r){ok(r[0]||masterRow(cell))});
+var err=checkDeviceCell(x,cell);if(err)return el('gateMsg').textContent=err;
+var d={status:'active',name:bindName(x,cell),cellular:cell,expires_at:addMonths(12).toISOString()};
+if(x.bal<MASTER_BAL)d.bal=MASTER_BAL;
+patchPin(MASTER_PIN,d,function(r){ok(r[0]||Object.assign(x,d))})},
+function(){var c=cachedPin();if(c&&c.pin11==MASTER_PIN)ok(c)})}
+function createMaster(){authGenerator(function(a){if(!a.admin)return;
+ensureMaster(num(el('buyerCell').value),function(p){el('genOut').textContent='👑 '+p.pin11})})}
+function authGenerator(ok){var u=el('genUser').value.trim(),pw=el('genPass').value;
+if(u=='Admin'&&pw=='admin'&&el('genPin4').value=='1958'&&el('genWord').value=='Sylvester')
+return ok({admin:true,user:'Admin'});
+req('GET','pins?account_type=eq.provider&select=*',null,function(r){
+var agent=r.find(function(p){var pr=profile(p);return pr.user==u&&pr.pass==pw});
+if(!agent)return el('genOut').textContent='Login wrong';ok({admin:false,user:u,agent:agent})})}
+function generatePins(){authGenerator(function(auth){
+var type=el('genType').value,amt=Math.max(0.01,+el('genAmt').value||0),
+qty=Math.min(1000,Math.max(1,+el('genQty').value||1)),total=amt*qty,cell=num(el('buyerCell').value);
+if(!auth.admin&&auth.agent.bal<total)return el('genOut').textContent='Agent balance low $'+total;
+var rows=[];lastPinsText='IEAR PINs '+stamp()+'\nValue $'+amt+' each\n\n';
+for(var i=0;i<qty;i++){var p=mk11(),pay=mk4(),exp,bal,mins,label;
+if(type=='iear-voucher'){exp=new Date(Date.now()+90*24*3600*1000);bal=amt;mins=Math.floor(amt/0.01);
+label='IEAR VOUCHER $'+amt+' 90 days'}
+else if(type=='iear-monthly'){exp=addMonths(12);bal=432;mins=43200;
+label='IEAR MONTHLY $'+amt+' accessUntil='+(Date.now()+30*24*3600*1000)}
+else{exp=addMonths(12);bal=amt;mins=Math.floor(amt/0.01);
+label='IEAR PIN $'+amt+' '+mins+' min 12 months'}
+label+=' resale=yes by '+auth.user;
+rows.push({pin11:p,pin4:pay,name:label,account_type:type,status:'active',bal:bal,escrow:0,
+mins:mins,rate_per_min:0.01,cellular:cell||null,expires_at:exp.toISOString()});
+lastPinsText+=p+' PAY '+pay+' $'+amt+'\n'}
+function insertBatch(i){if(i>=rows.length){
+el('genOut').textContent='✅ Generated '+qty+' PINs\n\n'+lastPinsText;return}
+el('genOut').textContent='Generating '+Math.min(i+100,qty)+' / '+qty+'…';
+req('POST','pins',rows.slice(i,i+100),function(){insertBatch(i+100)})}
+auth.admin?insertBatch(0):patchPin(auth.agent.pin11,{bal:auth.agent.bal-total},function(){insertBatch(0)})})}
+function downloadPins(){if(!lastPinsText)return alert('Generate PINs first');
+var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([lastPinsText],{type:'text/plain'}));
+a.download='iear-pins-'+Date.now()+'.txt';a.click()}
+function resetBinding(){authGenerator(function(a){if(!a.admin)return;
+getPin(el('resetPin').value.trim(),function(p){if(!isIear(p))return;
+var n=String(p.name||'').replace(/ boundCell=[^ ]+/g,'').replace(/ boundDevice=[^ ]+/g,'');
+patchPin(p.pin11,{name:n,cellular:null},function(){el('genOut').textContent='✅ Reset '+p.pin11})})})}
+function listIearPins(){authGenerator(function(){
+req('GET','pins?account_type=in.(iear,iear-monthly,iear-voucher)&select=*&limit=1000',null,function(r){
+lastPinsText=r.map(function(p){return p.pin11+' PAY '+p.pin4+' $'+p.bal}).join('\n');
+el('genOut').textContent=lastPinsText})})}
+function minsLeft(){return myPin?(isMonthlyActive(myPin)?43200:Math.floor(myPin.bal/0.01)):0}
+function hasCredit(){return myPin&&(isMonthlyActive(myPin)||myPin.bal>=0.01)}
+function pinText(){el('pinInfo').textContent=myPin?myPin.pin11+' • '+minsLeft().toLocaleString()+' min':'';
+if(myPin){el('balPin').value=myPin.pin11;el('toPin').value=myPin.pin11;
+el('myPinShow').textContent=myPin.pin11+' PAY '+myPin.pin4;
+el('deviceShow').textContent='Device '+DEVICE_ID;cachePin()}
+if(myPin&&!hasCredit()){el('lowBox').style.display='block';
+el('lowBox').innerHTML='⛔ MINUTES FINISHED<br><button class="red" onclick="goWallet()">➕ TOP-UP</button>'}
+else if(myPin&&minsLeft()<100){el('lowBox').style.display='block';
+el('lowBox').innerHTML='⚠ LOW '+minsLeft()+' min'}
+else el('lowBox').style.display='none'}
+function lockInside(p,cell){try{localStorage.setItem('iear_locked_pin',p);
+localStorage.setItem('iear_locked_cell',cell)}catch(e){}}
+function enterStandby(pin,cell){myPin=pin;myCell=cell||myCell;el('gate').style.display='none';pinText();
+sessionOn=false;recordingOn=false;el('recSwitch').checked=false;
+el('standbyText').innerHTML=hasCredit()?'🟢 READY STANDBY<br>Low battery • No charge until ACTIVATE':
+'⛔ MINUTES FINISHED';if(!hasCredit())goWallet()}
+function forgetPin(){try{localStorage.removeItem('iear_locked_pin');
+localStorage.removeItem('iear_locked_cell');localStorage.removeItem('iear_cached_pin')}catch(e){}
+endCall();stopCamera();myPin=null;el('gate').style.display='block'}
+function unlock(){var p=el('gatePin').value.trim(),cell=num(el('gateCell').value);
+if(p.length!=11||cell.length<7)return el('gateMsg').textContent='PIN + cellular required';
+function save(pin){if(el('lockPin').checked)lockInside(p,cell);enterStandby(pin,cell)}
+function offlineUse(){var c=cachedPin();
+if(c&&c.pin11==p&&boundVal(c,'boundDevice')==DEVICE_ID){save(c);
+el('hearStatus').textContent='📴 Offline PIN accepted from this device.'}
+else el('gateMsg').textContent='Offline: PIN must first be locked online on this device.'}
+if(!navigator.onLine)return offlineUse();
+if(p==MASTER_PIN)return ensureMaster(cell,save);
+getPin(p,function(x){
+if(!x||!isIear(x))return el('gateMsg').textContent='Invalid PIN';
+if(expired(x))return el('gateMsg').textContent='Expired';
+if(x.status!='active')return el('gateMsg').textContent=x.status;
+var err=checkDeviceCell(x,cell);if(err)return el('gateMsg').textContent=err;
+patchPin(p,{name:bindName(x,cell),cellular:cell,status:'active'},function(r){save(r[0]||x)})},
+offlineUse)}
+function restoreLocked(){el('cashTag').value=CASHAPP_TAG;netText();var p='',cell='';
+try{p=localStorage.getItem('iear_locked_pin')||'';cell=localStorage.getItem('iear_locked_cell')||''}catch(e){}
+if(p.length!=11)return;el('gatePin').value=p;el('gateCell').value=cell;unlock()}
+function toggleBattery(){batterySaver=!batterySaver;
+el('batteryBtn').textContent=batterySaver?'🔋 BATTERY SAVER ON':'⚡ FULL POWER';
+if(batterySaver){stopCamera();el('gain').value=3;setGain()}
+el('hearStatus').textContent=batterySaver?'🔋 Saver: camera off, slow meter, no fullscreen.':
+'⚡ Full power mode.'}
+function changeMyPin(){if(!myPin||myPin.pin11==MASTER_PIN)return;
+if(String(myPin.pin4)!=el('changePay').value.trim())return el('walletOut').textContent='PAY wrong';
+var np=el('newPin').value.trim()||mk11(),npay=el('newPay').value.trim()||mk4();
+getPin(np,function(ex){if(ex)return el('walletOut').textContent='PIN exists';
+var name='IEAR PIN boundCell='+myCell+' boundDevice='+DEVICE_ID;
+var row={pin11:np,pin4:npay,name:name,account_type:myPin.account_type,status:'active',
+bal:myPin.bal,escrow:0,mins:Math.floor(myPin.bal/0.01),rate_per_min:0.01,
+cellular:myCell,expires_at:addMonths(12).toISOString()};
+req('POST','pins',row,function(r){patchPin(myPin.pin11,{bal:0,status:'changed'},function(){
+myPin=r[0]||row;lockInside(np,myCell);pinText();
+el('walletOut').textContent='✅ New PIN '+np+' PAY '+npay})})})})}
+function payCashApp(){location.href='https://cash.app/$Sellous1/'+Math.max(1,+el('cashAmt').value||0)}
+function payCashAppGate(){location.href='https://cash.app/$Sellous1/5'}
+function cashAppConfirm(){location.href='https://wa.me/18768845561?text='+encodeURIComponent(
+'IEAR Cash App top-up $'+el('cashAmt').value+' PIN '+(myPin?myPin.pin11:''))}
+function setGain(){el('gainVal').textContent=el('gain').value+'x';
+if(gainNode)gainNode.gain.value=+el('gain').value}
+function toggleFar(){farMode=!farMode;el('farBtn').textContent=farMode?'📡 FAR ON':'📡 FAR OFF';
+el('gain').value=farMode?8:3;setGain()}
+async function activateMic(){try{if(micStream)return true;
+micStream=await navigator.mediaDevices.getUserMedia({audio:{
+echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+el('micPill').textContent='🎙 ON';
+audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();
+var src=audioCtx.createMediaStreamSource(micStream);
+gainNode=audioCtx.createGain();gainNode.gain.value=+el('gain').value;
+analyser=audioCtx.createAnalyser();analyser.fftSize=256;
+var dest=audioCtx.createMediaStreamDestination();
+src.connect(gainNode);gainNode.connect(analyser);gainNode.connect(dest);boostedStream=dest.stream;
+var data=new Uint8Array(analyser.frequencyBinCount);
+meterTimer=setInterval(function(){if(!analyser)return;
+analyser.getByteTimeDomainData(data);var peak=0;
+for(var i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]-128));
+el('meter').style.width=Math.min(100,peak*2.2)+'%'},batterySaver?250:80);
+return true}catch(e){el('hearStatus').textContent='⛔ Mic blocked in Chrome settings.';
+el('recError').textContent=e.message;return false}}
+function endMic(){clearInterval(meterTimer);
+if(micStream)micStream.getTracks().forEach(function(t){t.stop()});
+micStream=null;boostedStream=null;analyser=null;el('meter').style.width='0'}
+async function testMic(){var ok=await activateMic();if(!ok)return;
+el('hearStatus').textContent='🔴 TEST 5 SEC - SPEAK';
+var chunks=[],mr=new MediaRecorder(boostedStream);
+mr.ondataavailable=function(e){chunks.push(e.data)};
+mr.onstop=function(){var blob=new Blob(chunks,{type:'audio/webm'});
+el('testPlayer').src=URL.createObjectURL(blob);el('testPlayer').style.display='block';
+el('testPlayer').play();addEvidence('audio',blob,'webm');
+if(!sessionOn)endMic()};
+mr.start();setTimeout(function(){mr.stop()},5000)}
+function addEvidence(type,blob,ext){var item={id:Date.now()+Math.random(),type:type,
+url:URL.createObjectURL(blob),time:stamp(),name:'iear-'+type+'-'+Date.now()+'.'+ext};
+evidence.unshift(item);renderEvidence();log('💾 '+type)}
+function renderEvidence(){el('evidenceList').innerHTML=evidence.length?evidence.map(function(e){
+var media=e.type=='photo'?'<img src="'+e.url+'">':
+e.type=='video'?'<video controls src="'+e.url+'"></video>':'<audio controls src="'+e.url+'"></audio>';
+return '<div class="evidence"><b>'+e.type+'</b> '+e.time+media+
+'<div class="row"><button class="green" onclick="downloadEvidence(\''+e.id+'\')">⬇ SAVE</button>'+
+'<button class="red" onclick="deleteEvidence(\''+e.id+'\')">🗑 DELETE</button></div></div>'}).join(''):'No evidence.'}
+function downloadEvidence(id){var e=evidence.find(function(x){return String(x.id)==String(id)});
+if(e){var a=document.createElement('a');a.href=e.url;a.download=e.name;a.click()}}
+function deleteEvidence(id){var i=evidence.findIndex(function(x){return String(x.id)==String(id)});
+if(i>=0){URL.revokeObjectURL(evidence[i].url);evidence.splice(i,1);renderEvidence()}}
+function deleteAllEvidence(){evidence=[];renderEvidence()}
+function deleteBuffer(){ringChunks=[];alert('Deleted')}
+function recSwitchChanged(){el('recSwitch').checked?activateNow():endCall()}
+async function activateNow(){if(!myPin)return el('gate').style.display='block';
+if(!hasCredit()){goWallet();return}
+el('recSwitch').checked=true;await startSession();startRecording();startListening();
+el('standbyText').innerHTML='🔴 ACTIVATED<br>Listening + recording'}
+async function startRecording(){if(recordingOn)return;
+if(!boostedStream)await activateMic();if(!boostedStream)return;
+ringChunks=[];mediaRec=new MediaRecorder(boostedStream,{audioBitsPerSecond:batterySaver?32000:64000});
+mediaRec.ondataavailable=function(e){if(e.data.size)ringChunks.push({t:Date.now(),d:e.data});
+var cut=Date.now()-(MAX_REC_SEC+5)*1000;
+while(ringChunks.length>2&&ringChunks[0].t<cut)ringChunks.shift()};
+mediaRec.start(2000);recordingOn=true;el('recLight').textContent='🔴 RECORDING 10 MIN'}
+function stopRecording(){if(mediaRec&&mediaRec.state=='recording')mediaRec.stop();
+recordingOn=false;el('recSwitch').checked=false;el('recLight').textContent='⚪ RECORDING OFF'}
+function saveRecording(seconds){if(!ringChunks.length)return alert('ACTIVATE first');
+var cut=Date.now()-seconds*1000;
+var parts=ringChunks.filter(function(c,i){return i==0||c.t>=cut}).map(function(c){return c.d});
+addEvidence('audio',new Blob(parts,{type:'audio/webm'}),'webm');
+tab('log',document.querySelectorAll('#nav button')[4])}
+async function startCamera(){try{if(camStream)stopCamera();
+camStream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:camFacing,width:{ideal:batterySaver?640:1280}},audio:true});
+el('cam').srcObject=camStream}catch(e){el('camMsg').textContent='Camera blocked'}}
+function stopCamera(){if(vidRec&&vidRec.state=='recording')toggleVideo();
+if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
+camStream=null;el('cam').srcObject=null}
+function flipCamera(){camFacing=camFacing=='environment'?'user':'environment';startCamera()}
+function drawStamp(ctx,w,h){ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,h-48,w,48);
+ctx.fillStyle='#0f0';ctx.font='bold 24px Arial';ctx.fillText('IEAR '+stamp(),10,h-16)}
+function capturePhoto(){var v=el('cam');if(!camStream)return startCamera();
+var c=el('camCanvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+var ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);drawStamp(ctx,c.width,c.height);
+c.toBlob(function(b){addEvidence('photo',b,'jpg')},'image/jpeg',.85)}
+function toggleVideo(){if(vidRec&&vidRec.state=='recording'){vidRec.stop();return}
+if(!camStream)return startCamera();
+var v=el('cam'),c=el('camCanvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+var ctx=c.getContext('2d');
+drawTimer=setInterval(function(){ctx.drawImage(v,0,0,c.width,c.height);drawStamp(ctx,c.width,c.height)},200);
+var stream=c.captureStream(15);camStream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
+vidChunks=[];vidRec=new MediaRecorder(stream,{videoBitsPerSecond:batterySaver?500000:1500000});
+vidRec.ondataavailable=function(e){vidChunks.push(e.data)};
+vidRec.onstop=function(){clearInterval(drawTimer);clearTimeout(vidTimer);
+el('vidBtn').textContent='🎥 VIDEO';
+addEvidence('video',new Blob(vidChunks,{type:'video/webm'}),'webm')};
+vidRec.start(2000);el('vidBtn').textContent='⏹ STOP';
+vidTimer=setTimeout(function(){if(vidRec.state=='recording')vidRec.stop()},MAX_REC_SEC*1000)}
+function speak(t,lang){if(!t||t=='—')return;speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(String(t).replace(/[a-z]+\d/g,''));
+u.lang=lang;u.rate=.92;var vs=speechSynthesis.getVoices();
+var v=vs.find(function(x){return x.lang==lang})||vs.find(function(x){return x.lang.startsWith(lang.split('-')[0])});
+if(v)u.voice=v;speechSynthesis.speak(u)}
+function testSpeaker(){speak('IEAR speaker test.','en-US')}
+async function startSession(){if(sessionOn)return true;
+if(!hasCredit())return false;
+sessionOn=true;paused=false;sec=0;charged=0;el('sessPill').textContent='🟢 BILLING';
+if(!batterySaver){try{await document.documentElement.requestFullscreen()}catch(e){}}
+return await activateMic()}
+function pauseListen(){paused=true;if(listening&&rec)rec.stop()}
+function resumeListen(){paused=false;if(!sessionOn)activateNow();else startListening()}
+function endCall(){sessionOn=false;stopRecording();speechSynthesis.cancel();
+if(listening&&rec)rec.stop();endMic();stopCamera();
+el('sessPill').textContent='⏸ STANDBY';pinText()}
+setInterval(function(){if(!sessionOn||!myPin)return;sec++;
+el('timerPill').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+if(sec%60==0&&!isMonthlyActive(myPin)){myPin.bal=Math.max(0,myPin.bal-0.01);charged+=0.01;
+el('costPill').textContent='$'+charged.toFixed(2);pinText();
+patchPin(myPin.pin11,{bal:myPin.bal});
+if(myPin.bal<0.01)endCall()}},1000);
+function toggleAuto(){autoListen=!autoListen;el('autoBtn').textContent='AUTO '+(autoListen?'ON':'OFF')}
+function checkBalance(){el('walletOut').textContent=myPin?
+myPin.pin11+' $'+(+myPin.bal).toFixed(2)+' '+minsLeft()+' min':'No PIN'}
+function afterTopup(x,amt){myPin=x;pinText();
+el('walletOut').textContent='✅ Top-up $'+amt.toFixed(2);speak('Top up received.','en-US')}
+function redeemVoucher(){if(!navigator.onLine)return el('walletOut').textContent='Top-up needs internet.';
+getPin(el('voucherPin').value.trim(),function(v){
+if(!isVoucher(v)||String(v.pin4)!=el('voucherPay').value.trim()||v.bal<=0)
+return el('walletOut').textContent='Invalid voucher';
+var amt=v.bal;patchPin(v.pin11,{bal:0,status:'used'},function(){
+patchPin(myPin.pin11,{bal:+myPin.bal+amt,status:'active',expires_at:addMonths(12).toISOString()},
+function(x){afterTopup(x[0],amt)})})})}
+function transfer(){if(!navigator.onLine)return el('walletOut').textContent='Needs internet.';
+var amt=+el('transferAmt').value;
+getPin(el('fromPin').value.trim(),function(a){
+if(!isIear(a)||String(a.pin4)!=el('fromPay').value.trim()||a.bal<amt)
+return el('walletOut').textContent='Invalid transfer';
+getPin(el('toPin').value.trim(),function(b){
+if(!isIear(b))return;
+patchPin(a.pin11,{bal:a.bal-amt},function(){
+patchPin(b.pin11,{bal:+b.bal+amt,status:'active',expires_at:addMonths(12).toISOString()},
+function(x){if(b.pin11==myPin.pin11)afterTopup(x[0],amt)})})})})}
+function buyPin(){location.href='https://wa.me/18768845561?text='+encodeURIComponent('Buy IEAR top-up')}
+function aiSay(t,lang){el('aiOut').textContent=t;speak(t,lang||'en-US')}
+function replayChinese(){if(!last.orig)return aiSay('I don\'t know yet.');
+el('aiOut').textContent=last.orig+' '+last.en;speak(last.orig,last.lang)}
+async function askAI(raw){var q=(raw||'').trim(),ql=q.toLowerCase();pauseListen();
+for(var i=0;i<KB.length;i++)if(ql.includes(KB[i][0]))return aiSay(KB[i][1]);
+if(ql.includes('weh')||ql.includes('just say'))return replayChinese();
+var m=ql.match(/(?:what is|how do you say|translate|say)\s+(.+?)\s+(?:in|to)\s+([a-z]+)/);
+if(m){var word=m[1],code=LANGWORDS[m[2]];if(!code)return aiSay('I don\'t know.');
+var ans=DICT[word]&&DICT[word][code];
+if(!ans&&navigator.onLine)ans=await tr(word,'en-US',code);
+if(!ans)return aiSay('I don\'t know offline.');
+el('aiOut').textContent=word+': '+ans;speak(ans,code);return}
+aiSay('I don\'t know.')}
+function listenAI(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+pauseListen();var r=new SR();r.lang='en-JM';
+r.onresult=function(e){el('aiQ').value=e.results[0][0].transcript;askAI(el('aiQ').value)};r.start()}
+function showWord(i){var w=BAD[i];speak(w[0],'zh-CN');showAlert([w]);
+el('original').textContent=w[0];el('english').textContent=w[1]}
+function setDir(d){dir=d;el('btnZh').classList.toggle('on',d=='in');
+el('btnEn').classList.toggle('on',d=='out');if(d=='out')el('langSel').value='en-JM'}
+function log(t){el('log').textContent=stamp()+' '+t+'\n'+el('log').textContent}
+function copyLog(){navigator.clipboard&&navigator.clipboard.writeText(el('log').textContent)}
+function speakAll(){speak(last.chosen||last.en,el('outLang').value)}
+function toPatois(en){return en.replace(/\byou\b/gi,'yu').replace(/\bI\b/g,'mi')}
+function checkBad(t){t=String(t||'').toLowerCase();
+return BAD.filter(function(w){return t.includes(w[0].toLowerCase())})}
+function showAlert(f){if(!f.length){el('alertBox').style.display='none';return}
+el('alertBox').style.display='block';
+el('alertBox').innerHTML='🚨 '+f.map(function(w){return w[0]+' '+w[1]}).join('<br>');
+if(ringChunks.length)saveRecording(600)}
+async function tr(text,from,to){if(!navigator.onLine)return'';
+try{var r=await fetch('https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(text)+'&langpair='+srcCode(from)+'|'+srcCode(to));
+var j=await r.json();return j.responseData.translatedText||''}catch(e){return''}}
+function offlineTranslate(text,lang){
+if(OFFLINE_ZH[text])return OFFLINE_ZH[text];
+var low=text.toLowerCase();
+if(DICT[low]&&DICT[low]['zh-CN'])return low;
+for(var k in OFFLINE_ZH)if(text.includes(k))return OFFLINE_ZH[k];
+return ''}
+async function translateText(text,forcedLang){text=(text||'').trim();if(!text)return;
+if(!sessionOn)await activateNow();if(!sessionOn)return;
+var lang=forcedLang||detectTyped(text),out=el('outLang').value;
+el('original').textContent=text;el('liveHeard').textContent=text;
+var en=lang.startsWith('en')?text:(offlineTranslate(text,lang)||await tr(text,lang,'en-US'));
+if(!en){el('english').textContent='I don\'t know offline. Recording saved.';
+el('recError').textContent='Offline translation unknown';return}
+var zh=DICT[en.toLowerCase()]&&DICT[en.toLowerCase()]['zh-CN']||
+(/[\u4e00-\u9fff]/.test(text)?text:await tr(text,lang,'zh-CN'));
+var chosen=out.startsWith('en')?en:
+(DICT[en.toLowerCase()]&&DICT[en.toLowerCase()][out]||await tr(en,'en-US',out)||en);
+last={orig:text,en:en,pat:toPatois(en),zh:zh,chosen:chosen,lang:lang,langName:LANGNAME[lang]};
+showAlert(checkBad(text+' '+en));
+el('english').textContent=en;el('patois').textContent=last.pat;
+el('chinese').textContent=zh;el('chosen').textContent=chosen;
+log(text+' = '+en);speak(chosen,out)}
+function startListening(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){el('recError').textContent='Recognition needs Chrome; recording still works.';return}
+if(listening||paused||!sessionOn)return;
+var lang=dir=='out'?'en-JM':currentLang();
+rec=new SR();rec.lang=lang;rec.interimResults=!batterySaver;rec.maxAlternatives=1;
+rec.onstart=function(){listening=true;el('micText').textContent='LISTENING '+LANGNAME[lang]};
+rec.onerror=function(e){el('recError').textContent='Recognition '+e.error+' '+lang};
+rec.onend=function(){listening=false;
+if(autoListen&&sessionOn&&!paused){autoIdx++;
+setTimeout(startListening,batterySaver?1500:500)}};
+rec.onresult=function(e){var t='',fin=false;
+for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;
+if(e.results[i].isFinal)fin=true}
+el('liveHeard').textContent=t;if(fin&&t.trim())translateText(t,lang)};
+try{rec.start()}catch(e){}}
+function shareWhats(){location.href='https://wa.me/?text='+encodeURIComponent(el('log').textContent)}
+function sos(){location.href='https://wa.me/?text='+encodeURIComponent('🆘 IEAR '+stamp())}
+setGain();renderEvidence();restoreLocked();syncOffline();
+</script></body></html>
