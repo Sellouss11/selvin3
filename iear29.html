@@ -1,0 +1,481 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEAR - Never Be In The Dark</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.wrap{max-width:430px;margin:auto;padding:12px}
+.flag{height:70px;border:3px solid gold;border-radius:16px;background:linear-gradient(35deg,#009b3a 0 35%,gold 35% 42%,#000 42% 58%,gold 58% 65%,#009b3a 65%)}
+h1{text-align:center;font-size:38px;margin:6px}
+#clock{text-align:center;font-size:30px;font-weight:bold;color:#0f0;background:#111;border:2px solid gold;border-radius:14px;padding:8px}
+.marquee{overflow:hidden;white-space:nowrap;background:gold;color:#000;font-weight:bold;border-radius:12px;margin-top:8px;padding:10px 0}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 28s linear infinite}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.slogan{background:linear-gradient(90deg,gold,#fff,#00e676);color:#000;text-align:center;font-weight:bold;padding:12px;border-radius:16px;line-height:1.5;margin-top:10px}
+.card{background:#111;border:2px solid gold;border-radius:18px;padding:16px;margin-top:12px;line-height:1.6}
+.card h3{margin:0 0 10px;color:gold}
+label{display:block;color:gold;font-weight:bold;margin-top:12px}
+.item{display:flex;gap:10px;margin:9px 0}.item span:first-child{flex:0 0 28px;text-align:center}
+.price{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #444}
+.price b{color:gold}
+button{width:100%;padding:15px;margin-top:9px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer}
+input,select,textarea{width:100%;padding:14px;margin-top:5px;border-radius:12px;font-size:16px;box-sizing:border-box}
+.gold{background:gold}.red{background:#d40000;color:#fff}.green{background:#00994d;color:#fff}
+.black{background:#222;color:#fff;border:1px solid #fff}.wa{background:#25D366}.cash{background:#00d632}.blue{background:#229ED9;color:#fff}
+.big{font-size:22px;font-weight:bold;word-break:break-word}.label{color:gold;font-weight:bold;margin-top:10px}
+.row{display:flex;gap:8px}.row button{font-size:13px;padding:13px 4px}
+#app,#admin,#readyBar{display:none}video{width:100%;background:#222;border-radius:12px}
+#readyBar{position:sticky;top:0;z-index:50;background:#000;border:3px solid red;border-radius:16px;padding:10px;margin-top:10px}
+#meterWrap{height:18px;background:#333;border-radius:10px;overflow:hidden}#meter{height:100%;width:0;background:#0f0}
+#log,#genOut,#walletOut,#aiOut,#resellOut{white-space:pre-wrap;background:#000;color:#0f0;padding:10px;border-radius:10px;max-height:280px;overflow:auto}
+.evidence{border:1px solid gold;border-radius:12px;padding:10px;margin-top:10px}.evidence img,.evidence video{width:100%}
+#qrImg{display:block;margin:12px auto;background:#fff;padding:8px;border-radius:12px}
+</style></head><body><div class="wrap">
+<div class="flag"></div>
+<div id="clock">--:--:--</div>
+<div class="marquee"><span id="marqueeText">🇯🇲 Welcome to Jamaica • 欢迎来到牙买加 • Bienvenidos a Jamaica • Bienvenue en Jamaïque • Willkommen in Jamaika • 👂 IEAR Never Be In The Dark • 永不黑暗 • English / Patois ⇄ Mandarin / Cantonese • Over 100 languages • </span></div>
+<h1>IEAR</h1>
+<div class="slogan">🌟 NEVER BE IN THE DARK 🌟<br>Break the language barrier.<br>
+You talk, they understand. They talk, you understand.</div>
+
+<div id="readyBar"><div id="readyText" class="big">🟢 READY</div>
+<button class="red" onclick="startInterpreter()">🔴 RECORD + INTERPRET NOW</button>
+<button class="black" onclick="stopAll()">⏹ STANDBY</button></div>
+
+<div id="gate" class="card"><h3>🔐 ENTER YOUR PIN</h3>
+<label for="pin">11-Digit PIN</label>
+<input id="pin" maxlength="11" inputmode="numeric" placeholder="Enter your 11-digit PIN" title="11-Digit PIN">
+<label for="cell">Your Cellular Number</label>
+<input id="cell" inputmode="tel" placeholder="Enter your cellular number" title="Your Cellular Number">
+<label><input type="checkbox" id="lockDevice" checked style="width:26px"> Lock PIN to this device and remember me</label>
+<button class="gold" onclick="openApp()">🔓 OPEN APP / READY STANDBY</button>
+<div id="msg" class="big"></div>
+<button class="wa" onclick="contactWA('Buy IEAR PIN')">🛒 BUY PIN ON WHATSAPP</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">💵 CASH APP $Sellous1</button>
+
+<div id="admin"><h3>👑 ADMIN</h3>
+<label for="adminPass">Admin Password</label><input id="adminPass" type="password" placeholder="Admin password" title="Admin Password">
+<label for="adminPin">Admin PIN</label><input id="adminPin" placeholder="Admin PIN" title="Admin PIN">
+<label for="adminWord">Admin Word</label><input id="adminWord" placeholder="Admin word" title="Admin Word">
+<label for="genType">PIN Type</label>
+<select id="genType" title="PIN Type"><option value="iear">PIN</option><option value="iear-voucher">Voucher</option><option value="iear-monthly">Monthly</option></select>
+<label for="genAmt">Denomination / Amount ($)</label>
+<input id="genAmt" type="number" value="5" title="Denomination">
+<label for="genQty">Quantity (maximum 1000)</label>
+<input id="genQty" type="number" value="100" max="1000" title="Quantity">
+<button class="gold" onclick="generatePins(false)">🎟 GENERATE PINs</button>
+<button class="green" onclick="downloadPins()">⬇ DOWNLOAD PINs</button>
+<button class="blue" onclick="listPins()">📋 LIST PINs</button>
+<label for="resetPin">PIN to Reset Device</label>
+<input id="resetPin" maxlength="11" placeholder="PIN to reset" title="PIN to Reset">
+<button class="red" onclick="resetDevice()">RESET DEVICE</button>
+<h3>📢 ADD ADVERTISER</h3>
+<label for="adName">Advertiser Name</label><input id="adName" placeholder="Business name" title="Advertiser Name">
+<label for="adWares">Wares / Offer</label><input id="adWares" placeholder="What they sell" title="Wares / Offer">
+<label for="adContact">Advertiser Contact / Link</label><input id="adContact" placeholder="Phone or link" title="Advertiser Contact">
+<button class="gold" onclick="addAdvertiser()">➕ ADD TO MARQUEE</button>
+<button class="black" onclick="clearAds()">CLEAR ADVERTISERS</button>
+<div id="genOut"></div></div></div>
+
+<div class="card"><h3>👂 WHY IEAR?</h3>
+<p>With more Chinese businesses and communities in Jamaica and around the world, citizens should be able to understand every word spoken around them. They learn our language, so why should we not understand theirs?</p>
+<p><b>IEAR breaks that barrier.</b> Keep the app active, and as soon as someone speaks Mandarin, Cantonese or another Chinese dialect, IEAR instantly repeats and interprets it in your language of choice.</p>
+<p>IEAR covers <b>over 100 languages globally</b>. Toggle English to Patois, Patois to Mandarin, Mandarin to Spanish, and more.</p>
+<div class="item"><span>🇯🇲</span><span>English / Patois ⇄ Mandarin / Cantonese, real time</span></div>
+<div class="item"><span>🌍</span><span>Over 100 languages and dialects</span></div>
+<div class="item"><span>🔊</span><span>Listen, translate, play back loud for both people</span></div>
+<div class="item"><span>🤖</span><span>Ask: “What did he just say?”</span></div>
+<div class="item"><span>🎙</span><span>Record 10 minutes evidence, play back</span></div>
+<div class="item"><span>📷</span><span>Camera photo/video date stamp</span></div>
+<div class="item"><span>🛒</span><span>Shop phrases and slur list</span></div>
+<div class="item"><span>🔐</span><span>PIN locked to cellular and device</span></div>
+<div class="item"><span>💳</span><span>Top-up voucher, PIN or Cash App</span></div>
+<div class="item"><span>📲</span><span>Your own QR permalink to share and resell</span></div>
+<button class="wa" onclick="contactWA('Buy IEAR PIN')">🛒 BUY PIN / TOP-UP WHATSAPP</button>
+<button class="green" onclick="callUs()">📞 CALL US</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">💵 CASH APP $Sellous1</button>
+<button class="gold" onclick="shareApp()">📲 SHARE IEAR</button>
+<button class="black" onclick="alert('Chrome menu, Add to Home screen')">⬇ INSTALL APP</button></div>
+
+<div class="card"><h3>💰 PRICE</h3>
+<div class="price"><span>Standby</span><b>FREE</b></div>
+<div class="price"><span>Interpreter</span><b>$0.01 / minute</b></div>
+<div class="price"><span>$5 PIN</span><b>500 minutes</b></div>
+<div class="price"><span>Monthly / voucher / agent</span><b>Available</b></div>
+<button class="wa" onclick="contactWA('Buy IEAR PIN')">🛒 GET YOUR PIN</button></div>
+
+<div id="app">
+<div class="card"><div id="pinInfo" class="big"></div>
+<div id="status" class="big">🟢 READY STANDBY</div>
+<div id="meterWrap"><div id="meter"></div></div>
+<div class="row"><button class="green" onclick="testMic()">🎙 TEST MIC</button>
+<button class="gold" onclick="speak('IEAR speaker test','en-US')">🔊 SPEAKER</button></div>
+<audio id="player" controls style="display:none;width:100%"></audio>
+<div class="row"><button class="red" onclick="saveRec(600)">💾 SAVE 10 MIN</button>
+<button class="gold" onclick="saveRec(60)">💾 SAVE 1 MIN</button>
+<button class="green" onclick="playRec()">▶ PLAY</button></div>
+<button class="black" onclick="stopAll()">⏹ STANDBY</button>
+<button class="black" onclick="forget()">FORGET PIN / LOG OUT</button></div>
+
+<div class="card"><h3>🔄 TWO-WAY INTERPRETER</h3>
+<label for="myLang">My Language</label><select id="myLang" title="My Language"></select>
+<label for="theirLang">Their Language</label><select id="theirLang" title="Their Language"></select>
+<div class="row">
+<button class="gold" onclick="setPair('en-JM','zh-CN')">Patois ⇄ Mandarin</button>
+<button class="gold" onclick="setPair('en-US','zh-CN')">English ⇄ Mandarin</button>
+<button class="gold" onclick="setPair('en-JM','yue-Hant-HK')">Patois ⇄ Cantonese</button></div>
+<div class="row"><button class="black" onclick="swapLangs()">⇄ SWAP</button>
+<button class="blue" onclick="repeatLast()">🔁 WHAT DID HE SAY?</button></div>
+<div id="turn" class="big">Ready</div>
+<button class="red" onclick="startInterpreter()">🔴 RECORD + INTERPRET</button>
+<div class="row"><button class="green" onclick="speakTurn('me')">🎙 I SPEAK</button>
+<button class="blue" onclick="speakTurn('them')">🎙 THEY SPEAK</button></div>
+<button class="black" onclick="stopAll()">⏹ STANDBY</button>
+<div class="label">HEARD</div><div id="heard" class="big">—</div>
+<div class="label">INTERPRETED</div><div id="english" class="big">—</div>
+<label for="manual">Type in My Language</label>
+<textarea id="manual" placeholder="Type here" title="Type in My Language"></textarea>
+<button class="gold" onclick="manualTranslate()">TRANSLATE + SPEAK</button></div>
+
+<div class="card"><h3>📲 MY QR PERMALINK / RESELL</h3>
+Save IEAR to your cellular, share your QR, sell PINs and vouchers at your own markup.
+<img id="qrImg" width="220" height="220" alt="My IEAR QR">
+<label for="myLink">My Permalink</label>
+<input id="myLink" readonly title="My Permalink">
+<div class="row"><button class="gold" onclick="copyLink()">COPY LINK</button>
+<button class="wa" onclick="shareMyLink()">WHATSAPP MY QR LINK</button></div>
+<label for="resellType">Resell Type</label>
+<select id="resellType" title="Resell Type"><option value="iear">PIN</option>
+<option value="iear-voucher">Voucher</option><option value="iear-monthly">Monthly</option></select>
+<label for="resellAmt">Denomination / Minutes Value ($)</label>
+<input id="resellAmt" type="number" value="5" title="Denomination">
+<label for="resellQty">Quantity</label>
+<input id="resellQty" type="number" value="10" max="1000" title="Quantity">
+<label for="resellRate">My Selling Rate per Minute ($)</label>
+<input id="resellRate" type="number" step="0.01" value="0.05" title="My Selling Rate">
+<label for="resellName">My Shop / Brand Name on PIN</label>
+<input id="resellName" placeholder="Example: John IEAR Shop" title="My Shop Name">
+<button class="gold" onclick="generatePins(true)">🎟 GENERATE MY PINs / VOUCHERS</button>
+<button class="green" onclick="downloadPins()">⬇ DOWNLOAD MY PINs</button>
+<div id="resellOut"></div></div>
+
+<div class="card"><h3>🤖 ASK IEAR AI</h3>
+<div class="row"><button class="blue" onclick="quickAI('what did he just say')">What did he say?</button>
+<button class="black" onclick="quickAI('what is racist')">Racist?</button>
+<button class="black" onclick="quickAI('what is racism')">Racism?</button></div>
+<label for="aiQ">Your Question</label>
+<input id="aiQ" placeholder="What did he just say?" title="Your Question">
+<button class="gold" onclick="askAI()">ASK AI + SPEAK</button>
+<button class="green" onclick="voiceAI()">🎙 ASK BY VOICE</button>
+<div id="aiOut"></div></div>
+
+<div class="card"><h3>📷 CAMERA</h3>
+<button class="green" onclick="startCam()">📷 CAMERA ON</button>
+<video id="cam" autoplay playsinline muted></video>
+<div class="row"><button class="gold" onclick="photo()">📸 PHOTO</button>
+<button class="red" onclick="videoRec()">🎥 VIDEO</button>
+<button class="black" onclick="stopCam()">OFF</button></div></div>
+
+<div class="card"><h3>💳 TOP-UP</h3><div id="walletPin" class="big"></div>
+<label for="voucher">Voucher PIN</label><input id="voucher" maxlength="11" placeholder="Voucher PIN" title="Voucher PIN">
+<label for="voucherPay">Voucher PAY Code</label><input id="voucherPay" maxlength="4" placeholder="Voucher PAY" title="Voucher PAY Code">
+<button class="green" onclick="topupVoucher()">🎟 TOP-UP VOUCHER</button>
+<label for="fromPin">From PIN</label><input id="fromPin" maxlength="11" placeholder="From PIN" title="From PIN">
+<label for="fromPay">From PAY Code</label><input id="fromPay" maxlength="4" placeholder="From PAY" title="From PAY Code">
+<label for="amt">Top-Up Amount ($)</label><input id="amt" type="number" placeholder="Amount" title="Top-Up Amount">
+<button class="green" onclick="topupPin()">💸 TOP-UP FROM PIN</button>
+<button class="cash" onclick="location.href='https://cash.app/$Sellous1/5'">💵 CASH APP $Sellous1</button>
+<button class="wa" onclick="contactWA('IEAR Cash App confirmation')">📲 CASH APP CONFIRMATION</button>
+<h3>🔁 CHANGE PIN</h3>
+<label for="changePay">Current PAY Code</label><input id="changePay" maxlength="4" title="Current PAY Code">
+<label for="newPin">New PIN (blank = auto)</label><input id="newPin" maxlength="11" title="New PIN">
+<label for="newPay">New PAY Code (blank = auto)</label><input id="newPay" maxlength="4" title="New PAY Code">
+<button class="gold" onclick="changePin()">CHANGE PIN</button><div id="walletOut"></div></div>
+
+<div class="card"><h3>🛒 SHOP PHRASES</h3><div id="phrases"></div>
+<h3>🚨 SLUR LIST</h3><div id="words"></div></div>
+<div class="card"><h3>📜 EVIDENCE + LOG</h3>
+<div id="evidence"></div><div id="log"></div>
+<button class="wa" onclick="shareWhats()">📲 WHATSAPP LOG</button>
+<button class="red" onclick="location.href='https://wa.me/?text=SOS%20IEAR'">🆘 SOS</button></div>
+</div>
+
+<div class="card" style="text-align:center"><b>📲 SHARE IEAR</b>
+<button class="wa" onclick="shareApp()">WhatsApp Share</button>
+<button class="blue" onclick="location.href='tg://msg?text='+encodeURIComponent(location.href)">Telegram</button>
+<button class="wa" onclick="contactWA('IEAR')">💬 WHATSAPP US</button>
+<button class="green" onclick="callUs()">📞 CALL US</button>
+<br>App made using AI by Concerned Jamaican</div>
+</div>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var MASTER='19544168458',WA='18768845561',CALL='+19544168458';
+var myPin=null,myCell='',stream=null,boost=null,rec=null,listening=false;
+var session=false,side='them',speaking=false,mediaRec=null,chunks=[];
+var camStream=null,vidRec=null,vidChunks=[],lastPins='',sec=0,DEVICE='D1';
+var lastHeard='',lastHeardLang='zh-CN';
+var LANGS=[['en-JM','🇯🇲 Patois / English'],['en-US','English'],['zh-CN','🇨🇳 Mandarin'],
+['yue-Hant-HK','Cantonese'],['zh-TW','Taiwan Mandarin'],['es-ES','Spanish'],['fr-FR','French'],
+['de-DE','German'],['pt-PT','Portuguese'],['it-IT','Italian'],['nl-NL','Dutch'],['ru-RU','Russian'],
+['ar-SA','Arabic'],['hi-IN','Hindi'],['ur-PK','Urdu'],['bn-IN','Bengali'],['ja-JP','Japanese'],
+['ko-KR','Korean'],['vi-VN','Vietnamese'],['th-TH','Thai'],['id-ID','Indonesian'],['ms-MY','Malay'],
+['tl-PH','Filipino'],['tr-TR','Turkish'],['pl-PL','Polish'],['uk-UA','Ukrainian'],['sv-SE','Swedish'],
+['da-DK','Danish'],['fi-FI','Finnish'],['el-GR','Greek'],['he-IL','Hebrew'],['fa-IR','Persian'],
+['sw-KE','Swahili'],['yo-NG','Yoruba'],['ha-NG','Hausa'],['am-ET','Amharic'],['ta-IN','Tamil'],
+['te-IN','Telugu'],['mr-IN','Marathi'],['pa-IN','Punjabi'],['gu-IN','Gujarati'],['kn-IN','Kannada'],
+['ml-IN','Malayalam'],['si-LK','Sinhala'],['ne-NP','Nepali'],['my-MM','Burmese'],['km-KH','Khmer'],
+['lo-LA','Lao'],['ka-GE','Georgian'],['hy-AM','Armenian'],['az-AZ','Azerbaijani'],['kk-KZ','Kazakh'],
+['uz-UZ','Uzbek'],['ro-RO','Romanian'],['hu-HU','Hungarian'],['cs-CZ','Czech'],['sk-SK','Slovak'],
+['bg-BG','Bulgarian'],['hr-HR','Croatian'],['sr-RS','Serbian'],['sl-SI','Slovenian'],['lt-LT','Lithuanian'],
+['lv-LV','Latvian'],['et-EE','Estonian'],['no-NO','Norwegian'],['is-IS','Icelandic'],['ga-IE','Irish'],
+['cy-GB','Welsh'],['ca-ES','Catalan'],['eu-ES','Basque'],['gl-ES','Galician'],['af-ZA','Afrikaans'],
+['zu-ZA','Zulu'],['xh-ZA','Xhosa'],['st-ZA','Sesotho'],['so-SO','Somali'],['mg-MG','Malagasy'],
+['ht-HT','Haitian Creole'],['lb-LU','Luxembourgish'],['mt-MT','Maltese'],['sq-AL','Albanian'],
+['mk-MK','Macedonian'],['bs-BA','Bosnian'],['mn-MN','Mongolian'],['ps-AF','Pashto'],['ku-IQ','Kurdish'],
+['sd-PK','Sindhi'],['or-IN','Odia'],['as-IN','Assamese'],['mai-IN','Maithili'],['sa-IN','Sanskrit'],
+['bo-CN','Tibetan'],['ug-CN','Uyghur'],['ii-CN','Yi'],['haw-US','Hawaiian'],['mi-NZ','Maori'],
+['sm-WS','Samoan'],['to-TO','Tongan'],['fj-FJ','Fijian'],['la-VA','Latin'],['eo-001','Esperanto']];
+function el(i){return document.getElementById(i)}
+var lh=LANGS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('');
+el('myLang').innerHTML=lh;el('theirLang').innerHTML=lh;
+el('myLang').value='en-JM';el('theirLang').value='zh-CN';
+function tick(){el('clock').textContent=new Date().toLocaleTimeString()+'  '+
+new Date().toLocaleDateString()}
+tick();setInterval(tick,1000);
+function refreshMarquee(){var base='🇯🇲 Welcome to Jamaica • 欢迎来到牙买加 • Bienvenidos a Jamaica • Bienvenue en Jamaïque • Willkommen in Jamaika • 👂 IEAR Never Be In The Dark • 永不黑暗 • English / Patois ⇄ Mandarin / Cantonese • Over 100 languages • ';
+var ads=[];try{ads=JSON.parse(localStorage.getItem('iear_ads')||'[]')}catch(e){}
+el('marqueeText').textContent=base+ads.map(function(a){
+return '📢 '+a.name+': '+a.wares+' '+a.contact+' • '}).join('')}
+refreshMarquee();
+function addAdvertiser(){var ads=[];try{ads=JSON.parse(localStorage.getItem('iear_ads')||'[]')}catch(e){}
+ads.push({name:el('adName').value,wares:el('adWares').value,contact:el('adContact').value});
+try{localStorage.setItem('iear_ads',JSON.stringify(ads))}catch(e){}
+refreshMarquee();el('genOut').textContent='Advertiser added to marquee'}
+function clearAds(){try{localStorage.removeItem('iear_ads')}catch(e){}refreshMarquee()}
+try{DEVICE=localStorage.getItem('iear_device_id')||'';
+if(!DEVICE){DEVICE='D'+Date.now()+Math.random().toString(36).slice(2,10);
+localStorage.setItem('iear_device_id',DEVICE)}}catch(e){}
+if(location.search.indexOf('admin=1')>=0)el('admin').style.display='block';
+function contactWA(t){location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
+function callUs(){location.href='tel:'+CALL}
+function log(t){el('log').textContent=new Date().toLocaleString()+' '+t+'\n'+el('log').textContent}
+function shareApp(){location.href='https://wa.me/?text='+encodeURIComponent('IEAR '+location.href.split('?')[0])}
+function setPair(a,b){el('myLang').value=a;el('theirLang').value=b;el('turn').textContent='Language set'}
+function swapLangs(){var a=el('myLang').value;el('myLang').value=el('theirLang').value;el('theirLang').value=a}
+function api(p,m,b){return fetch(U+'/rest/v1/'+p,{method:m||'GET',
+headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'},
+body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function bound(p,k){var m=String(p.name||'').match(new RegExp(k+'=([^ ]+)'));return m?m[1]:''}
+function myPermalink(){return location.href.split('?')[0]+'?ref='+(myPin?myPin.pin11:'iear')}
+function showApp(pin,cell){myPin=pin;myCell=cell;
+try{localStorage.setItem('iear_remembered',JSON.stringify({pin:pin,cell:cell,device:DEVICE}))}catch(e){}
+el('gate').style.display='none';el('app').style.display='block';el('readyBar').style.display='block';
+el('readyText').textContent='🟢 READY STANDBY';
+el('pinInfo').textContent='PIN active $'+(+pin.bal).toFixed(2)+' '+Math.floor(pin.bal/0.01)+' min';
+el('walletPin').textContent='My PIN '+pin.pin11+' PAY '+(pin.pin4||'');
+el('myLink').value=myPermalink();
+el('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+
+encodeURIComponent(myPermalink())}
+function copyLink(){el('myLink').select();
+try{navigator.clipboard.writeText(el('myLink').value)}catch(e){document.execCommand('copy')}
+alert('Link copied')}
+function shareMyLink(){location.href='https://wa.me/?text='+
+encodeURIComponent('IEAR Never Be In The Dark '+myPermalink())}
+function openApp(){var p=el('pin').value.trim(),cell=el('cell').value.replace(/[^0-9]/g,'');
+if(p.length!=11||cell.length<7){el('msg').textContent='Enter 11-digit PIN + cellular';return}
+if(p==MASTER){showApp({pin11:MASTER,pin4:'1958',bal:5000000},cell);
+api('pins?pin11=eq.'+MASTER+'&select=*').then(function(r){
+if(r[0])showApp(r[0],cell)}).catch(function(){});return}
+api('pins?pin11=eq.'+p+'&select=*').then(function(r){var x=r[0];
+if(!x||(x.account_type!='iear'&&x.account_type!='iear-monthly')){el('msg').textContent='Invalid PIN';return}
+var bd=bound(x,'boundDevice'),bc=bound(x,'boundCell');
+if(bd&&bd!=DEVICE){el('msg').textContent='PIN locked to another device';return}
+if(bc&&bc!=cell){el('msg').textContent='PIN tied to another cellular';return}
+var n=String(x.name||'IEAR');if(!bc)n+=' boundCell='+cell;if(!bd)n+=' boundDevice='+DEVICE;
+x.name=n;showApp(x,cell);
+api('pins?pin11=eq.'+p,'PATCH',{name:n,cellular:cell,status:'active'}).catch(function(){})})
+.catch(function(){el('msg').textContent='Connection failed'})}
+try{var rem=JSON.parse(localStorage.getItem('iear_remembered')||'null');
+if(rem&&rem.device==DEVICE)showApp(rem.pin,rem.cell)}catch(e){}
+function forget(){try{localStorage.removeItem('iear_remembered')}catch(e){}location.reload()}
+function speak(t,lang,done){try{speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-US';speaking=true;
+u.onend=function(){speaking=false;if(done)done()};
+u.onerror=function(){speaking=false;if(done)done()};
+speechSynthesis.speak(u)}catch(e){speaking=false;if(done)done()}}
+function code(l){return l.split('-')[0]=='yue'?'zh-CN':l.split('-')[0]}
+var DICT={'谢谢':'thank you','你好':'hello','钱':'money','退款':'refund','黑鬼':'nigger, a racist slur','滚':'get out'};
+function translatePair(text,fromLang,toLang,done){
+if(code(fromLang)==code(toLang)){done(text);return}
+if(DICT[text]&&code(toLang)=='en'){done(DICT[text]);return}
+if(!navigator.onLine){done(text);return}
+fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+
+'&langpair='+code(fromLang)+'|'+code(toLang)).then(function(r){return r.json()})
+.then(function(j){done(j.responseData.translatedText||text)}).catch(function(){done(text)})}
+function repeatLast(){if(!lastHeard){speak('Nothing heard yet',el('myLang').value);return}
+translatePair(lastHeard,lastHeardLang,el('myLang').value,function(out){
+el('heard').textContent=lastHeard;el('english').textContent=out;
+speak('He said: '+out,el('myLang').value)})}
+var KNOW={'nigger':'Nigger is a racist slur against Black people.',
+'racist':'A racist treats people unfairly because of race.',
+'racism':'Racism is prejudice or discrimination because of race.',
+'refund':'Refund means give money back. Mandarin: tui kuan.'};
+function answerAI(q){q=(q||'').toLowerCase();
+if(q.indexOf('just say')>=0){repeatLast();return}
+var k,key=null;for(k in KNOW)if(q.indexOf(k)>=0)key=k;
+var a=key?KNOW[key]:'Ask what he just said, or what a word means.';
+translatePair(a,'en-US',el('myLang').value,function(out){
+el('aiOut').textContent=out;speak(out,el('myLang').value)})}
+function askAI(){answerAI(el('aiQ').value)}
+function quickAI(q){el('aiQ').value=q;answerAI(q)}
+function voiceAI(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('Use Chrome');return}var r=new SR();r.lang=el('myLang').value;
+r.onresult=function(e){el('aiQ').value=e.results[0][0].transcript;askAI()};
+try{r.start()}catch(e){}}
+function getMic(done){if(stream){done(true);return}
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){stream=s;
+var ctx=new(window.AudioContext||window.webkitAudioContext)();
+var src=ctx.createMediaStreamSource(s),g=ctx.createGain(),an=ctx.createAnalyser();
+g.gain.value=3;var d=ctx.createMediaStreamDestination();
+src.connect(g);g.connect(d);g.connect(an);boost=d.stream;done(true)})
+.catch(function(e){el('status').textContent='Mic blocked';done(false)})}
+function startInterpreter(){if(!myPin){window.scrollTo(0,0);return}
+session=true;sec=0;side='them';
+getMic(function(ok){if(!ok)return;
+if(!mediaRec||mediaRec.state!='recording'){chunks=[];
+mediaRec=new MediaRecorder(boost);mediaRec.ondataavailable=function(e){
+chunks.push({t:Date.now(),d:e.data})};mediaRec.start(2000)}
+el('readyText').textContent='🔴 RECORDING';el('status').textContent='🔴 Recording';
+listenSide()})}
+function speakTurn(s){side=s;if(!session)startInterpreter();
+else{if(rec&&listening)try{rec.stop()}catch(e){}setTimeout(listenSide,600)}}
+function listenSide(){if(!session||speaking||listening)return;
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){el('status').textContent='Use Chrome';return}
+var fromLang=side=='me'?el('myLang').value:el('theirLang').value;
+var toLang=side=='me'?el('theirLang').value:el('myLang').value;
+el('turn').textContent=side=='me'?'🎙 YOUR TURN':'🎙 THEIR TURN';
+rec=new SR();rec.lang=fromLang;rec.interimResults=true;var finalText='';
+rec.onstart=function(){listening=true};
+rec.onerror=function(e){el('status').textContent='Hearing '+e.error};
+rec.onend=function(){listening=false;if(!session)return;
+if(finalText){lastHeard=finalText;lastHeardLang=fromLang;
+translatePair(finalText,fromLang,toLang,function(out){
+el('english').textContent=out;log(finalText+' → '+out);
+side=side=='me'?'them':'me';
+speak(out,toLang,function(){if(session)setTimeout(listenSide,350)})})}
+else setTimeout(listenSide,600)};
+rec.onresult=function(e){var t='',i;
+for(i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;
+if(e.results[i].isFinal)finalText=t}el('heard').textContent=t};
+try{rec.start()}catch(e){setTimeout(listenSide,600)}}
+function manualTranslate(){var t=el('manual').value;if(!t)return;
+translatePair(t,el('myLang').value,el('theirLang').value,function(out){
+el('english').textContent=out;speak(out,el('theirLang').value)})}
+function stopAll(){session=false;listening=false;
+try{speechSynthesis.cancel()}catch(e){}
+try{if(mediaRec&&mediaRec.state=='recording')mediaRec.stop()}catch(e){}
+try{if(rec)rec.stop()}catch(e){}
+try{if(stream)stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+stream=null;el('readyText').textContent='🟢 READY STANDBY';
+el('status').textContent='🟢 READY STANDBY';el('turn').textContent='Standby'}
+setInterval(function(){if(!session||!myPin)return;sec++;
+if(sec%60==0){myPin.bal=Math.max(0,myPin.bal-0.01);
+api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal}).catch(function(){})}},1000);
+function testMic(){getMic(function(ok){if(!ok)return;
+var c=[],mr=new MediaRecorder(boost);mr.ondataavailable=function(e){c.push(e.data)};
+mr.onstop=function(){el('player').src=URL.createObjectURL(new Blob(c,{type:'audio/webm'}));
+el('player').style.display='block';el('player').play()};
+mr.start();setTimeout(function(){mr.stop()},5000)})}
+function recBlob(s){var parts=[];chunks.forEach(function(c){parts.push(c.d)});
+return new Blob(parts,{type:'audio/webm'})}
+function saveRec(s){if(!chunks.length){alert('Tap RECORD first');return}addEvidence('audio',recBlob(s))}
+function playRec(){if(!chunks.length){alert('No recording');return}
+el('player').src=URL.createObjectURL(recBlob(600));el('player').style.display='block';el('player').play()}
+function addEvidence(type,blob){var div=document.createElement('div');div.className='evidence';
+div.innerHTML='<b>'+type+'</b> '+new Date().toLocaleString();
+var url=URL.createObjectURL(blob),m=document.createElement(type=='photo'?'img':type);
+if(type!='photo')m.controls=true;m.src=url;m.style.width='100%';div.appendChild(m);
+var save=document.createElement('button');save.textContent='SAVE';save.className='green';
+save.onclick=function(){var a=document.createElement('a');a.href=url;a.download='iear-'+Date.now();a.click()};
+var del=document.createElement('button');del.textContent='DELETE';del.className='red';
+del.onclick=function(){div.remove()};div.appendChild(save);div.appendChild(del);
+el('evidence').prepend(div)}
+var PHRASES=[['我要退款。','Refund'],['请说英语。','Speak English'],['你刚才说什么？','What did you say?'],['我要见经理。','Manager']];
+var WORDS=[['黑鬼','nigger slur'],['猴子','monkey'],['丑','ugly'],['傻瓜','stupid'],['滚','get out'],['垃圾','trash']];
+el('phrases').innerHTML=PHRASES.map(function(p,i){
+return '<button class="gold" onclick="sayPhrase('+i+')">'+p[0]+' '+p[1]+'</button>'}).join('');
+el('words').innerHTML=WORDS.map(function(w){
+return '<button class="black" onclick="speak(\''+w[0]+'\',\'zh-CN\')">'+w[0]+' '+w[1]+'</button>'}).join('');
+function sayPhrase(i){speak(PHRASES[i][0],'zh-CN')}
+function startCam(){navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true})
+.then(function(s){camStream=s;el('cam').srcObject=s}).catch(function(){alert('Camera blocked')})}
+function stopCam(){if(camStream)camStream.getTracks().forEach(function(t){t.stop()});camStream=null}
+function photo(){if(!camStream){startCam();return}
+var v=el('cam'),c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+var x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+x.fillStyle='#000';x.fillRect(0,c.height-40,c.width,40);x.fillStyle='#0f0';
+x.font='bold 20px Arial';x.fillText(new Date().toLocaleString(),8,c.height-14);
+c.toBlob(function(b){addEvidence('photo',b)},'image/jpeg',0.85)}
+function videoRec(){if(vidRec&&vidRec.state=='recording'){vidRec.stop();return}
+if(!camStream){startCam();return}vidChunks=[];vidRec=new MediaRecorder(camStream);
+vidRec.ondataavailable=function(e){vidChunks.push(e.data)};
+vidRec.onstop=function(){addEvidence('video',new Blob(vidChunks,{type:'video/webm'}))};vidRec.start()}
+function topupVoucher(){api('pins?pin11=eq.'+el('voucher').value+'&select=*').then(function(r){
+var v=r[0];if(!v||String(v.pin4)!=el('voucherPay').value){el('walletOut').textContent='Invalid';return}
+return api('pins?pin11=eq.'+v.pin11,'PATCH',{bal:0,status:'used'}).then(function(){
+myPin.bal+=v.bal;return api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal})})
+.then(function(){showApp(myPin,myCell)})})}
+function topupPin(){var amt=+el('amt').value;
+api('pins?pin11=eq.'+el('fromPin').value+'&select=*').then(function(r){
+var a=r[0];if(!a||String(a.pin4)!=el('fromPay').value||a.bal<amt){el('walletOut').textContent='Invalid';return}
+return api('pins?pin11=eq.'+a.pin11,'PATCH',{bal:a.bal-amt}).then(function(){
+myPin.bal+=amt;return api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal})})
+.then(function(){showApp(myPin,myCell)})})}
+function changePin(){if(String(myPin.pin4)!=el('changePay').value){el('walletOut').textContent='PAY wrong';return}
+var np=el('newPin').value||('1'+Math.floor(Math.random()*10000000000));np=(np+'00000000000').slice(0,11);
+var npay=el('newPay').value||String(Math.floor(1000+Math.random()*9000));
+api('pins','POST',{pin11:np,pin4:npay,name:'IEAR boundCell='+myCell+' boundDevice='+DEVICE,
+account_type:'iear',status:'active',bal:myPin.bal,escrow:0,mins:0,rate_per_min:0.01,cellular:myCell,
+expires_at:new Date(Date.now()+365*86400000).toISOString()}).then(function(r){
+showApp(r[0],myCell);el('walletOut').textContent='New PIN '+np+' PAY '+npay})}
+function adminOk(){return el('adminPass').value=='admin'&&el('adminPin').value=='1958'&&el('adminWord').value=='Sylvester'}
+function generatePins(resell){
+var qty,amt,type,rate,brand,out;
+if(resell){qty=Math.min(1000,+el('resellQty').value||1);amt=+el('resellAmt').value||5;
+type=el('resellType').value;rate=+el('resellRate').value||0.01;
+brand=el('resellName').value||'IEAR reseller';out=el('resellOut');
+var cost=qty*amt;
+if(!myPin||myPin.bal<cost){out.textContent='Need $'+cost+' balance to generate. Top up first.';return}}
+else{if(!adminOk()){el('genOut').textContent='Admin wrong';return}
+qty=Math.min(1000,+el('genQty').value||1);amt=+el('genAmt').value||5;
+type=el('genType').value;rate=0.01;brand='IEAR';out=el('genOut')}
+var rows=[],i,j;lastPins='';
+for(i=0;i<qty;i++){var p='1';for(j=0;j<10;j++)p+=Math.floor(Math.random()*10);
+var pay=String(Math.floor(1000+Math.random()*9000));
+rows.push({pin11:p,pin4:pay,name:brand+' ref='+(myPin?myPin.pin11:'admin'),
+account_type:type,status:'active',bal:amt,escrow:0,mins:Math.floor(amt/rate),
+rate_per_min:rate,expires_at:new Date(Date.now()+(type=='iear-voucher'?90:365)*86400000).toISOString()});
+lastPins+=p+' PAY '+pay+' $'+amt+' rate $'+rate+'/min\n'}
+function batch(n){if(n>=rows.length){
+out.textContent='Generated '+qty+'\n'+lastPins;
+if(resell){myPin.bal-=qty*amt;
+api('pins?pin11=eq.'+myPin.pin11,'PATCH',{bal:myPin.bal}).catch(function(){});
+showApp(myPin,myCell)}return}
+out.textContent='Generating '+(n+100)+'/'+qty;
+api('pins','POST',rows.slice(n,n+100)).then(function(){batch(n+100)})
+.catch(function(e){out.textContent='Error '+e.message})}
+batch(0)}
+function downloadPins(){var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([lastPins],{type:'text/plain'}));
+a.download='iear-pins.txt';a.click()}
+function listPins(){api('pins?select=*&limit=1000').then(function(r){
+el('genOut').textContent=r.map(function(p){return p.pin11+' PAY '+p.pin4+' $'+p.bal}).join('\n')})}
+function resetDevice(){if(!adminOk())return;
+api('pins?pin11=eq.'+el('resetPin').value+'&select=*').then(function(r){if(!r[0])return;
+var n=String(r[0].name||'').replace(/ boundCell=[^ ]+/g,'').replace(/ boundDevice=[^ ]+/g,'');
+return api('pins?pin11=eq.'+r[0].pin11,'PATCH',{name:n,cellular:null})})
+.then(function(){el('genOut').textContent='Reset done'})}
+function shareWhats(){location.href='https://wa.me/?text='+encodeURIComponent(el('log').textContent)}
+</script></body></html>
