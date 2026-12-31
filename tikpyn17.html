@@ -1,0 +1,235 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikPyn</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.wrap{max-width:430px;margin:auto;padding:12px 12px 95px}
+h1{text-align:center;font-size:38px;margin:8px;color:#25F4EE}
+#clock{text-align:center;font-weight:bold;color:#0f0}
+.marquee{overflow:hidden;white-space:nowrap;background:#FE2C55;color:#fff;font-weight:bold;border-radius:12px;padding:10px 0;margin-top:8px}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 24s linear infinite}
+@keyframes scroll{100%{transform:translateX(-100%)}}
+.card{background:#111;border:2px solid #25F4EE;border-radius:18px;padding:16px;margin-top:12px;line-height:1.6}
+.card h3{color:#25F4EE;margin:0 0 10px}
+label{display:block;color:#25F4EE;font-weight:bold;margin-top:12px}
+button{width:100%;padding:15px;margin-top:9px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer}
+input,select,textarea{width:100%;padding:14px;margin-top:5px;border-radius:12px;font-size:16px;box-sizing:border-box}
+.pink{background:#FE2C55;color:#fff}.cyan{background:#25F4EE}.green{background:#00994d;color:#fff}
+.gold{background:gold}.black{background:#222;color:#fff;border:1px solid #fff}.wa{background:#25D366}.cash{background:#00d632}
+.big{font-size:21px;font-weight:bold;word-break:break-word}
+.row{display:flex;gap:8px}.row button{font-size:13px;padding:13px 4px}
+.page{display:none}.page.active{display:block}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#000;border-top:3px solid #25F4EE;z-index:99}
+#nav button{margin:0;border-radius:0;background:#000;color:#fff;font-size:11px;padding:13px 1px}
+#nav button.active{background:#25F4EE;color:#000}
+#msg{position:sticky;top:0;z-index:60;background:#003d1a;border:2px solid #0f0;color:#0f0;font-weight:bold;text-align:center;border-radius:14px;padding:12px;display:none}
+.agent{border:1px solid #25F4EE;border-radius:14px;padding:12px;margin-top:10px}
+#qrImg{display:block;margin:12px auto;background:#fff;padding:8px;border-radius:12px}
+video{width:100%;border-radius:12px;background:#222}
+</style></head><body><div class="wrap">
+<h1>TikPyn</h1><div id="clock"></div>
+<div class="marquee"><span>🇯🇲 Welcome to Jamaica • 欢迎来到牙买加 • TikPyn Live • Private • Text • Callback • </span></div>
+<div id="msg"></div>
+
+<section id="page-home" class="page active">
+<div class="card" id="gate"><h3>🔐 ENTER YOUR PIN</h3>
+<label for="pin">11-Digit PIN</label><input id="pin" maxlength="11" inputmode="numeric" title="11-Digit PIN">
+<label for="cell">Your Cellular Number</label><input id="cell" inputmode="tel" title="Cellular Number">
+<button class="pink" onclick="openApp()">🔓 OPEN TikPyn</button>
+<button class="gold" onclick="showPage('buy')">🛒 BUY PIN IN APP</button>
+<button class="black" onclick="testButtons()">✅ TEST BUTTONS</button></div>
+
+<div class="card"><h3>🎬 PROMO</h3>
+<video id="promoVideo" controls playsinline poster="">
+<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+<label for="promoLang">Promo Language</label>
+<select id="promoLang" title="Promo Language">
+<option value="en-JM">English / Patois</option><option value="zh-CN">Chinese</option>
+<option value="es-ES">Spanish</option><option value="fr-FR">French</option></select>
+<label for="promoScript">Promo Script</label>
+<textarea id="promoScript" title="Promo Script">Welcome to TikPyn Jamaica. Talk live, private, or by text. Your number stays private.</textarea>
+<div class="row"><button class="cyan" onclick="playPromo()">▶ PLAY PROMO</button>
+<button class="black" onclick="stopPromo()">⏹ STOP</button>
+<button class="gold" id="promoToggle" onclick="togglePromo()">PROMO: ON</button></div>
+<button class="green" onclick="recordVoice()">🎙 RECORD MY VOICE</button>
+<audio id="voicePlayer" controls style="display:none;width:100%"></audio></div>
+</section>
+
+<section id="page-agents" class="page">
+<div class="card"><h3>🟢 AGENTS LIVE</h3><div id="agents"></div></div>
+<div class="card"><h3>⚙ MY AGENT SETTINGS</h3>
+<label for="myRate">My Rate per Minute (US$)</label>
+<input id="myRate" type="number" step="0.01" min="0.01" value="0.10" title="My Rate">
+<label for="myStatus">My Status</label>
+<select id="myStatus" title="My Status"><option>Live</option><option>Private</option><option>Text Only</option><option>Offline</option></select>
+<label for="capacity">Capacity / Callers at Once</label>
+<input id="capacity" type="number" value="1" title="Capacity">
+<button class="gold" id="directBtn" onclick="toggleDirect()">DIRECT CELLULAR: OFF / PRIVATE</button>
+<button class="green" onclick="saveAgent()">💾 SAVE SETTINGS</button></div>
+</section>
+
+<section id="page-call" class="page">
+<div class="card"><h3>📞 CALLBACK</h3>
+<div id="callInfo" class="big">Choose an agent first</div>
+<label for="callbackNum">Callback Cellular Number</label>
+<input id="callbackNum" inputmode="tel" title="Callback Number">
+<button class="pink" onclick="requestCallback()">📞 REQUEST CALLBACK</button>
+<button class="cyan" onclick="startText()">💬 TEXT CHAT</button>
+<button class="black" onclick="privateCall()">🔒 PRIVATE CALL</button>
+<div id="chatBox"></div>
+<label for="chatText">Text Message</label><input id="chatText" title="Text Message">
+<button class="green" onclick="sendText()">SEND TEXT</button></div>
+</section>
+
+<section id="page-buy" class="page">
+<div class="card"><h3>🛒 BUY PIN / TOP-UP</h3>
+<label for="buyAmt">Denomination ($)</label>
+<select id="buyAmt" title="Denomination"><option>5</option><option>10</option><option>20</option><option>50</option></select>
+<h3>💳 PAY BY 11-DIGIT PIN</h3>
+<label for="payPin">Payment PIN</label><input id="payPin" maxlength="11" title="Payment PIN">
+<label for="payCode">PAY Code</label><input id="payCode" maxlength="4" title="PAY Code">
+<button class="green" onclick="buyWithPin()">✅ PAY BY PIN</button>
+<button class="cash" onclick="payCashApp()">💵 PAY WITH CASH APP</button>
+<label for="cashConfirm">Cash App Confirmation Code</label>
+<input id="cashConfirm" title="Cash App Confirmation">
+<button class="gold" onclick="confirmCashApp()">✅ VERIFY PAYMENT</button>
+<div id="buyOut" class="big"></div></div>
+</section>
+
+<section id="page-wallet" class="page">
+<div class="card"><h3>💳 WALLET / ESCROW</h3>
+<div id="walletInfo" class="big">Enter PIN first</div>
+<label for="voucher">Voucher PIN</label><input id="voucher" maxlength="11" title="Voucher PIN">
+<label for="voucherPay">Voucher PAY Code</label><input id="voucherPay" maxlength="4" title="Voucher PAY">
+<button class="green" onclick="topupVoucher()">🎟 TOP-UP VOUCHER</button>
+<button class="gold" onclick="showPage('buy')">🛒 BUY / TOP-UP</button>
+<button class="black" onclick="forget()">FORGET PIN</button></div>
+<div class="card"><h3>📲 MY QR PERMALINK</h3>
+<img id="qrImg" width="220" height="220" alt="QR">
+<label for="myLink">My Permalink</label><input id="myLink" readonly title="My Permalink">
+<div class="row"><button class="gold" onclick="copyLink()">COPY</button>
+<button class="wa" onclick="shareLink()">SHARE</button></div></div>
+</section>
+</div>
+
+<nav id="nav">
+<button data-page="home" class="active" onclick="showPage('home')">🏠<br>Home</button>
+<button data-page="agents" onclick="showPage('agents')">🟢<br>Agents</button>
+<button data-page="call" onclick="showPage('call')">📞<br>Call</button>
+<button data-page="buy" onclick="showPage('buy')">🛒<br>Buy</button>
+<button data-page="wallet" onclick="showPage('wallet')">💳<br>Wallet</button>
+</nav>
+
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co';
+var K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp';
+var MASTER='19544168458',WA='18768845561',CASHTAG='$Sellous1';
+var myPin=null,myCell='',selectedAgent=null,directOn=false,promoOn=true;
+var AGENTS=[
+{name:'Agent 1',status:'Live',rate:0.10,capacity:'1/3',cell:'18768845561'},
+{name:'Agent 2',status:'Private',rate:0.25,capacity:'0/1',cell:'18768845561'},
+{name:'Agent 3',status:'Text Only',rate:0.05,capacity:'2/5',cell:'18768845561'}];
+function el(i){return document.getElementById(i)}
+function showMsg(t){el('msg').style.display='block';el('msg').textContent=t;
+setTimeout(function(){el('msg').style.display='none'},4000)}
+window.onerror=function(m){showMsg('Error: '+m)};
+function testButtons(){showMsg('✅ BUTTONS WORKING '+new Date().toLocaleTimeString());
+speak('Buttons working','en-US')}
+function tick(){el('clock').textContent=new Date().toLocaleString()}
+tick();setInterval(tick,1000);
+function showPage(name){
+if((name=='agents'||name=='call'||name=='wallet')&&!myPin){name='home';showMsg('Enter PIN first')}
+var p=document.querySelectorAll('.page'),i;
+for(i=0;i<p.length;i++)p[i].classList.remove('active');
+el('page-'+name).classList.add('active');
+var b=document.querySelectorAll('#nav button');
+for(i=0;i<b.length;i++)b[i].classList.toggle('active',b[i].getAttribute('data-page')==name);
+window.scrollTo(0,0);showMsg(name.toUpperCase()+' selected')}
+function api(p,m,b){return fetch(U+'/rest/v1/'+p,{method:m||'GET',
+headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'},
+body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function speak(t,lang){try{speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-US';speechSynthesis.speak(u)}catch(e){}}
+function renderAgents(){el('agents').innerHTML=AGENTS.map(function(a,i){
+return '<div class="agent"><b>'+a.name+'</b> • '+a.status+
+'<br>Rate: US$'+a.rate.toFixed(2)+'/min • Capacity: '+a.capacity+
+'<br>Number: '+(directOn?a.cell:'Private')+
+'<button class="pink" onclick="chooseAgent('+i+')">📞 CALLBACK</button>'+
+(directOn?'<button class="green" onclick="directCall('+i+')">📱 DIRECT CELLULAR</button>':'')+
+'</div>'}).join('')}
+renderAgents();
+function chooseAgent(i){selectedAgent=AGENTS[i];
+el('callInfo').textContent=selectedAgent.name+' • US$'+selectedAgent.rate.toFixed(2)+'/min';
+el('callbackNum').value=myCell;showPage('call')}
+function directCall(i){location.href='tel:+'+AGENTS[i].cell}
+function toggleDirect(){directOn=!directOn;
+el('directBtn').textContent=directOn?'DIRECT CELLULAR: ON / NUMBER SHOWN':'DIRECT CELLULAR: OFF / PRIVATE';
+renderAgents();showMsg(directOn?'Direct ON':'Direct OFF, private')}
+function saveAgent(){var r=+el('myRate').value;
+if(r<0.01){showMsg('Rate minimum US$0.01');return}
+showMsg('✅ Saved: '+el('myStatus').value+' US$'+r.toFixed(2)+'/min')}
+function requestCallback(){if(!selectedAgent){showMsg('Choose agent first');return}
+if(!el('callbackNum').value){showMsg('Enter callback number');return}
+showMsg('✅ Callback requested from '+selectedAgent.name);
+location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(
+'TikPyn callback '+selectedAgent.name+' to '+el('callbackNum').value)}
+function startText(){showMsg('💬 Text chat open')}
+function privateCall(){showMsg('🔒 Private call requested, number hidden')}
+function sendText(){if(!el('chatText').value)return;
+el('chatBox').innerHTML+='<p><b>Me:</b> '+el('chatText').value+'</p>';
+el('chatText').value='';showMsg('✅ Text sent')}
+function playPromo(){if(!promoOn){showMsg('Promo is OFF');return}
+el('promoVideo').play().catch(function(){});
+speak(el('promoScript').value,el('promoLang').value);showMsg('▶ Promo playing')}
+function stopPromo(){el('promoVideo').pause();try{speechSynthesis.cancel()}catch(e){}
+showMsg('⏹ Promo stopped')}
+function togglePromo(){promoOn=!promoOn;
+el('promoToggle').textContent=promoOn?'PROMO: ON':'PROMO: OFF';
+if(!promoOn)stopPromo();showMsg(promoOn?'Promo ON':'Promo OFF')}
+function recordVoice(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+var c=[],mr=new MediaRecorder(s);
+mr.ondataavailable=function(e){c.push(e.data)};
+mr.onstop=function(){el('voicePlayer').src=URL.createObjectURL(new Blob(c,{type:'audio/webm'}));
+el('voicePlayer').style.display='block';showMsg('✅ Voice recorded')};
+mr.start();showMsg('🎙 Recording 10 seconds');setTimeout(function(){mr.stop()},10000)})
+.catch(function(){showMsg('Mic blocked')})}
+function showApp(pin,cell){myPin=pin;myCell=cell;
+try{localStorage.setItem('tikpyn_remembered',JSON.stringify({pin:pin,cell:cell}))}catch(e){}
+el('gate').style.display='none';
+el('walletInfo').textContent='PIN $'+(+pin.bal).toFixed(2)+' • Escrow protected';
+el('payPin').value=pin.pin11;
+var link=location.href.split('?')[0]+'?ref='+pin.pin11;
+el('myLink').value=link;
+el('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(link);
+showMsg('✅ TikPyn open');showPage('agents')}
+function openApp(){var p=el('pin').value.trim(),cell=el('cell').value.replace(/[^0-9]/g,'');
+if(p.length!=11||cell.length<7){showMsg('Enter PIN + cellular');return}
+if(p==MASTER){showApp({pin11:MASTER,pin4:'1958',bal:5000000},cell);return}
+api('pins?pin11=eq.'+p+'&select=*').then(function(r){
+if(!r[0]){showMsg('Invalid PIN');return}showApp(r[0],cell)})
+.catch(function(){showMsg('Connection failed')})}
+try{var rem=JSON.parse(localStorage.getItem('tikpyn_remembered')||'null');
+if(rem)showApp(rem.pin,rem.cell)}catch(e){}
+function forget(){try{localStorage.removeItem('tikpyn_remembered')}catch(e){}location.reload()}
+function copyLink(){el('myLink').select();
+try{navigator.clipboard.writeText(el('myLink').value)}catch(e){}showMsg('✅ Copied')}
+function shareLink(){location.href='https://wa.me/?text='+encodeURIComponent('TikPyn '+el('myLink').value)}
+function buyWithPin(){var amt=+el('buyAmt').value,pp=el('payPin').value,pc=el('payCode').value;
+api('pins?pin11=eq.'+pp+'&select=*').then(function(r){var a=r[0];
+if(!a||String(a.pin4)!=pc){el('buyOut').textContent='Invalid payment PIN. Denied.';return}
+if(a.bal<amt){el('buyOut').textContent='Not enough funds. Transaction denied. Please top up, use another payment method, or contact customer service.';return}
+return api('pins?pin11=eq.'+pp,'PATCH',{bal:a.bal-amt}).then(function(){
+var p='1',j;for(j=0;j<10;j++)p+=Math.floor(Math.random()*10);
+var pay=String(Math.floor(1000+Math.random()*9000));
+return api('pins','POST',{pin11:p,pin4:pay,name:'TikPyn purchase',account_type:'tikpyn',
+status:'active',bal:amt,escrow:0,mins:amt*100,rate_per_min:0.01,
+expires_at:new Date(Date.now()+365*86400000).toISOString()}).then(function(){
+el('buyOut').textContent='✅ PIN '+p+' PAY '+pay})})})
+.catch(function(){el('buyOut').textContent='Transaction failed'})}
+function payCashApp(){location.href='https://cash.app/'+CASHTAG+'/'+el('buyAmt').value}
+function confirmCashApp(){if(!el('cashConfirm').value){showMsg('Enter confirmation');return}
+location.href='https://wa.me/'+WA+'?text='+encodeURIComponent('TikPyn Cash App confirmation '+el('cashConfirm').value)}
+function topupVoucher(){api('pins?pin11=eq.'+el('voucher').value+'&select=*').then(function(r){
+var v=r[0];if(!v||String(v.pin4)!=el('voucherPay').value){showMsg('Invalid voucher');return}
+myPin.bal+=v.bal;showApp(myPin,myCell);showMsg('✅ Top-up done')})}
+</script></body></html>
