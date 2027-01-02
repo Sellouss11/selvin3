@@ -1,0 +1,208 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TikPyn</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#000;color:#fff}.wrap{max-width:430px;margin:auto;padding:12px 12px 240px}
+body.flash{animation:flash .4s infinite alternate}@keyframes flash{from{background:#000}to{background:#FE2C55}}
+h1{text-align:center;color:#25F4EE}.card{background:#111;border:2px solid #25F4EE;border-radius:16px;padding:16px;margin-top:12px}
+label{display:block;color:#25F4EE;font-weight:bold;margin-top:10px}button{width:100%;padding:15px;margin-top:9px;border:0;border-radius:14px;font-size:16px;font-weight:bold}
+input,select{width:100%;padding:14px;margin-top:5px;border-radius:12px;font-size:16px}
+.pink{background:#FE2C55;color:#fff}.green{background:#00994d;color:#fff}.gold{background:gold}.red{background:#d40000;color:#fff}.cyan{background:#25F4EE}.blue{background:#229ED9;color:#fff}.black{background:#222;color:#fff}
+.page{display:none}.page.active{display:block}.big{font-size:22px;font-weight:bold}.pinbig{font-size:22px;font-weight:bold;background:#000;color:#ff0;border:3px solid #ff0;border-radius:12px;padding:10px;margin:8px 0;word-break:break-all}
+.timer{font-size:40px;text-align:center;color:#0f0;border:3px solid #0f0;border-radius:14px;padding:10px}
+#nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;display:flex;background:#000;border-top:3px solid #25F4EE;z-index:60}
+#nav button{margin:0;border-radius:0;background:#000;color:#fff;font-size:11px;padding:12px 1px}
+#footerShare{position:fixed;bottom:45px;left:0;right:0;max-width:430px;margin:auto;display:flex;gap:6px;background:#000;padding:6px;z-index:59;border-top:2px solid gold}
+#footerShare button{margin:0;padding:14px 2px}
+#msg{position:fixed;top:8px;left:4%;right:4%;z-index:90;display:none;background:#003d1a;color:#0f0;border:2px solid #0f0;border-radius:14px;padding:12px;font-weight:bold;text-align:center}
+#incoming{display:none;position:fixed;inset:0;z-index:999;background:#FE2C55;border:6px solid #fff;padding:20px;text-align:center;overflow:auto}
+#incoming button{font-size:22px;padding:20px}
+#callerNotice,#registered{display:none;background:#003d1a;color:#0f0;border:3px solid #0f0;border-radius:14px;padding:14px;margin-top:10px;font-weight:bold;text-align:center}
+#endBtn{display:none;position:fixed;bottom:120px;left:4%;right:4%;z-index:1000;background:#d40000;color:#fff;font-size:24px;padding:20px;border:4px solid #fff;border-radius:20px}
+.req,.contact{border:1px solid #25F4EE;border-radius:12px;padding:12px;margin-top:10px}
+.agentRow{display:flex;align-items:center;gap:8px;border:2px solid #FE2C55;border-radius:16px;padding:10px;margin-top:10px;background:#1a0008}
+.agentName{flex:1;font-size:22px;font-weight:bold}.agentName small{display:block;color:#25F4EE;font-size:14px}
+.agentRow button{flex:1.5;margin:0;padding:18px 4px;font-size:17px;line-height:1.4}
+.step{font-size:26px;font-weight:bold;color:#25F4EE;text-align:center}.bigbtn{font-size:24px;padding:24px}#voiceBox{display:none}
+pre{white-space:pre-wrap;color:#0f0;max-height:500px;overflow:auto;background:#000;padding:10px}
+.marquee{background:#FE2C55;font-weight:bold;padding:10px;border-radius:12px;overflow:hidden;white-space:nowrap}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 18s linear infinite}@keyframes scroll{to{transform:translateX(-100%)}}
+.adminOnly{display:none}.cta{background:linear-gradient(180deg,#FE2C55,#111);border:3px solid gold;border-radius:20px;padding:22px;text-align:center;margin-top:12px}
+.cta h2 span{color:gold}.plat{display:flex;gap:6px}.plat button{font-size:13px;padding:14px 2px}.plat button.sel{outline:4px solid #0f0}
+</style></head><body><div class="wrap"><h1>TikPyn</h1>
+<div class="marquee"><span>💰 Instant Callback - Caller PIN Charged</span></div>
+<div class="cta"><h2>YOUR PHONE CAN NOW <span>EARN YOU MONEY</span></h2>
+<button id="busyBtn" class="gold bigbtn" onclick="toggleBusy()">🟡 TAP FOR BUSY</button>
+<button class="gold bigbtn" onclick="go('call')">📞 AGENTS - CALL ME NOW</button>
+<button class="cyan bigbtn" onclick="go('contacts')">👥 CONTACTS</button></div>
+<div id="registered"></div><div id="callerNotice"></div><div id="incoming"></div>
+<button class="gold bigbtn" id="soundBtn" onclick="enableSound()">🔔 ENABLE LOUD RING + VOICE</button>
+<button class="cyan bigbtn" onclick="testSound()">🔊 TEST SOUND</button>
+<button class="red bigbtn" onclick="stopAlertNow()">⏹ STOP RING / ALERT</button>
+<button class="black" onclick="go('adminlogin')">👑 ADMIN LOGIN</button>
+<div id="ringStatus" class="big" style="text-align:center;color:#0f0"></div>
+
+<section id="adminlogin" class="page"><div class="card"><form onsubmit="adminLogin();return false">
+<input id="adminName" type="password" placeholder="Name"><input id="adminPass" type="password" placeholder="Password">
+<input id="adminCode" type="password" placeholder="Code"><input id="adminWord" type="password" placeholder="Word">
+<button class="gold">👑 LOGIN</button></form><div id="adminResult" class="big"></div></div></section>
+
+<section id="home" class="page active"><div class="card"><h3>🔐 OWNER / AGENT LOGIN</h3>
+<input id="name" placeholder="Your Name"><input id="pin" maxlength="11" type="password" placeholder="Your PIN">
+<input id="cell" type="password" placeholder="Your Cellular - NOT shown on call button">
+<button class="pink" onclick="openApp()">🔓 REGISTER + OPEN</button></div>
+<div class="card"><p id="ivrScript">Hello, welcome to TikPyn. Caller, enter your number and your 11 digit PIN, then tap Please Call Me Now beside an agent. We instantly ring the caller back and charge the caller PIN.</p>
+<button class="green bigbtn" onclick="playPinAudio()">▶️ AI IVR VOICE</button></div></section>
+
+<section id="call" class="page"><div class="card">
+<div class="step">📞 CALLER ENTERS THEIR INFO</div>
+<label>Caller Name</label><input id="callerName" placeholder="Caller name" oninput="renderAgents()">
+<label>Caller Number - shown on button</label><input id="callerNum" placeholder="Caller number e.g. 1876..." oninput="renderAgents()">
+<label>Caller 11-Digit PIN - charged</label><input id="callerPin" maxlength="11" placeholder="Caller PIN" oninput="renderAgents()">
+<div id="myInfo" class="pinbig" style="text-align:center"></div>
+<div class="plat"><button id="plat-CELLULAR" class="green sel" onclick="setPlat('CELLULAR')">📱 CELLULAR</button>
+<button id="plat-WHATSAPP" class="green" onclick="setPlat('WHATSAPP')">💬 WHATSAPP</button>
+<button id="plat-TIKTOK" class="pink" onclick="setPlat('TIKTOK')">🎵 TIKTOK</button>
+<button id="plat-JITSI" class="blue" onclick="setPlat('JITSI')">🎙️ JITSI</button></div>
+<div id="platInfo" class="big" style="text-align:center">CELLULAR - ring caller back</div>
+<div id="alist"></div>
+<button class="cyan bigbtn" onclick="go('contacts')">👥 CONTACT LIST</button></div>
+<div class="card"><div id="bal" class="big" style="text-align:center"></div>
+<div id="ctimer" class="timer">00:00</div><div id="voiceBox"><a id="voiceLink" target="_blank"><button class="green">OPEN CALL</button></a></div></div></section>
+
+<section id="contacts" class="page"><div class="card"><div class="step">👥 CONTACTS</div>
+<label>Name</label><input id="ctName"><label>Number</label><input id="ctNum"><label>TikTok</label><input id="ctTik">
+<label>PIN blank = auto</label><input id="ctPin" maxlength="11" type="password">
+<label>Balance</label><input id="ctAmt" type="number" value="5"><label>Rate</label><input id="ctRate" type="number" value="0.10">
+<button class="green bigbtn" onclick="addContact()">ADD CONTACT + PIN</button>
+<button class="gold" onclick="checkContactBalances()">REFRESH BALANCES</button>
+<input id="ctSearch" placeholder="Search" oninput="renderContacts()"><div id="contactList"></div></div></section>
+
+<section id="agents" class="page"><div class="adminOnly">
+<div class="card"><input id="testPin" maxlength="11"><button class="gold bigbtn" onclick="adminViewPinCdr()">VIEW PIN CDR</button><pre id="testResult"></pre></div>
+<div class="card"><button class="gold bigbtn" onclick="viewAllPins();poll(1)">👑 VIEW CDR</button><pre id="cdr"></pre><pre id="allpins"></pre></div></div>
+<div class="card"><h3>🎫 GENERATE PIN</h3><input id="genAmt" type="number" value="5"><input id="genRate" type="number" value="0.10"><input id="genOwner">
+<button class="green" onclick="generatePins()">GENERATE</button><pre id="genResult"></pre></div>
+<div class="card"><input id="checkPin" maxlength="11" type="password"><button class="cyan" onclick="checkPinBalance()">CHECK PIN</button><div id="checkResult" class="big"></div></div>
+<div class="card"><h3>⚡ CALLBACKS</h3><div id="callbackList"></div><div id="inbox"></div><div id="atimer" class="timer">00:00</div></div>
+<div class="adminOnly"><div class="card"><input id="an0"><input id="an1"><input id="an2"><button class="green" onclick="saveAgentNames()">SAVE AGENTS</button></div></div></section>
+
+<section id="wallet" class="page"><div class="card"><div id="wbal" class="big"></div>
+<button class="green" onclick="location.href='https://cash.app/$Sellous1/5'">CASH APP</button>
+<button class="black" onclick="localStorage.removeItem('tikpyn_session');location.reload()">LOGOUT</button><img id="qr" width="220"></div></section></div>
+
+<div id="msg"></div><button id="endBtn" onclick="endCall()">⏹ END CALL</button>
+<div id="footerShare"><button class="cyan" onclick="copyInvite()">📋 COPY</button>
+<button class="green" onclick="shareApp()">📲 SHARE</button>
+<button class="gold" onclick="shareWhatsApp()">💬 WHATSAPP</button></div>
+<nav id="nav"><button onclick="go('home')">🏠 Home</button><button onclick="go('contacts')">👥 Contacts</button><button onclick="go('adminlogin')">👑 Login</button><button id="adminNav" style="display:none" onclick="go('agents')">👑 Admin</button><button onclick="go('call')">📞 Call</button><button onclick="go('wallet')">💳 Wallet</button></nav>
+<script>
+var U='https://nmylpidutfqejucleuds.supabase.co',K='sb_publishable_ihmuaHrzjq9TUNv6qI-0Aw_usBt7jjp',MASTER='19544168458',GRACE=45;
+var myPin=null,myCell='',myName='',agent=null,allReq=[],active=null,timer=null,ringing=false,ringInterval=null,voiceInterval=null,ringNum=0,alertMuteUntil=0,audioCtx=null,stopped={},notified={},isAdminFlag=false,platform='CELLULAR',pendingCallback=null;
+var busy=localStorage.getItem('tikpyn_busy')=='1';
+var AG=[{n:'Sophia',r:.10},{n:'Emma',r:.25},{n:'Liam',r:.05}];
+var contacts=[];try{contacts=JSON.parse(localStorage.getItem('tikpyn_contacts')||'[]')}catch(x){}
+function e(i){return document.getElementById(i)}
+function caller(){return{name:e('callerName').value.trim()||'Caller',num:e('callerNum').value.replace(/\D/g,''),pin:e('callerPin').value.replace(/\D/g,'')}}
+function shareText(){return 'TikPyn instant callback: '+location.href.split('?')[0]}
+function copyInvite(){navigator.clipboard.writeText(shareText());show('Copied')}
+function shareApp(){navigator.share?navigator.share({text:shareText()}):shareWhatsApp()}
+function shareWhatsApp(){location.href='https://wa.me/?text='+encodeURIComponent(shareText())}
+function toggleBusy(){busy=!busy;localStorage.setItem('tikpyn_busy',busy?'1':'0');renderBusy();if(busy)stopAlertNow()}
+function renderBusy(){e('busyBtn').textContent=busy?'🟡 BUSY - TAP TO CLEAR':'🟡 TAP FOR BUSY';e('busyBtn').className=(busy?'red':'gold')+' bigbtn'}renderBusy();
+function saveContacts(){localStorage.setItem('tikpyn_contacts',JSON.stringify(contacts))}
+function setPlat(p){platform=p;['CELLULAR','WHATSAPP','TIKTOK','JITSI'].forEach(x=>e('plat-'+x).classList.toggle('sel',x==p));e('platInfo').textContent=p+' - ring caller back';renderAgents();speakNow(p)}
+function isAdmin(){return isAdminFlag}
+function show(t){e('msg').style.display='block';e('msg').textContent=t;setTimeout(()=>e('msg').style.display='none',4000)}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.volume=1;speechSynthesis.speak(u)}catch(x){}}
+function speakNow(t){try{speechSynthesis.cancel()}catch(x){}speak(t)}
+function playPinAudio(){alertMuteUntil=0;busy=false;renderBusy();enableSound(1);speakNow(e('ivrScript').textContent)}
+function callerNotify(t){e('callerNotice').style.display='block';e('callerNotice').textContent=t;show(t)}
+function getCtx(){return audioCtx||(audioCtx=new(window.AudioContext||webkitAudioContext)())}
+function playOneRing(test){getCtx().resume().then(function(){if(!test&&(!ringing||busy||Date.now()<alertMuteUntil))return;
+var now=audioCtx.currentTime+.02;[1200,900,1200,900,1200,900].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='square';o.frequency.value=f;g.gain.setValueAtTime(1,now+i*.35);g.gain.linearRampToValueAtTime(0,now+i*.35+.3);
+o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.35);o.stop(now+i*.35+.35)})});
+navigator.vibrate&&navigator.vibrate([1000,200,1000])}
+function enableSound(s){alertMuteUntil=0;getCtx().resume();playOneRing(true);e('soundBtn').textContent='✅ RING + VOICE ON';if(!s)speakNow('Ring and voice enabled')}
+function testSound(){busy=false;renderBusy();enableSound(1);setTimeout(()=>speakNow('Sound working'),600)}
+function api(p,m,b){return fetch(U+'/rest/v1/'+p,{method:m||'GET',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=representation'},body:b?JSON.stringify(b):undefined}).then(r=>r.ok?r.json():r.text().then(t=>{throw Error(t)}))}
+function validate(pin,rate,cell){return api('pins?pin11=eq.'+pin).then(r=>{var row=r.find(x=>x.account_type!='tikpyn-request');if(!row)throw Error('Invalid caller PIN');
+if(rate&&row.bal<rate)throw Error('Caller PIN no balance');return row})}
+function newPin11(){var s='1';while(s.length<11)s+=Math.floor(Math.random()*10);return s}
+function renderAgents(){var c=caller();
+var who=c.num?('CALLER 📱 '+c.num+'<br>CALLER PIN '+(c.pin||'enter PIN')):'Enter caller number + PIN above';
+e('myInfo').innerHTML='BUTTON SHOWS CALLER, NOT YOU<br>'+who;
+e('alist').innerHTML=AG.map((a,i)=>'<div class="agentRow"><div class="agentName">👤 '+a.n+'<small>$'+a.r.toFixed(2)+'/min • '+platform+'</small></div>'+
+'<button class="pink" onclick="pleaseCallMeNow('+i+')">📞 PLEASE CALL ME NOW<br><small>'+who+'</small></button></div>').join('');
+AG.forEach((a,i)=>{if(e('an'+i))e('an'+i).value=a.n})}
+function pleaseCallMeNow(i){var c=caller();
+if(c.num.length<7)return show('Enter CALLER number');
+if(c.pin.length!=11)return show('Enter CALLER 11-digit PIN');
+agent=AG[i];busy=false;renderBusy();alertMuteUntil=0;enableSound(1);
+var win=platform=='JITSI'?window.open('about:blank'):null;
+var r=c.pin==MASTER?.01:agent.r,id='1'+String(Date.now()).slice(-10);
+var pay=['CALL',agent.n,c.num,platform,c.pin,r,encodeURIComponent('Please call me now'),encodeURIComponent(c.name),0,0,c.num,new Date().toLocaleString()].join('|');
+speakNow(agent.n+'. Ringing caller '+c.num+' back instantly. Charging caller PIN.');
+validate(c.pin,r*5,'').then(()=>api('pins','POST',{pin11:id,pin4:'0000',name:pay,account_type:'tikpyn-request',status:'waiting',bal:0,escrow:0,mins:0,rate_per_min:r,cellular:c.num,expires_at:new Date(Date.now()+864e5).toISOString()}))
+.then(()=>{var x={id,agent:agent.n,number:c.num,platform,callerPin:c.pin,rate:r,name:c.name,raw:pay,win};
+callerNotify('⚡ Ringing CALLER '+c.num+' PIN '+c.pin);incoming(x,true);poll(1)})
+.catch(x=>show(x.message))}
+function incoming(x,instant){e('incoming').style.display='block';pendingCallback=x;
+e('incoming').innerHTML='<div class="big">⚡ INSTANT CALLBACK</div><div class="big">Agent '+x.agent+' calling CALLER</div>'+callerCard(x)+
+'<div class="big">Charging CALLER PIN '+x.callerPin+'</div>'+
+'<button class="green" onclick="acceptCallback()">✅ ACCEPT - CALL '+x.number+'</button>'+
+'<button class="red" onclick="stopAlertNow()">⏹ STOP</button>';
+startRinging();speak('Instant callback. Calling caller '+x.number+'. Charging caller PIN. Tap Accept.')}
+function acceptCallback(){var x=pendingCallback;if(!x)return;stopAllNow();
+api('pins?pin11=eq.'+x.id,'PATCH',{status:'calling'});start(x);speakNow('Calling caller '+x.number);
+if(x.platform=='JITSI')joinVoice(x.callerPin,x.win);
+else if(x.platform=='WHATSAPP')location.href='https://wa.me/'+x.number;
+else if(x.platform=='TIKTOK')window.open('https://www.tiktok.com/');
+else location.href='tel:+'+x.number}
+function callerCard(x){return '<div class="pinbig">CALLER PIN '+x.callerPin+'</div><div class="big">👤 '+x.name+'<br>📱 CALLER '+x.number+'</div>'}
+function contactCall(i,plat){var c=contacts[i];e('callerName').value=c.name;e('callerNum').value=c.num;e('callerPin').value=c.pin;platform=plat;go('call');renderAgents()}
+function addContact(){var name=e('ctName').value.trim(),num=e('ctNum').value.replace(/\D/g,''),pin=e('ctPin').value.replace(/\D/g,''),amt=+e('ctAmt').value||0,rate=+e('ctRate').value||.1;
+if(!name||num.length<7)return show('Name + number');
+var finish=p=>{contacts=contacts.filter(c=>c.pin!=p);contacts.push({name,num,tik:e('ctTik').value,pin:p,rate,bal:'?'});saveContacts();renderContacts();checkContactBalances()};
+if(pin)return validate(pin,0,'').then(()=>finish(pin)).catch(()=>create(pin));
+function create(p){p=p||newPin11();api('pins','POST',{pin11:p,pin4:p.slice(-4),name,account_type:'tikpyn-pin',status:'active',bal:amt,escrow:0,mins:0,rate_per_min:rate,cellular:num,expires_at:new Date(Date.now()+365*864e5).toISOString()}).then(()=>finish(p))}create()}
+function renderContacts(){var q=(e('ctSearch').value||'').toLowerCase();
+e('contactList').innerHTML=contacts.filter(c=>!q||c.name.toLowerCase().includes(q)).map(c=>{var i=contacts.indexOf(c);
+return '<div class="contact"><div class="big">👤 '+c.name+'</div><div class="big">📱 '+c.num+'</div><div class="pinbig">PIN '+c.pin+'</div><div class="big">$'+c.bal+'</div>'+
+'<button class="pink" onclick="contactCall('+i+',\'CELLULAR\')">📞 PLEASE CALL ME NOW<br>CALLER '+c.num+' PIN '+c.pin+'</button>'+
+'<button class="red" onclick="contacts.splice('+i+',1);saveContacts();renderContacts()">DELETE</button></div>'}).join('')||'No contacts'}
+function checkContactBalances(){contacts.forEach(c=>validate(c.pin,0,'').then(r=>{c.bal=(+r.bal).toFixed(2);saveContacts();renderContacts()}).catch(()=>{}))}
+function stopAllNow(){ringing=false;clearInterval(ringInterval);clearInterval(voiceInterval);clearInterval(timer);navigator.vibrate&&navigator.vibrate(0);
+document.body.classList.remove('flash');e('incoming').style.display='none';e('endBtn').style.display='none';e('ringStatus').textContent='';try{speechSynthesis.cancel()}catch(x){}}
+function stopAlertNow(){alertMuteUntil=Date.now()+600000;active=null;pendingCallback=null;stopAllNow();show('Stopped')}
+function adminLogin(){var ok=e('adminName').value=='Admin'&&e('adminPass').value=='admin'&&e('adminCode').value=='1958'&&e('adminWord').value=='Sylvester';
+if(ok){isAdminFlag=true;document.querySelectorAll('.adminOnly').forEach(x=>x.style.display='block');e('adminNav').style.display='block';go('agents');viewAllPins()}e('adminResult').textContent=ok?'✅':'❌'}
+function adminViewPinCdr(){var p=e('testPin').value;api('pins?account_type=eq.tikpyn-request&order=pin11.desc&limit=200').then(r=>e('testResult').textContent=r.map(parse).filter(x=>x.callerPin==p).map(x=>'CDR '+x.time+' '+x.name+' CALLER '+x.number+' PIN '+x.callerPin+' $'+x.cost.toFixed(2)).join('\n\n'))}
+function generatePins(){var p=newPin11();api('pins','POST',{pin11:p,pin4:p.slice(-4),name:e('genOwner').value,account_type:'tikpyn-pin',status:'active',bal:+e('genAmt').value,escrow:0,mins:0,rate_per_min:+e('genRate').value,cellular:null,expires_at:new Date(Date.now()+365*864e5).toISOString()}).then(()=>e('genResult').textContent=p)}
+function checkPinBalance(){validate(e('checkPin').value,0,'').then(r=>e('checkResult').textContent='$'+(+r.bal).toFixed(2))}
+function saveAgentNames(){AG.forEach((a,i)=>a.n=e('an'+i).value||a.n);renderAgents()}
+function go(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));e(n).classList.add('active');
+if(n=='contacts'){renderContacts();checkContactBalances()}if(n=='call')renderAgents()}
+function startRinging(){ringing=true;ringNum=0;document.body.classList.add('flash');
+var d=()=>{if(!ringing)return;if(++ringNum>20)return stopAllNow();e('ringStatus').textContent='🔔 CALLING CALLER BACK';playOneRing()};
+d();ringInterval=setInterval(d,2200);voiceInterval=setInterval(()=>ringing&&speak('Instant callback. Tap Accept.'),7000)}
+function openApp(){myName=e('name').value;myCell=e('cell').value.replace(/\D/g,'');
+validate(e('pin').value.trim(),0,'').then(pin=>{myPin=pin;localStorage.setItem('tikpyn_session',JSON.stringify({name:myName,pin:pin.pin11,cell:myCell}));
+e('registered').style.display='block';e('registered').textContent='✅ Owner '+myName+' - your number NOT on button';go('call')}).catch(x=>show(x.message))}
+function joinVoice(pin,win){var u='https://meet.ffmuc.net/tikpyn-'+pin;e('voiceBox').style.display='block';e('voiceLink').href=u;win&&!win.closed?win.location.href=u:window.open(u)}
+function parse(r){var p=String(r.name||'').split('|');return{id:r.pin11,agent:p[1],number:p[2],platform:p[3],callerPin:p[4],rate:+p[5]||.1,name:decodeURIComponent(p[7]||''),cost:+p[9]||0,time:p[11],status:r.status,raw:r.name}}
+function viewAllPins(){api('pins?order=pin11.desc&limit=200').then(r=>e('allpins').textContent=r.filter(x=>x.account_type!='tikpyn-request').map(x=>x.pin11+' '+x.name+' $'+(+x.bal).toFixed(2)).join('\n'));poll(1)}
+function poll(f){if(ringing&&!f)return;api('pins?account_type=eq.tikpyn-request&order=pin11.desc&limit=100').then(rows=>{allReq=rows.map(parse);
+e('callbackList').innerHTML=allReq.map(x=>'<div class="req">'+callerCard(x)+'Agent '+x.agent+' '+x.status+'</div>').join('');
+if(isAdmin())e('cdr').textContent=allReq.map(x=>'CDR '+x.time+' '+x.name+' CALLER '+x.number+' PIN '+x.callerPin+' $'+x.cost.toFixed(2)).join('\n\n')}).catch(()=>{})}
+setInterval(()=>poll(),2000);
+function fmt(s){return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function start(x){active={x,start:Date.now(),billed:0};e('endBtn').style.display='block';
+timer=setInterval(()=>{var s=(Date.now()-active.start)/1000|0,m=s<=GRACE?0:Math.ceil((s-GRACE)/60);
+e('atimer').textContent=e('ctimer').textContent=fmt(s);if(m>active.billed){active.billed=m;bill(x)}},1000)}
+function bill(x){api('pins?pin11=eq.'+x.callerPin).then(r=>{var row=r.find(y=>y.account_type!='tikpyn-request');
+row&&row.bal>=x.rate?api('pins?pin11=eq.'+x.callerPin+'&account_type=neq.tikpyn-request','PATCH',{bal:+(row.bal-x.rate).toFixed(2)}):endCall()})}
+function endCall(){var a=active;active=null;stopAllNow();speakNow('Call ended');if(!a)return;
+var s=(Date.now()-a.start)/1000|0,m=s<=GRACE?0:Math.ceil((s-GRACE)/60),cost=+(m*a.x.rate).toFixed(2),p=a.x.raw.split('|');p[8]=m;p[9]=cost;
+api('pins?pin11=eq.'+a.x.id,'PATCH',{status:'done',name:p.join('|'),mins:m,bal:cost}).then(()=>poll(1))}
+renderAgents();renderContacts();poll(1);
+</script></body></html>
